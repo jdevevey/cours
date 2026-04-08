@@ -1,0 +1,2791 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+
+\usetheme[]{anssi}
+
+\usepackage[upright]{fourier}
+\usepackage{tikz}
+\usetikzlibrary{matrix,arrows,decorations.pathmorphing}
+
+
+\setbeamertemplate{navigation symbols}{}
+
+\usefonttheme[onlymath]{serif}
+\usepackage{pifont}
+\usepackage{manfnt}
+\definecolor{Blue}{rgb}{0.1,0.25,0.65}
+\definecolor{Green}{rgb}{0,0.5,0.5}
+\usepackage{MnSymbol}
+
+\newcommand{\Salpha}{{\underline{\alpha}}}
+\newcommand{\K}{{\mathbb{K}}}
+\newcommand{\Z}{{\mathbb{Z}}}
+\newcommand{\Q}{{\mathbb{Q}}}
+\newcommand{\N}{{\mathbb{N}}}
+\newcommand{\F}{{\mathbb{F}}}
+\newcommand{\I}{{\mathcal{I}}}
+\newcommand{\Mclair}{{\textit{M}\/}}
+\newcommand{\Mchif}{{\textit{C}\/}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\pgcd}{\operatorname{pgcd}}
+\renewcommand{\div}[2]{{#1}\mid{#2}}
+
+\newcommand{\blue}[1]{{\color{blue}{#1}} \color{black}}
+\newcommand{\red}[1]{{\color{red}{#1}} \color{black}}
+\renewcommand{\danger}{{\color{blue}\textdbend{}}}
+
+\newcommand{\bleu}[1]{{\color{blue}{#1}} \color{black}}
+\renewcommand{\alert}[1]{\bleu{#1}}
+
+\newcommand{\att}{\textdbend}
+\newcommand{\cle}{\textcolor{blue}{\manerrarrow~{}}}
+%%\newcommand{\det}{\operatorname{det}}
+
+%\newcommand{\fbleue}{{\color{blue}$\Rightarrow$}}
+\newcommand{\fbleue}{{\color{blue}\ding{43}{}}}
+\newcommand{\mytilde}{\lower1ex\hbox{{\Large \~{}}}}
+\newcommand{\mybigtilde}{\lower1.7ex\hbox{{\Huge \~{}}}}
+
+\def\floor#1{\lfloor #1 \rfloor}
+\def\ceil#1{\lceil #1 \rceil}
+\def\seq#1{\langle #1 \rangle}
+\def\set#1{\{ #1 \}}
+\def\abs#1{\mathopen| #1 \mathclose|}	% use instead of $|x|$ 
+\def\norm#1{\mathopen\| #1 \mathclose\|}% use instead of $\|x\|$ 
+\def\indic#1{\big[#1\big]}		% indicator variable; Iverson notation
+					% e.g., Kronecker delta = [x=0]
+
+
+%% BUG DANS BEAMER OU PDFLATEX ?
+%% \newenvironment{mblock}[1]{\begin{block}{#1}}{\end{\block}\color{black}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\title[AlgLin]{Résolution de Systèmes Linéaires} \subtitle{Calcul Matriciel}
+\author{Julien Devevey} \institute{ANSSI, Laboratoire de
+  Cryptologie}\date{}
+\begin{document}
+
+\frame{\titlepage}
+
+% Numéro de chapitre du cours -1
+%\count117=1
+
+%==============================================================================
+
+\begin{frame}{Programme}
+    \tableofcontents
+\end{frame}
+
+\section{Motivation}
+
+
+
+\begin{frame}
+\frametitle{Systèmes linéaires et cryptographie}
+\small
+\vspace{0.3cm}
+\textbf{\underline{Cryptographie symétrique} :}
+
+\begin{itemize}
+\item Chiffrement par blocs : DES, AES 
+\item Non-linéarité de certaines opérations
+\end{itemize}
+
+\vspace{0.7cm}
+\textbf{\underline{Cryptographie asymétrique} :}
+
+\begin{itemize}
+\item Problèmes mathématiques difficiles
+\item Résolution problème passe par systèmes linéaires 
+\end{itemize}
+
+$$
+\textcolor{Blue}{
+\boxed{
+\begin{array}{c}
+\textbf{Méthodes de résolution} \\
+\textbf{Complexité de ces techniques}
+\end{array}
+}}
+$$
+
+\end{frame}
+
+\begin{frame}
+\frametitle{}
+
+\only<1-2>{
+  \begin{center}
+  \begin{tikzpicture} 
+  \matrix (A) [matrix of nodes, ampersand replacement=\&, left
+    delimiter = \{] at (0,0) 
+    { 
+      $3x_1$\&+\&$2x_2$\&+\&$x_3$\&+\&$x_4$\&-\&$x_5$
+      \&=\&
+      $5$
+      \\ 
+      $7x_1$\&+\&$x_2$\&+\&$7x_3$\&-\&$x_4$\&+\&$2x_5$
+      \&=\&
+      $2$
+      \\
+      \vdots\&\&\vdots\\
+      $6x_1$\&+\&$11x_2$\&+\&$7x_3$\&+\&$11x_4$\&+\&$5x_5$
+      \&=\&
+      $1$
+      \\
+    };
+    
+\end{tikzpicture}
+
+  \end{center}
+}
+
+
+\only<2>{
+  \medskip
+  \begin{center}
+  \begin{tikzpicture}
+    \matrix (A) [matrix of nodes, ampersand replacement=\&, left delimiter  = (,%
+    right delimiter = )] at (0,0)
+        { 
+      $3$\&$2$\&$1$\&$1$\&$-1$
+      \\ 
+      $7$\&$1$\&$7$\&$-1$\&$2$
+      \\
+      \vdots\&\&\vdots\&\&\vdots\\
+      $6$\&$11$\&$7$\&$11$\&$5$
+      \\
+    };
+    
+    % {
+    %   $ $\&[1mm] $ $\&$ $\\
+    %   $c_{i,j}^1$\& $c_{i,j}^2$\& $\ldots$\\
+    %   $ $\& $ $\& $ $\\
+    % };
+    %\node(M)[anchor=east, left=5pt] at (A.west) {$\Mac{d}(F)=$};
+    \matrix (B) [matrix of nodes, ampersand replacement=\&, right=15pt, left delimiter  = (,%
+    right delimiter = )] at (A.east)
+    { 
+      $x_1$
+      \\ 
+      $x_2$
+      \\
+      $\vdots$
+      \\
+      $x_5$
+      \\
+    };
+    \node[right=5pt] at (B.east) 
+    { $=$};
+    \matrix (Y) [matrix of nodes, ampersand replacement=\&,
+    left delimiter = (,
+    right delimiter = ), right = 25pt] at (B.east)
+    { 
+      $5$
+      \\ 
+      $2$
+      \\
+      \vdots
+      \\
+      $1$
+      \\
+    };
+  \end{tikzpicture}
+  \end{center}
+}
+
+Dans tout ce cours les coefficients seront pris dans un corps $\K$ (des rationnels $\mathbb{Q}$, ou fini) ou dans l'anneau $\mathbb{Z}$. 
+
+\end{frame}
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Définitions de base}
+
+\begin{itemize}
+\item Le \emph{format $m\times n$} d'une matrice correspond à $m$ son nombre de lignes et $n$ de colonnes
+\item On appelle \emph{scalaire} un élement du même type que les coefficients d'une matrice, donc dans un corps $\mathbb{K}$ ou dans l'anneau $\mathbb{Z}$ 
+\item Une matrice $A$ est dite \emph{carrée d'ordre $n$} si elle est de format $n\times n$
+\item Une matrice $A$ est appelée \emph{vecteur} si elle est de format $n\times 1$
+\item La \emph{diagonale principale} d'une matrice carrée $[a_{i,j}]$ est formée des éléments $a_{1,1}, a_{2,2}, \ldots, a_{n,n}$
+\item La matrice \emph{identité d'ordre $n$} est notée $I_n$ et correspond à la matrice carrée d'ordre $n$ dont les éléments de la diagonale principale valent $1$ et tous les autres $0$
+\item Une matrice est dite \emph{nulle} si tous ses coefficients sont nuls
+
+\end{itemize}
+\end{frame}
+\begin{frame}\frametitle{Qui est qui?}
+    \begin{center}
+  \begin{tikzpicture}
+    \matrix (A) [matrix of nodes, ampersand replacement=\&, left delimiter  = (,%
+    right delimiter = )] at (0,0)
+        { 
+      $3$\&$2$\&$1$\&$1$\&$-1$
+      \\ 
+      $7$\&$1$\&$7$\&$-1$\&$2$
+      \\
+      \vdots\&\&\vdots\&\&\vdots\\
+      $6$\&$11$\&$7$\&$11$\&$5$
+      \\
+    };
+    \matrix (Y) [matrix of nodes, ampersand replacement=\&,
+    left delimiter = (,
+    right delimiter = ), right = 25pt] at (2,0)
+    { 
+      $5$
+      \\ 
+      $2$
+      \\
+      \vdots
+      \\
+      $1$
+      \\
+    };
+    \matrix (Y) [matrix of nodes, ampersand replacement=\&, right = 25pt] at (4,0)
+    { 
+      $5$\\
+    };
+  \end{tikzpicture}\\
+  ~\\
+  ~\\
+  \pause
+  Comment faire des opérations mathématiques avec ces elements?
+  \end{center}
+\end{frame}
+
+%==============================================================================
+\section{Opérations matricielles}
+%==============================================================================
+\begin{frame}
+\frametitle{Addition}
+
+
+\begin{center}
+  \vspace{-1cm}
+
+  \[
+    c_{i,j}= a_{i,j}+b_{i,j}
+  \]
+  
+\newcommand{\myunit}{1 cm}
+\tikzset{
+    node style sp/.style={draw,circle,minimum size=\myunit},
+    node style ge/.style={circle,minimum size=\myunit},
+    arrow style mul/.style={draw,sloped,midway,fill=white},
+    arrow style plus/.style={midway,sloped,fill=white},
+}
+
+\resizebox {10cm} {!} {
+\begin{tikzpicture}[>=latex]
+% les matrices
+\matrix (A) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter = ), ampersand replacement=\&] at (0,0)
+{%
+  a_{1,1} \& a_{1,2} \& \ldots \& a_{1,n}  \\
+  a_{2,1}%
+         \& \node[node style sp] (A-2-2) {a_{2,2}};%
+                  \& \ldots%
+                           \& a_{2,n}; \\
+  \vdots \& \vdots \& \ddots \& \vdots  \\
+  a_{m,1} \& a_{m,2} \& \ldots \& a_{m,n}  \\
+};
+\node [draw,left=10pt, align=center] at (A.west) 
+    { $A$ :\\ \textcolor{red}{$m$ lignes} \textcolor{red}{$n$ colonnes}};
+
+\matrix (B) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter =), ampersand replacement=\&] at (6*\myunit,6*\myunit)
+{%
+  b_{1,1} \& b_{1,2};%
+                  \& \ldots \& b_{1,n}  \\
+  b_{2,1} \& \node[node style sp] (B-2-2) {b_{2,2}};%
+                  \& \ldots \& b_{2,n}  \\
+  \vdots \& \vdots \& \ddots \& \vdots  \\
+  b_{m,1} \& b_{m,2};%
+                  \& \ldots \& b_{m,n}  \\
+};
+\node [draw,right=10pt, align=center] at (B.east) 
+    { $B$ :\\ \textcolor{red}{$m$ lignes} \textcolor{red}{$n$ colonnes}};
+% matrice rÃƒÂ©sultat
+\matrix (C) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter = ), ampersand replacement=\&] at (6*\myunit,0)
+{%
+  c_{1,1} \& c_{1,2} \& \ldots \& c_{1,n} \\
+  c_{2,1} \& \node[node style sp,red] (C-2-2) {c_{2,2}};%
+                  \& \ldots \& c_{2,n} \\
+  \vdots \& \vdots \& \ddots \& \vdots \\
+  c_{m,1} \& c_{m,2} \& \ldots \& c_{m,n} \\
+};
+% les fleches
+%\draw[blue] (A-2-1.north) -- (C-2-2.north);
+%\draw[blue] (A-2-1.south) -- (C-2-2.south);
+%\draw[blue] (B-1-2.west)  -- (C-2-2.west);
+%\draw[blue] (B-1-2.east)  -- (C-2-2.east);
+%\draw[<->,red](A-2-1) to[in=180,out=90]
+%    node[arrow style mul] (x) {$a_{21}\times b_{12}$} (B-1-2);
+\draw[<->,red](A-2-2) to[in=180,out=90]
+    node[arrow style mul] (y) {$a_{22} + b_{22}$} (B-2-2);
+%\draw[<->,red](A-2-4) to[in=180,out=90]
+%    node[arrow style mul] (z) {$a_{2p}\times b_{p2}$} (B-4-2);
+\draw[red,->] (y) %to node[arrow style plus] {$+$} (y)%
+%                  to node[arrow style plus] {$+\raisebox{.5ex}{\ldots}+$} (z)%
+                  to (C-2-2.north west);
+
+\node [draw,align=center, right=10pt] at (C.east) 
+    {$ C=A+ B$:\\ \textcolor{red}{$m$ lignes}  \textcolor{red}{$n$ colonnes}};
+
+  \end{tikzpicture}
+  }
+\end{center}
+
+
+\end{frame}
+% ==============================================================================
+\begin{frame}
+\frametitle{Multiplication}
+
+\begin{center}
+
+  \vspace{-1cm}
+  
+  \[
+    c_{i,j}=\sum_{k=1}^{p} a_{i,k}\times b_{k,j}
+  \]
+  
+\newcommand{\myunit}{1 cm}
+\tikzset{
+    node style sp/.style={draw,circle,minimum size=\myunit},
+    node style ge/.style={circle,minimum size=\myunit},
+    arrow style mul/.style={draw,sloped,midway,fill=white},
+    arrow style plus/.style={midway,sloped,fill=white},
+}
+
+\resizebox {10cm} {!} {
+\begin{tikzpicture}[>=latex]
+% les matrices
+\matrix (A) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter = ), ampersand replacement=\&] at (0,0)
+{%
+  a_{1,1} \& a_{1,2} \& \ldots \& a_{1,p}  \\
+  \node[node style sp] (A-2-1) {a_{2,1}};%
+         \& \node[node style sp] (A-2-2) {a_{2,2}};%
+                  \& \ldots%
+                           \& \node[node style sp] (A-2-4) {a_{2,p}}; \\
+  \vdots \& \vdots \& \ddots \& \vdots  \\
+  a_{m,1} \& a_{m,2} \& \ldots \& a_{m,p}  \\
+};
+\node [draw,left=10pt, align=center] at (A.west) 
+    { $A$ :\\ \textcolor{red}{$m$ lignes} $p$ colonnes};
+
+\matrix (B) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter =), ampersand replacement=\&] at (6*\myunit,6*\myunit)
+{%
+  b_{1,1} \& \node[node style sp] (B-1-2) {b_{1,2}};%
+                  \& \ldots \& b_{1,n}  \\
+  b_{21} \& \node[node style sp] (B-2-2) {b_{2,2}};%
+                  \& \ldots \& b_{2,n}  \\
+  \vdots \& \vdots \& \ddots \& \vdots  \\
+  b_{p,1} \& \node[node style sp] (B-4-2) {b_{p,2}};%
+                  \& \ldots \& b_{p,n}  \\
+};
+\node [draw,right=10pt, align=center] at (B.east) 
+    { $B$ :\\ $p$ lignes \textcolor{red}{$n$ colonnes}};
+% matrice rÃƒÂ©sultat
+\matrix (C) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter = ), ampersand replacement=\&] at (6*\myunit,0)
+{%
+  c_{1,1} \& c_{1,2} \& \ldots \& c_{1,n} \\
+  c_{2,1} \& \node[node style sp,red] (C-2-2) {c_{2,2}};%
+                  \& \ldots \& c_{2,n} \\
+  \vdots \& \vdots \& \ddots \& \vdots \\
+  c_{m,1} \& c_{m,2} \& \ldots \& c_{m,n} \\
+};
+% les fleches
+\draw[blue] (A-2-1.north) -- (C-2-2.north);
+\draw[blue] (A-2-1.south) -- (C-2-2.south);
+\draw[blue] (B-1-2.west)  -- (C-2-2.west);
+\draw[blue] (B-1-2.east)  -- (C-2-2.east);
+\draw[<->,red](A-2-1) to[in=180,out=90]
+    node[arrow style mul] (x) {$a_{21}\times b_{12}$} (B-1-2);
+\draw[<->,red](A-2-2) to[in=180,out=90]
+    node[arrow style mul] (y) {$a_{22}\times b_{22}$} (B-2-2);
+\draw[<->,red](A-2-4) to[in=180,out=90]
+    node[arrow style mul] (z) {$a_{2p}\times b_{p2}$} (B-4-2);
+\draw[red,->] (x) to node[arrow style plus] {$+$} (y)%
+                  to node[arrow style plus] {$+\raisebox{.5ex}{\ldots}+$} (z)%
+                  to (C-2-2.north west);
+
+\node [draw,align=center, right=10pt] at (C.east) 
+    {$ C=A\times B$:\\ \textcolor{red}{$m$ lignes}  \textcolor{red}{$n$ colonnes}};
+
+  \end{tikzpicture}
+  }
+\end{center}
+
+
+\end{frame}
+% ==============================================================================
+\begin{frame}
+\frametitle{Multiplication : cas particulier important}
+
+\begin{center}
+
+  \vspace{-1cm}
+  
+  \[
+    c_{i,1}=\sum_{k=1}^{p} a_{i,k}\times b_{k,1}
+  \]
+  
+\newcommand{\myunit}{1 cm}
+\tikzset{
+    node style sp/.style={draw,circle,minimum size=\myunit},
+    node style ge/.style={circle,minimum size=\myunit},
+    arrow style mul/.style={draw,sloped,midway,fill=white},
+    arrow style plus/.style={midway,sloped,fill=white},
+}
+
+\resizebox {10cm} {!} {
+\begin{tikzpicture}[>=latex]
+% les matrices
+\matrix (A) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter = ), ampersand replacement=\&] at (0,0)
+{%
+  a_{1,1} \& a_{1,2} \& \ldots \& a_{1,p}  \\
+  \node[node style sp] (A-2-1) {a_{2,1}};%
+         \& \node[node style sp] (A-2-2) {a_{2,2}};%
+                  \& \ldots%
+                           \& \node[node style sp] (A-2-4) {a_{2,p}}; \\
+  \vdots \& \vdots \& \ddots \& \vdots  \\
+  a_{m,1} \& a_{m,2} \& \ldots \& a_{m,p}  \\
+};
+\node [draw,left=10pt, align=center] at (A.west) 
+    { $A$ :\\ \textcolor{red}{$m$ lignes} $p$ colonnes};
+
+\matrix (B) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter =), ampersand replacement=\&] at (6*\myunit,6*\myunit)
+{%
+  \node[node style sp] (B-1-2) {b_{1,1}};%
+                  \\
+  \node[node style sp] (B-2-2) {b_{2,1}};%
+   \\
+  \vdots \\
+  \node[node style sp] (B-4-2) {b_{p,1}};%
+   \\
+};
+\node [draw,right=10pt, align=center] at (B.east) 
+    { $B$ :\\ $p$ lignes \textcolor{red}{$1$ colonne}};
+% matrice rÃƒÂ©sultat
+\matrix (C) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter = ), ampersand replacement=\&] at (6*\myunit,0)
+{%
+  c_{1,1} \\
+  \node[node style sp,red] (C-2-2) {c_{2,1}};%
+                  \\
+  \vdots \\
+  c_{m,1} \\
+};
+% les fleches
+\draw[blue] (A-2-1.north) -- (C-2-2.north);
+\draw[blue] (A-2-1.south) -- (C-2-2.south);
+\draw[blue] (B-1-2.west)  -- (C-2-2.west);
+\draw[blue] (B-1-2.east)  -- (C-2-2.east);
+\draw[<->,red](A-2-1) to[in=180,out=90]
+    node[arrow style mul] (x) {$a_{21}\times b_{12}$} (B-1-2);
+\draw[<->,red](A-2-2) to[in=180,out=90]
+    node[arrow style mul] (y) {$a_{22}\times b_{22}$} (B-2-2);
+\draw[<->,red](A-2-4) to[in=180,out=90]
+    node[arrow style mul] (z) {$a_{2p}\times b_{p2}$} (B-4-2);
+\draw[red,->] (x) to node[arrow style plus] {$+$} (y)%
+                  to node[arrow style plus] {$+\raisebox{.5ex}{\ldots}+$} (z)%
+                  to (C-2-2.north west);
+
+\node [draw,align=center, right=10pt] at (C.east) 
+    {$ C=A\times B$:\\ \textcolor{red}{$m$ ligne}  \textcolor{red}{$1$ colonne}};
+
+  \end{tikzpicture}
+  }
+\end{center}
+
+
+\end{frame}
+% ==============================================================================
+
+
+
+\begin{frame}\frametitle{Exercices : opérations matricielles }
+$$
+\textcolor{Blue}{
+\boxed{
+\begin{array}{c}
+\textbf{Toutes les matrices ne peuvent pas être multipliées entre elles.} \\
+\end{array}
+}}
+$$
+D'après la définition de la multiplication, quelle est la condition nécessaire et suffisante pour qu'une matrice $i\times j$ et une matrice $k \times l$ puissent être multipliées?
+\begin{itemize}
+	\item[A.] $i=k$
+	\item[B.] $j=k$
+	\item[C.] $i=j$ et $k = l$
+	\item[D.] $l=j$
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Multiplication scalaire et combinaison linéaire}
+
+\begin{itemize}
+\item Soit $c$ un scalaire et $A=[a_{i,j}]$ une matrice on définit $cA = [c\times a_{i,j}]$
+\item Soit $A_1, A_2, \ldots, A_n$ des matrices de même format et $c_1,c_2,\ldots,c_n$ des scalaires la matrice \[ A = c_1A_1+c_2A_2 + \cdots c_nA_n \] est une \emph{combinaison linéaire} des $A_i$.
+\end{itemize}
+
+\bigskip 
+
+Chacune des lignes de la matrice $C=AB$ peut être vue comme une combinaison linéaire des lignes  de $B$, lesquelles ?
+\vspace*{1cm}
+
+\end{frame}
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Exercices : opérations matricielles }
+\begin{enumerate}
+	\item Multiplication $\begin{pmatrix}
+	1 & -1\\
+	3 & 0
+\end{pmatrix} \times 
+\begin{pmatrix}
+	2 & 1\\
+	1 & 1
+\end{pmatrix} =$\\
+~\\
+~\\
+~\\
+\item Combinaison linéaire
+$\begin{pmatrix}
+	1 & -1\\
+	3 & 0
+\end{pmatrix} + 2 \cdot \begin{pmatrix}
+	2&1\\
+	1 & 1
+\end{pmatrix} = $
+
+\end{enumerate}
+
+\end{frame}
+% 
+
+% ==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Exercices : propriétés multiplication de matrices }
+
+\begin{itemize}
+\item Trouver deux matrices carrées $A$ et $B$ d'ordre $2$ telles que : $AB \not= BA$ 
+\vspace*{1cm}
+\item Trouver deux matrices carrées $A$ et $B$ d'ordre $2$ non nulles telles que : $AB = 0$ (idem avec $A=B$)  
+\vspace*{1cm}
+\item Trouver trois matrices carrées $A$, $B$ et $C$ d'ordre $2$ non nulles telles que : $BA = BC$ avec $A\not= C$
+%\item Trouver une matrice carrée $J$ d'ordre $2$ telle que : $J^2 = -I_2$  
+\end{itemize}
+
+
+
+
+\end{frame}
+% ==============================================================================
+
+
+% ==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Matrices particulières : triangulaires}
+
+\begin{itemize}
+\item Une matrice $A=[a_{i,j}]$ carrée est dite \emph{triangulaire
+    inférieure} si les éléments au dessus de sa diagonale principale
+  sont tous nuls ($a_{i,j}=0$ pour $i<j$). (resp. \emph{triangulaire supérieure}).
+\item Une matrice carrée est dite \emph{diagonale} si elle est à la
+  fois triangulaire supérieure et inférieure.
+\end{itemize}
+
+\medskip 
+
+
+\begin{center}
+\newcommand{\myunit}{1 cm}
+\tikzset{
+    node style sp/.style={draw,circle,minimum size=\myunit},
+    node style ge/.style={circle,minimum size=\myunit},
+    arrow style mul/.style={draw,sloped,midway,fill=white},
+    arrow style plus/.style={midway,sloped,fill=white},
+}
+
+\resizebox {10cm} {!} {
+\begin{tikzpicture}[>=latex]
+% les matrices
+\matrix (A) [matrix of math nodes,
+             nodes = {node style ge},
+             left delimiter  = (,
+             right delimiter = ), ampersand replacement=\&] at (0,0)
+{
+  a_{11} \& 0 \& \ldots \& \ldots \& 0  \\
+  a_{21} \& a_{22} \& 0 \& \ldots  \& 0 \\
+  \vdots \& \vdots \& \ddots \& \vdots \& \vdots  \\
+  a_{n1} \& a_{n2} \& \ldots \& \ldots \& a_{nn}  \\
+};
+\node [draw,left=10pt, align=center] at (A.west) 
+{ $A$ triangulaire inférieure:\\ {$n$ lignes} $n$ colonnes};
+  \end{tikzpicture}
+  }
+\end{center}
+
+\end{frame}
+
+% ==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Matrices particulières : symétriques}
+
+\begin{itemize}
+\item La \emph{transposée} d'une matrice $A=[a_{i,j}]$ de format
+  $m\times n$, notée $A^t$, est la matrice de format $n\times m$ dont
+  les lignes sont les colonnes de $A$ :
+  \[
+    A^t = [b_{i,j}] \Rightarrow b_{i,j}=a_{j,i}
+  \]
+\item Une matrice $A=[a_{i,j}]$ carrée est dite \emph{symétrique} si $A^t=A$
+\item \emph{antisymétrique} si $A^t=-A$
+\end{itemize}
+
+\bigskip 
+
+exercice : Montrer qu'une matrice carrée peut être exprimée comme la
+somme d'une matrice symétrique et d'une matrice antisymétrique.
+
+\end{frame}
+
+% ==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Inversibilité}
+
+\begin{itemize}
+\item Une matrice $A=[a_{i,j}]$ de format $m\times n$ est dite inversible à gauche si elle possède une matrice \emph{inverse à gauche} $B$ de format $n\times m$ vérifiant
+  \[\large
+    B\times A = I_n
+  \]
+\item Réciproquement $A$ est un inverse à droite de $B$.
+\end{itemize}
+
+\medskip
+
+L'inversibilité dans le cas des matrice carrée $A$
+
+\begin{itemize}
+\item Si $A$ possède un inverse à gauche $B$, il sera aussi un inverse à droite, dans ce cas $A$ est dite \emph{inversible} et $B$ peut être notée $A^{-1}$.
+\item On a $(AB)^{-1}=B^{-1}A^{-1}$
+\item On a $(A^t)^{-1}=(A^{-1})^t$
+\item Une matrice triangulaire inférieure inversible possède un
+  inverse qui est lui aussi triangulaire inférieure.
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{Déterminant d'une matrice}
+
+\only<1-2>{
+\textbf{Déterminant d'une matrice :} Utile pour vérifier son inversibilité
+
+
+$$
+\boxed{
+\begin{array}{c}
+\textcolor{Blue}{\textbf{Formule générale existant pour son calcul}} \\
+\textcolor{Blue}{\textbf{mais trop complexe pour être efficace en pratique}}
+\end{array}
+}
+$$
+}
+
+\only<1>{
+\vspace{1cm}
+\textcolor{Green}{\textbf{\underline{Cas d'une matrice d'ordre 2} :}}
+
+$$
+\begin{array}{ccc}
+A=\left(
+\begin{array}{cc}
+a & b \\
+c & d 
+\end{array}
+\right)
+&
+\Rightarrow 
+&
+det(A) = ad -bc
+\end{array}
+$$
+}
+
+\only<2>{
+\vspace{0.3cm}
+\textcolor{Green}{\textbf{\underline{Cas d'une matrice d'ordre $\boldsymbol{n}$} :}}
+
+\newcommand{\myunit}{1 cm}  
+\tikzset{
+    node style sp/.style={draw,circle,minimum size=\myunit},
+    node style ge/.style={circle,minimum size=\myunit},
+    arrow style mul/.style={draw,sloped,midway,fill=white},
+    arrow style plus/.style={midway,sloped,fill=white},
+}
+
+
+\begin{figure}
+\begin{minipage}[c]{0.45\linewidth}
+\small
+\vspace{-0.2cm}
+\begin{tikzpicture}[>=latex]
+\matrix (A) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter = ), ampersand replacement=\&] at (0,0)
+{%
+  a_{1,1} \& a_{1,2} \& \ldots \& a_{1,n}  \\
+  a_{2,1}%
+         \& a_{2,2}                  \& \ldots%
+                           \& a_{2,n} \\
+  \vdots \& \vdots \& \ddots \& \vdots  \\
+  a_{n,1} \& a_{n,2} \& \ldots \& a_{n,n}  \\
+};
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{0.5\linewidth}
+Développement suivant ligne $i$
+
+$$
+\det (A) = \sum_{j=1}^{n} a_{i,j} (-1)^{i+j} \det (A_{i,j})
+$$
+\end{minipage}
+\end{figure}
+
+}
+
+\only<3>{
+\vspace{0.3cm}
+\textcolor{Green}{\textbf{\underline{Propriétés élémentaires} :}}
+
+\begin{itemize}
+\item Le determinant change de signe si permute deux lignes ou deux colonnes
+\item Déterminant nul si deux lignes ou deux colonnes égales
+\item Déterminant inchangé si ajoute à une ligne (resp. colonne) multiple d'une autre ligne (resp. colonne) 
+\item Déterminant multiplié par $k$ si multiplie tous les termes d'une ligne (resp. colonne) par $k$
+\end{itemize}
+
+\vspace{0.3cm}
+\textcolor{Blue}{\textbf{\underline{Cas particulier : matrice triangulaire}} :}
+
+$$
+\det (A) = \prod_{i=1}^{n} a_{i,i}
+$$
+}
+
+\end{frame}
+
+\begin{frame}{Déterminant et inversibilité}
+
+\textcolor{Green}{\textbf{\underline{Produit de deux matrices}} :}
+
+$$
+\det (A \cdot B) = \det (A) \cdot \det (B)
+$$
+
+\textbf{\underline{Cas $\boldsymbol{A}$ inversible} :}
+
+\vspace{0.2cm}
+Si $A$ inversible alors il existe $A^{-1}$ telle que $A A^{-1} = Id$ donc :
+
+$$
+\det (A) \cdot \det (A^{-1}) = 1
+$$
+
+\vspace{0.3cm}
+\textcolor{purple}{\textbf{\underline{Ce qui implique} :}}
+
+\begin{itemize}
+\item $\det (A^{-1}) = \det (A)^{-1}$ donc $\det (A)$ inversible
+\begin{itemize}
+\item $\det (A)$ est non nul dans $\mathbb{K}$ ($=\mathbb{Q}$ for example)
+\item $\det (A) = \pm 1$ dans $\mathbb{Z}$
+\end{itemize}
+\end{itemize}
+
+$$
+\boxed{
+\begin{array}{c}
+\textbf{Ces résultats sont des équivalences}
+\end{array}
+}
+$$
+
+\end{frame}
+\begin{frame}
+\frametitle{Exercices}
+Les matrices suivantes sont inversibles?
+\begin{itemize}
+	\item[A.] Ni dans $\Q$, ni dans $\Z$
+	\item[B.] Dans $\Q$ mais pas dans $\Z$
+	\item[C.] Dans $\Z$ (et donc dans $\Q$)
+\end{itemize}
+\begin{enumerate}
+	\item $\begin{pmatrix}
+		1 & -1\\
+		3 & 4
+	\end{pmatrix}$
+	\item $\begin{pmatrix}
+		-1 & -2\\
+		2 & 4
+	\end{pmatrix}$
+	\item $\begin{pmatrix}
+		1 & -1& 9\\
+		0&-1&2\\
+		0&0&-1\
+	\end{pmatrix}$
+	\item $\begin{pmatrix}
+		1 & -1& 0\\
+		3&4&2\\
+		1&-1&-3\
+	\end{pmatrix}$
+\end{enumerate}
+	
+\end{frame}
+% ==============================================================================
+%\part{Algorithme de Gauss-Jordan}
+%==============================================================================
+\section{L'algorithme de Gauss-Jordan}
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Systèmes linéaires}
+
+Notre objectif est de résoudre un système d'équations linéaires 
+
+  \begin{center}
+  \begin{tikzpicture} 
+  \matrix (A) [matrix of nodes, ampersand replacement=\&, left
+    delimiter = \{] at (0,0) 
+    { 
+      $3x_1$\&+\&$2x_2$\&+\&$x_3$\&+\&$x_4$\&-\&$x_5$
+      \&=\&
+      $5$
+      \\ 
+      $7x_1$\&+\&$x_2$\&+\&$7x_3$\&-\&$x_4$\&+\&$2x_5$
+      \&=\&
+      $2$
+      \\
+      \vdots\&\&\vdots\\
+      $6x_1$\&+\&$11x_2$\&+\&$7x_3$\&+\&$11x_4$\&+\&$5x_5$
+      \&=\&
+      $1$
+      \\
+    };
+    
+\end{tikzpicture}
+\end{center}
+
+\vspace{-0.5cm}
+
+\begin{block}{Théorème}
+  Tout système de $m$ équations linéaires en $n$ variables peut être
+  décrit à l'aide de matrices :
+  \[
+    A X = K
+  \]
+  où $A$ est la matrice de format $m\times n$ des coefficients du
+  système, $X$ est le vecteur des $n$ variables et $K$ le vecteur
+  des $n$ constantes. 
+\end{block}
+
+\vspace{-0.3cm}
+
+\begin{itemize}
+\item Le système est dit \emph{homogène} si $K$ est le vecteur nul.
+\end{itemize}
+
+
+\end{frame}
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Résolution dans le cas échelonné}
+
+\only<1>{
+  \begin{center}
+    \newcommand{\myunit}{1 cm}
+    
+\resizebox {6cm} {!} {
+\begin{tikzpicture}[>=latex]
+% les matrices
+\matrix (A) [matrix of math nodes,
+             %nodes = {node style ge},
+             left delimiter  = (,
+             right delimiter = ), ampersand replacement=\&] at (0,0)
+{
+  p_{1} \& * \& \ldots \& \ldots \& \ldots \& \ldots \& *  \\
+  0 \& 0 \& p_{2} \& * \& \ldots  \& \ldots \& * \\
+  \vdots \& \vdots \& \ddots \& \ddots \& \vdots \& \vdots \& \vdots \\
+  0 \& \ldots \& \dots \& 0 \& p_k \& * \& \ldots  \\
+  0 \& \ldots\& \ldots\& \ldots\& \ldots\& \ldots\& 0\\
+  \vdots \& \vdots\& \vdots\& \vdots\& \vdots\& \vdots \& \vdots\\
+  0 \& \ldots\& \ldots\& \ldots\& \ldots\& \ldots\& 0\\
+};
+    \matrix (B) [matrix of nodes, ampersand replacement=\&, right=15pt, left delimiter  = (,%
+    right delimiter = )] at (A.east)
+    { 
+      $x_1$
+      \\ 
+      $x_2$
+      \\
+      $\vdots$
+      \\
+      $\vdots$
+      \\
+      $\vdots$
+      \\
+      $\vdots$
+      \\
+      $x_n$
+      \\
+    };
+    \node[right=5pt] at (B.east) 
+    { $=$};
+    \matrix (Y) [matrix of nodes, ampersand replacement=\&,
+    left delimiter = (,
+    right delimiter = ), right = 25pt] at (B.east)
+    { 
+      $y_1$
+      \\ 
+      $y_2$
+      \\
+      \vdots
+      \\
+            $\vdots$
+      \\
+      $\vdots$
+      \\
+      $\vdots$
+      \\
+
+      $y_n$
+      \\
+    };
+  \end{tikzpicture}
+  }
+\end{center}
+}
+
+\only<2>{
+  \begin{center}
+    \newcommand{\myunit}{1 cm}
+    
+\resizebox {6cm} {!} {
+\begin{tikzpicture}[>=latex]
+% les matrices
+\matrix (A) [matrix of math nodes,
+             %nodes = {node style ge},
+             left delimiter  = (,
+             right delimiter = ), ampersand replacement=\&] at (0,0)
+{
+  1 \& * \& * \& * \& \ldots \& \ldots \& *  \\
+  0 \& 0 \& 1 \& * \& \ldots  \& \ldots \& * \\
+  \vdots \& \vdots \& \ddots \& \ddots \& \vdots \& \vdots \& \vdots \&\\
+  0 \& \ldots \& \dots \& 0 \& 1 \& * \& \ldots  \\
+  0 \& \ldots\& \ldots\& \ldots\& \ldots\& \ldots\& 0\\
+  \vdots \& \vdots\& \vdots\& \vdots\& \vdots\& \vdots \& \vdots\\
+  0 \& \ldots\& \ldots\& \ldots\& \ldots\& \ldots\& 0\\
+};
+    \matrix (B) [matrix of nodes, ampersand replacement=\&, right=15pt, left delimiter  = (,%
+    right delimiter = )] at (A.east)
+    { 
+      $x_1$
+      \\ 
+      $x_2$
+      \\
+      $\vdots$
+      \\
+      $\vdots$
+      \\
+      $\vdots$
+      \\
+      $\vdots$
+      \\
+      $x_n$
+      \\
+    };
+    \node[right=5pt] at (B.east) 
+    { $=$};
+    \matrix (Y) [matrix of nodes, ampersand replacement=\&,
+    left delimiter = (,
+    right delimiter = ), right = 25pt] at (B.east)
+    { 
+      $y_1$
+      \\ 
+      $y_2$
+      \\
+      \vdots
+      \\
+            $\vdots$
+      \\
+      $\vdots$
+      \\
+      $\vdots$
+      \\
+
+      $y_n$
+      \\
+    };
+  \end{tikzpicture}
+  }
+\end{center}
+}
+
+
+% \only<2>{
+%   \begin{center}
+%     \newcommand{\myunit}{1 cm}
+    
+% \resizebox {10cm} {!} {
+% \begin{tikzpicture}[>=latex]
+% % les matrices
+% \matrix (A) [matrix of math nodes,
+%              %nodes = {node style ge},
+%              left delimiter  = (,
+%              right delimiter = ), ampersand replacement=\&] at (0,0)
+% {
+%   a_{11} \& 0 \& \ldots \dots\& 0  \\
+%   a_{21} \& a_{22} \& \ddots \& \vdots\\
+%   \vdots \& \vdots \& \ddots \& 0 \\
+%   a_{m1} \& a_{m2} \& \ldots \& a_{mm} \\
+% };
+%     \matrix (B) [matrix of nodes, ampersand replacement=\&, right=15pt, left delimiter  = (,%
+%     right delimiter = )] at (A.east)
+%     { 
+%       $x_1$
+%       \\ 
+%       $x_2$
+%       \\
+%       $\vdots$
+%       \\
+%       $x_m$
+%       \\
+%     };
+%     \node[right=5pt] at (B.east) 
+%     { $=$};
+%     \matrix (Y) [matrix of nodes, ampersand replacement=\&,
+%     left delimiter = (,
+%     right delimiter = ), right = 25pt] at (B.east)
+%     { 
+%       $y_1$
+%       \\ 
+%       $y_2$
+%       \\
+%       \vdots
+%       \\
+%       $y_m$
+%       \\
+%     };
+%   \end{tikzpicture}
+%   }
+% \end{center}
+% }
+ 
+\begin{itemize}
+\item  Une matrice est dite \emph{échelonnée} en lignes si le nombre de zéros
+  précédant la première valeur non nulle d'une ligne augmente ligne
+  par ligne jusqu'à ce qu'il ne reste plus que des zéros.
+\only<2>{
+\item elle est dite \emph{échelonnée réduite} si les \emph{pivots}
+  $p_i$ valent 1 et si les autres coefficients dans les colonnes des
+  pivots sont nuls.}
+\end{itemize}
+
+
+% \begin{block}{Algorithme de résolution par descente}
+%   \begin{itemize}
+%   \item $x_1 = \frac{y_1}{a_1}$, $x_2 = \frac{y_2-a_{21}x_1}{a_{22}}$, etc.
+%   \item Conditions pour avoir un système \emph{consistant} et sur le \emph{nombre de solutions}. 
+%   \end{itemize}
+% \end{block}
+
+
+\end{frame}
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Résolution dans le cas échelonné}
+
+\begin{itemize}
+\item Le \emph{rang} $r(A)$ d'une matrice échelonnée $A$ est égal à son nombre de lignes non nulles.
+\item Une matrice de format $m\times n$ est dite de \emph{rang plein} si $r(A)=m$.  
+\end{itemize}
+
+
+\begin{block}{Théorème}
+  Le nombre de solutions du système $A X = K$
+  où $A$ est une matrice échelonnée de format $m\times n$ dépend de $r(A)$ et de $K$:
+  \begin{itemize}
+  \item Si $r([A|K]) > r(A)$ le système est contradictoire (aucune solution).
+  \item Si $r([A|K]) = r(A) = r$ le système admet :
+    \begin{itemize}
+    \item une solution unique si $r = n$
+    \item une infinité de solution si $r<n$
+    \end{itemize}
+  \end{itemize}
+\end{block}
+
+%Exercice : donner un algorithme de résolution par remontée.
+
+\end{frame}
+
+\begin{frame}
+	\frametitle{Exemples de matrices échelonnées}
+	\hspace*{-0.4cm}
+	\small
+	D'après le théorème, chaque système échelonné suivant admet
+\begin{itemize}
+	\item[A.] aucune solution.
+	\item[B.] une solution unique.
+	\item[C.] une infinité de solution.\\
+\end{itemize}
+~\\\begin{center}
+	
+\begin{tabular}{l|l|l}
+$\begin{pmatrix}
+		1 &0 &3&2\\
+		0&1&-2&1\\
+		0&0&1&1\\
+		0&0&0&0\\
+	\end{pmatrix}\cdot X = \begin{pmatrix}
+		1\\
+		0\\
+		0\\
+		0
+	\end{pmatrix}$ &
+	$\begin{pmatrix}
+		1 &0 &3&2\\
+		0&1&-2&1\\
+		0&0&0&1\\
+		0&0&0&0\\
+	\end{pmatrix}\cdot X = \begin{pmatrix}
+		1\\
+		0\\
+		0\\
+		1
+	\end{pmatrix}$ & 	$\begin{pmatrix}
+		1 &0 &3&2\\
+		0&1&-2&1\\
+		0&0&1&1\\
+		0&0&0&1\\
+	\end{pmatrix}\cdot X = \begin{pmatrix}
+		1\\
+		0\\
+		0\\
+		1
+	\end{pmatrix}$  \\
+	&&\\
+	&&\\
+	$r([A|K]) = $ &
+	$r([A|K]) = $ &
+	$r([A|K]) = $ \\
+	$r(A) = $ &
+	$r(A) = $ &
+	$r(A) = $ \\
+\end{tabular}
+
+\end{center}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Résolution par remontée}
+On propage les solutions de bas en haut.\\~\\
+$\begin{pmatrix}
+		1 &0 &3&2\\
+		0&1&-2&1\\
+		0&0&1&1\\
+		0&0&0&1\\
+	\end{pmatrix}\cdot \begin{pmatrix}
+    x_1\\
+    x_2\\
+    x_3\\
+    x_4\\
+  \end{pmatrix} = \begin{pmatrix}
+		1\\
+		0\\
+		0\\
+		1
+	\end{pmatrix}$ 
+	\pause
+	\\
+~\\
+~\\
+~\\
+	Comment faire pour les matrices non échelonnées?\\
+  \textbf{Stratégie}: Faire des transformations pour se ramener à une matrice échelonnée.
+\end{frame}
+\begin{frame}
+\frametitle{Intuition}
+
+  \begin{center}
+    On peut échanger ou faire des combinaisons linéaires de lignes. Par exemple:\\
+  \begin{tabular}{c|c}
+  \begin{minipage}{6cm}
+      $\begin{pmatrix}
+    1 &0 &3&2\\
+    0&1&-2&1\\
+    0&0&0&1\\
+    0&0&4&1\\
+  \end{pmatrix}\cdot \begin{pmatrix}
+    x_1\\
+    x_2\\
+    x_3\\
+    x_4\\
+  \end{pmatrix} = \begin{pmatrix}
+    1\\
+    0\\
+    1\\
+    1
+  \end{pmatrix}$
+  \end{minipage}
+   &
+\begin{minipage}{6cm}
+  \begin{tikzpicture} 
+  \matrix (A) [matrix of nodes, ampersand replacement=\&, left
+    delimiter = \{] at (0,0) 
+    { 
+      $x_1$\&+\&\&\&$3x_3$\&+\&$2x_4$\
+      \&=\&
+      $1$
+      \\ 
+      \&\&$x_2$\&-\&$2x_3$\&+\&$x_4$
+      \&=\&
+      $0$
+      \\
+      \&\&\&\&\&\&$x_4$
+      \&=\&
+      $1$\\
+      \&\&\&\&$4x_3$\&+\&$x_4$
+      \&=\&
+      $1$
+      \\
+    };
+\end{tikzpicture}
+\end{minipage}
+  \end{tabular}
+    \begin{tabular}{c|c}
+  \begin{minipage}{6cm}
+      $\begin{pmatrix}
+    1 &0 &3&2\\
+    0&1&-2&1\\
+    1&0&1&1\\
+    0&0&0&1\\
+  \end{pmatrix}\cdot \begin{pmatrix}
+    x_1\\
+    x_2\\
+    x_3\\
+    x_4\\
+  \end{pmatrix} = \begin{pmatrix}
+    1\\
+    0\\
+    1\\
+    1
+  \end{pmatrix}$
+  \end{minipage}
+   &
+\begin{minipage}{6cm}
+  \begin{tikzpicture} 
+  \matrix (A) [matrix of nodes, ampersand replacement=\&, left
+    delimiter = \{] at (0,0) 
+    { 
+      $x_1$\&+\&\&\&$3x_3$\&+\&$2x_4$\
+      \&=\&
+      $1$
+      \\ 
+      \&\&$x_2$\&-\&$2x_3$\&+\&$x_4$
+      \&=\&
+      $0$
+      \\
+
+      $x_1$\&+\&\&\&$x_3$\&+\&$x_4$
+      \&=\&
+      $1$
+      \\
+      \&\&\&\&\&\&$x_4$
+      \&=\&
+      $1$\\
+    };
+\end{tikzpicture}
+\end{minipage}
+  \end{tabular}
+  \end{center}
+
+\end{frame}
+
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Opérations élémentaires sur les lignes}
+
+On appelle opération élémentaire de ligne sur une matrice : \\
+~\\
+\begin{tabular}{cc}
+~~~~~~~~&\begin{minipage}{15cm}
+\begin{enumerate}
+\item[Dilatation] Multiplier la ligne $i$ par un scalaire $c$ non nul \\
+$\implies$ multiplier à gauche par $L_i(c)$.
+\item[Permutation] Échanger deux lignes $i$ et $j$ \\
+$\implies$  multiplier à gauche par $L_{i,j}$.
+\item[Transvection] Ajouter $c$ fois la ligne $j$ à une première $i$ \\
+$\implies$ multiplier à gauche par $L_{i,j}(c)$.
+\end{enumerate}
+\end{minipage}
+\end{tabular}\\
+~\\
+Donner les représentations matricielles de ces opérations
+élémentaires.
+\begin{center}
+
+\begin{tabular}{l|l|l}
+$L_i(c) =$ \hspace{2cm} & $L_{i,j} =$  \hspace{3cm} & $ L_{i,j}(c) = $  \hspace{2cm} \\
+&&\\
+&&\\
+&&\\
+	
+\end{tabular}
+	
+\end{center}
+\end{frame}
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Opérations élémentaires sur les lignes}
+\begin{itemize}
+\item Les matrices de dilatation, permutation et transvection sont inversibles dans $\Q$.
+\end{itemize}
+	On peut ainsi définir une notion d'équivalence :
+\begin{itemize}
+\item Deux matrices $A$ et $B$ sont \emph{$\ell$-équivalentes} si $B$ peut
+  être obtenue à partir de $A$ par opérations élémentaires sur les
+  lignes : $B=L_k\ldots L_2L_1\cdot A$.
+\item Dans ce cas $A$ peut aussi être obtenue à partir de $B$ en inversant les
+  copérations : $A=L_1^{-1}L_2^{-1}\ldots L_k^{-1}\cdot B$.
+\end{itemize}
+\end{frame}
+
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Opérations élémentaires sur les lignes : Gauss-Jordan}
+
+\begin{block}{Théorème}
+  Pour toute matrice $A$ il existe une unique matrice $B$ échelonnée
+  réduite qui lui soit $\ell$-équivalente.
+  \begin{itemize}
+  \item Le rang de $A$ est défini comme celui de $B$.  
+  \item Pour deux systèmes $AX=K$ et $BX=H$, si $[A|K]\sim [B|H]$
+    alors les solutions des deux systèmes sont les mêmes.
+  \end{itemize}
+\end{block}
+
+\medskip
+
+La preuve de ce théorème important est la réduction de Gauss et plus
+précisément l'\emph{algorithme de Gauss-Jordan}.
+
+\end{frame}
+
+\begin{frame}{Démonstration de l'algorithme de Gauss Jordan sur un exemple}
+Quel est le rang de cette matrice?\\
+
+\begin{tabular}{ll}
+	 $\begin{pmatrix}
+0 & 1 & 0\\
+1 & 6 & -2 \\
+-1 & -3 & 2
+\end{pmatrix}$ & \hspace{0.5cm} \\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+\end{tabular}
+
+    
+\end{frame}
+\begin{frame}{Exercice:
+Montrer qu'une matrice carrée est inversible ssi elle est de rang plein}
+
+\begin{tabular}{l|l}
+	$\implies$ \hspace{6cm} & $\Longleftarrow $\hspace{0.5cm}\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+
+\end{tabular}
+\end{frame}
+
+
+\begin{frame}{Algorithme de Gauss Jordan et inversion}
+Grâce aux résultats précédents, nous avons une méthode pour calculer l'inverse d'une matrice carrée quand il existe.
+\begin{center}
+	\begin{tabular}{ll}
+	 $\begin{pmatrix}
+1 & 4 & 0\\
+1 & 5 & -2 \\
+-1 & -3 & 1
+\end{pmatrix}$ & \hspace{0.5cm} $\begin{pmatrix}
+1 & 0 & 0\\
+0 & 1 & 0 \\
+0 & 0 & 1
+\end{pmatrix}$\hspace{0.5cm}\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+&\\
+
+\end{tabular}
+
+\end{center}
+\end{frame}
+
+% \begin{frame}{Exercice:}
+% Calculer l'inverse de cette matrice.
+%  $$\begin{pmatrix}
+% 0 & 1 & 1\\
+% 1 & 1 & -2 \\
+% 1 & -1 & 0
+% \end{pmatrix}$$
+    
+% \end{frame}
+
+
+
+%==============================================================================
+
+\begin{frame}
+\frametitle{Décompositions LU, PLU}
+
+On suppose ici que la matrice $A$ est carrée inversible.\\
+En n'utilisant que des opérations élémentaires $L^{-1}=L_k\cdots L_2L_1$ il
+est parfois possible de calculer une matrice $\ell$-équivalente notée $U$ telle que
+\[
+  L^{-1} A = U
+\]
+et donc
+\[
+  A = LU
+\]
+avec $L$ une matrice triangulaire inférieure de diagonale principale
+unitaire et $U$ matrice triangulaire supérieure.\\ 
+
+% \medskip
+
+Cette décomposition est impossible si lors du calcul un pivot nul
+apparaît, dans ce cas on doit procéder à un échange de lignes et la
+décomposition devient :
+\[
+  P A = LU
+\]
+où $P$ est une matrice de permutation.
+
+\fbleue Permet de simplifier les calculs de résolution de systèmes.
+
+\end{frame}
+
+
+%==============================================================================
+
+% \begin{frame}
+%   \vspace{-0.2cm}
+% \frametitle{Complexité de la résolution linéaire}
+
+% \begin{block}{Proposition}
+%   Pour toute matrice $A$ carrée d'ordre $n$, la résolution du système
+%   \[
+%     A X = K
+%   \]
+%   peut être réalisée en $O(n^3)$ opérations. 
+% \end{block}
+
+% \medskip
+
+% À première vue la complexité de la multiplication peut se faire aussi en $O(n^3)$.\\
+
+% \fbleue Ces problèmes sont-ils équivalents ? Peut-on améliorer la complexité ? 
+
+% \end{frame}
+
+%==============================================================================
+%\part{Complexité Multiplication, Inversion de Matrice}
+%==============================================================================
+\section{Complexité de la multiplication et de l'inversion de matrice}
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Complexité de la multiplication de matrices carrées}
+
+
+On suppose à présent que les matrices sont toutes carrées d'ordre $n$.
+\begin{definition}[Exposant réalisable]
+	On dit que le réel $\theta$ est un exposant \textit{réalisable} pour la multiplication de matrices sur le corps $\K$ s'il existe un algorithme de complexité $O(n^\theta)$ pour multiplier deux matrices carrées arbitraires de taille $n$. \\
+	On définit $\omega := \inf\{\theta\  |\ \theta \text{ exposant realisable}\}$. 
+\end{definition}
+
+
+\begin{itemize}
+	\item La valeur de $\omega$ est aujourd'hui inconnue.
+ 	\item La valeur de $\omega$ ne peut pas être inférieure à $2$, pourquoi? 
+ \end{itemize} 
+\end{frame}
+\begin{frame}{Multiplication School-book}
+
+\begin{center}
+\newcommand{\myunit}{1 cm}
+\tikzset{
+    node style sp/.style={draw,circle,minimum size=\myunit},
+    node style ge/.style={circle,minimum size=\myunit},
+    arrow style mul/.style={draw,sloped,midway,fill=white},
+    arrow style plus/.style={midway,sloped,fill=white},
+}
+
+\resizebox {6cm} {!} {
+\begin{tikzpicture}[>=latex]
+% les matrices
+\matrix (A) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter = ), ampersand replacement=\&] at (0,0)
+{%
+  a_{11} \& a_{12} \& \ldots \& a_{1p}  \\
+  \node[node style sp] (A-2-1) {a_{21}};%
+         \& \node[node style sp] (A-2-2) {a_{22}};%
+                  \& \ldots%
+                           \& \node[node style sp] (A-2-4) {a_{2p}}; \\
+  \vdots \& \vdots \& \ddots \& \vdots  \\
+  a_{n1} \& a_{n2} \& \ldots \& a_{np}  \\
+};
+\node [draw,left=10pt, align=center] at (A.west) 
+    { $A$ :\\ \textcolor{red}{$n$ rows} $p$ columns};
+
+\matrix (B) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter =), ampersand replacement=\&] at (6*\myunit,6*\myunit)
+{%
+  b_{11} \& \node[node style sp] (B-1-2) {b_{12}};%
+                  \& \ldots \& b_{1q}  \\
+  b_{21} \& \node[node style sp] (B-2-2) {b_{22}};%
+                  \& \ldots \& b_{2q}  \\
+  \vdots \& \vdots \& \ddots \& \vdots  \\
+  b_{p1} \& \node[node style sp] (B-4-2) {b_{p2}};%
+                  \& \ldots \& b_{pq}  \\
+};
+\node [draw,right=10pt, align=center] at (B.east) 
+    { $B$ :\\ $p$ rows \textcolor{red}{$q$ columns}};
+% matrice rÃƒÂ©sultat
+\matrix (C) [matrix of math nodes,%
+             nodes = {node style ge},%
+             left delimiter  = (,%
+             right delimiter = ), ampersand replacement=\&] at (6*\myunit,0)
+{%
+  c_{11} \& c_{12} \& \ldots \& c_{1q} \\
+  c_{21} \& \node[node style sp,red] (C-2-2) {c_{22}};%
+                  \& \ldots \& c_{2q} \\
+  \vdots \& \vdots \& \ddots \& \vdots \\
+  c_{n1} \& c_{n2} \& \ldots \& c_{nq} \\
+};
+% les fleches
+\draw[blue] (A-2-1.north) -- (C-2-2.north);
+\draw[blue] (A-2-1.south) -- (C-2-2.south);
+\draw[blue] (B-1-2.west)  -- (C-2-2.west);
+\draw[blue] (B-1-2.east)  -- (C-2-2.east);
+\draw[<->,red](A-2-1) to[in=180,out=90]
+    node[arrow style mul] (x) {$a_{21}\times b_{12}$} (B-1-2);
+\draw[<->,red](A-2-2) to[in=180,out=90]
+    node[arrow style mul] (y) {$a_{22}\times b_{22}$} (B-2-2);
+\draw[<->,red](A-2-4) to[in=180,out=90]
+    node[arrow style mul] (z) {$a_{2p}\times b_{p2}$} (B-4-2);
+\draw[red,->] (x) to node[arrow style plus] {$+$} (y)%
+                  to node[arrow style plus] {$+\raisebox{.5ex}{\ldots}+$} (z)%
+                  to (C-2-2.north west);
+
+\node [draw,align=center, right=10pt] at (C.east) 
+    {$ C=A\times B$:\\ \textcolor{red}{$n$ rows}  \textcolor{red}{$q$ columns}};
+
+  \end{tikzpicture}
+  }
+\end{center}
+
+Algorithme School-book: le nombre d'opérations arithmétiques est de l'ordre de\\
+\[
+ O(n^3)
+\]
+donc $$2 \leq \omega \leq 3.$$
+
+
+\end{frame}
+
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Réduire l'intervale $\omega \in [2,3]$}
+On suppose les matrices carrées d'ordre $n=2^k$.
+\[
+  AB=R
+\]
+On coupe $A$,$B$ et $R$ en $4$ blocs d'ordre $2^{k-1}$.
+\[\begin{pmatrix}
+	a&b\\c&d
+\end{pmatrix} \times \begin{pmatrix}
+	x&y\\
+	z&t
+\end{pmatrix} = \begin{pmatrix}
+	r_{1,1} & r_{1,2}\\
+	r_{2,1} & r_{2,2}
+\end{pmatrix}\]
+\pause \only<2>{
+\begin{itemize}
+	\item Avec l'algorithme classique (schoolbook), combien de multiplications de paires de blocs sont nécessaires pour calculer $R$? 
+	\begin{enumerate}
+		\item[A.] 8
+		\item[B.] 16
+		\item[C.] 64
+	\end{enumerate}
+\end{itemize}}
+\pause \only<3>{
+\begin{itemize}
+	\item Plus précisément, il faut calculer
+	\begin{enumerate}
+		\item $r_{1,1} = $
+		\item $r_{1,2} = $
+		\item $r_{2,1} = $
+		\item $r_{2,2} = $
+	\end{enumerate}
+\end{itemize}}
+\end{frame}
+\begin{frame}{Algorithme de Strassen}
+Seulement $7$ multiplications peuvent suffire.
+\begin{tabular}{cc}
+	\begin{minipage}{6cm}
+		\begin{itemize}
+\item$m_1 = a(x+z)$
+\item$m_2 = d(y+t)$
+\item$m_3 = (d-a)(z-y)$
+\item$m_4 = (b-d)(z+t)$
+\item$m_5 = (b-a)z$
+\item$m_6 = (c-a)(x+y)$
+\item$m_7 = (c-d)y$
+\end{itemize}
+	\end{minipage}&\begin{minipage}{6cm}
+		\only<2->{  
+On obtient $C$ avec
+\begin{itemize}
+\item$r_{1,1}= m_1+m_5$
+\item$r_{1,2}= m_2+m_3 + m_4 - m_5 $
+\item$r_{2,1}= m_1+m_3 + m_6 - m_7$
+\item$r_{2,2}= m_2 + m_7$
+\end{itemize}
+}
+	\end{minipage}
+\end{tabular}
+
+\only<2>{
+~\\
+Cela permet de ramener le produit en taille $n$ à $7$ produits en taille $n/2$, plus un certain nombre $C$ (ici $C = 18$) d'additions en taille $n/2$.
+}
+\end{frame}
+
+\begin{frame}{Rappel sur le "master theorem"}
+\begin{center}
+  \includegraphics[scale=0.38]{rappel_master_theorem.png}
+\end{center}
+\end{frame}
+\begin{frame}{Complexité de l'algorithme de Strassen}
+Le nombre d'opérations arithmétiques suit donc la formule de récurrence:
+\[
+  ~~%T(n) = 7T({n}/{2}) + C\cdot({n}/{2})^2
+\]
+
+Le “master theorem” nous donne la complexité~
+\[
+  %T(n)\leq %\left(1+\frac{C}{3}\right)n^{\log_2(7)}=
+ %O(n^{\log_2(7)})=O(n^{2.807}).
+\]
+
+Donc, 
+$$2 \leq \omega \leq 2.807.$$
+
+\end{frame}
+
+\begin{frame}{Réduction de l'intervalle $\omega\in[2, 2.807]$}
+Pour la multiplication de matrices carrées,
+\begin{itemize}
+	\item Jusqu'en 2025 le meilleur algorithme, datant de 2014 et dû à François Le Gall, est de complexité $O(n^{2.3728639})$. Ainsi,
+	$$2 \leq \omega \leq 2.373.$$
+        \item En 2025, un résultat de Alman et coauteurs améliorent la borne à $\omega \leq 2.371$, au coût d'une complexité cachée dans le $O$ prohibitive.
+	\item Il est cependant conjecturé que $\omega=2$, mais pour l'instant la preuve (ou la réfutation) de cette conjecture semble hors de portée.	
+\end{itemize}
+\medskip
+\medskip
+\medskip
+Qu'en est-il de l'algorithme de Gauss-Jordan et de l'inversion?
+\end{frame}
+
+
+%==============================================================================
+
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Complexité de la résolution linéaire}
+
+On simplifie les hypothèses en ne considérant maintenant que des matrices carrées inversibles.
+
+\medskip
+
+\fbleue Inverser $A$ et l'algorithme de Gauss-Jordan sont équivalents et donc de même complexité. Pourquoi? 
+
+\medskip
+\medskip
+\medskip
+\medskip
+
+On ne considère donc que l'inversion. 
+
+
+
+\end{frame}
+
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Inversion versus Multiplication}
+
+\fbleue La multiplication n'est pas plus difficile que l'inversion\\
+(on peut multiplier en inversant)\\
+Soient $A$ et $B$ des matrices $n \times n$. On souhaite calculer $C = AB$. \\
+\vfill ~
+\only<2>{
+  \bigskip
+On pose
+  \[
+    D=\left(
+      \begin{array}{ccc} 
+        I_n & A & 0\\
+        0 & I_n & B\\
+        0 & 0 & I_n 
+      \end{array}
+    \right)
+  \]
+  On peut facilement calculer $D^{-1}$.
+}
+
+\only<3>{
+  \bigskip
+
+  \[
+    D^{-1}=\left(
+      \begin{array}{ccc} 
+        I_n & -A & AB\\
+        0 & I_n & -B\\
+        0 & 0 & I_n 
+      \end{array}
+    \right)
+  \]
+  Multiplier $A$ et $B$ d'ordre $n$ revient à inverser une
+  matrice d'ordre $3n$.
+}
+
+
+
+\end{frame}
+
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Inversion versus Multiplication}
+
+\fbleue L'inversion n'est pas plus difficile que la multiplication\\
+(on peut inverser en multipliant)
+
+\only<2>{
+  \bigskip
+  Pour une matrice d'ordre $2$ on a la décomposition suivante:
+  
+  \[
+    A=\left(
+      \begin{array}{cc} 
+        a & b \\
+        c & d
+      \end{array}
+    \right)
+    =\left(
+      \begin{array}{cc} 
+        1 & 0 \\
+        ca^{-1} & 1
+      \end{array}
+    \right)
+    \times
+    \left(
+      \begin{array}{cc} 
+        a & 0 \\
+        0 & Z
+      \end{array}
+    \right)
+    \times
+    \left(
+      \begin{array}{cc} 
+        1 & a^{-1}b \\
+        0 & 1
+      \end{array}
+    \right)
+  \]
+  avec $a$ et $Z=d-ca^{-1}b$ devant être inversibles. On peut en déduire l'inverse de $A$.
+}
+\only<3>{
+  \bigskip
+  
+  \[
+    A^{-1}
+    =\left(
+      \begin{array}{cc} 
+        1 & -a^{-1}b \\
+        0 & 1
+      \end{array}
+    \right)
+    \times
+    \left(
+      \begin{array}{cc} 
+        a^{-1} & 0 \\
+        0 & Z^{-1}
+      \end{array}
+    \right)
+    \times
+    \left(
+      \begin{array}{cc} 
+        1 & 0 \\
+        -ca^{-1} & 1
+      \end{array}
+    \right)
+  \]
+  \[
+    =
+    \left(
+      \begin{array}{cc} 
+        a^{-1}+a^{-1}bZ^{-1}ca^{-1} & -a^{-1}bZ^{-1} \\
+        -Z^{-1}ca^{-1} & Z^{-1}
+      \end{array}
+    \right)
+  \]
+  
+}
+
+
+
+\end{frame}
+
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Inversion versus Multiplication}
+
+\fbleue L'inversion n'est pas plus difficile que la multiplication\\
+(on peut inverser en multipliant)
+
+Algorithme de Strassen pour l'inversion.\\
+Entrée : Une matrice $A$ carrée d'ordre $2^k$\\
+Sortie : l'inverse $A^{-1}$
+\begin{enumerate}
+\item si $n=1$ renvoyer $A^{-1}$
+\item Décomposer $A=[a,b,c,d]$
+\item Calculer $a^{-1}$ récursivement
+\item Calculer $Z = d-ca^{-1}b$
+\item Calculer $Z^{-1}$ récursivement
+\item Renvoyer   $[a^{-1}+a^{-1}bZ^{-1}ca^{-1},-a^{-1}bZ^{-1},-Z^{-1}ca^{-1},Z^{-1}]$
+\end{enumerate}
+
+
+\end{frame}
+\begin{frame}{Exercice: quelle est la complexité de l'algorithme de Strassen pour l'inversion?}
+
+	%Quelle est la complexité ?\\
+% \only<2>{
+ %$T(n) \le 2\cdot T(n/2) + 3\times$MatMult$(n/2)$ + $O((n/2)^2)$
+% \only<3>{
+% $T(n) \le 2\cdot T(n/2) + O((n/2)^w) + O((n/2)^2)$\\}
+% \only<4>{ Master theorem:
+%   $T(n) = O(n^w)$}
+\end{frame}
+
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Inversion versus Multiplication : conclusion}
+
+\fbleue La multiplication, l'inversion ou la résolution d'un système
+linéaire peut essentiellement être réalisée avec une complexité de 
+\Large
+\[
+  O(n^\omega)
+\]
+\normalsize
+Pour l'instant (2026), on ne connait pas mieux que $\omega = 2.3728639$ ou $\omega = 2.371339$ (mais avec des constantes prohibitives).
+\pause 
+
+Quelle est la taille maximale des systèmes linéaires que l'on peut espérer résoudre en cryptanalyse?
+\pause 
+\begin{itemize}
+	\item[A.] $n\approx 2^{20}$ 
+	\item[B.] $n\approx 2^{50}$
+	\item[C.] $n\approx 2^{70}$
+\end{itemize}
+
+\end{frame}
+\begin{frame}
+	Avant de passer aux applications, avez-vous des questions?
+\end{frame}
+%==============================================================================
+%\part{Applications}
+%==============================================================================
+\section{Quelques applications}
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Interpolation de Lagrange}
+
+Un polynôme $P$ de degré $d$ dans $\K[x]$ peut être représenté par le
+vecteur de taille $d+1$ de ses coefficients :
+$P^t=(p_0,p_1,\ldots,p_d)$.\\
+
+Son évaluation en une valeur $a$ peut être obtenu grâce au produit
+scalaire de $P$ avec $A(a)^t=(1,a,a^2,\dots,a^d)$:
+\[
+  P(a) = A(a)^t \cdot P
+\]
+
+\bigskip
+
+Cette représentation permet de résoudre le problème suivant.  On
+souhaite trouver un polynôme prenant des valeurs données en certains
+points. \\
+\end{frame}
+\begin{frame}{Exercice:  
+Montrer comment résoudre ce problème. Par exemple trouver
+le polynôme $P$ de degré $2$ vérifiant $P(0)=-1$, $P(1)=0$ et
+$P(2)=3$.}
+
+\end{frame}
+
+%==============================================================================
+
+\begin{frame}{Récurrence linéaire: exemple}
+
+La suite de Fibonacci correspond aux nombres 0,1,1,2,3,5,8,13,21,34,55,89...
+
+\[F_n = F_{n-1} + F_{n-2} \text{ avec } F_0 = 0 \text{ and } F_1 = 1.\]
+Cette suite a beaucoup d'applications (liée au nombre d'or, évaluation de populations d'animaux, probabilités...). Vous en aurez besoin dans le cours sur la factorisation. 
+
+\begin{enumerate}
+  \item Calculer le terme suivant de la suite. 
+  \pause
+  \item On souhaite implémenter le calcul du n-ième terme de cette suite. Quelle serait la méthode naïve et sa complexité?
+  \pause
+ \color{blue} On applique un algorithme récursif. La complexité est telle que $T(n) \approx 2 \cdot T(n-1) \approx O(2^n)$. \color{black}
+  \pause
+  \item Essayer maintenant de compléter cette équation matricielle.
+  \[\begin{pmatrix}
+    F_{n+1}\\
+    F_n 
+  \end{pmatrix}= \begin{pmatrix}
+    ~&~~~~~\\
+    ~&~~~~~\\
+  \end{pmatrix} \begin{pmatrix}
+    F_{n}\\
+    F_{n-1}\\
+  \end{pmatrix}\]
+  \item En déduire une équation matricielle et une technique plus efficace pour implémenter le calcul du n-ième terme.
+\end{enumerate}
+
+\end{frame}
+\begin{frame}{Récurrence linéaire: exemple}
+\[\begin{pmatrix}
+    F_{n+1} \\
+    F_n 
+  \end{pmatrix}= \begin{pmatrix}
+    1&1\\
+    1&0\\
+  \end{pmatrix}^n \cdot\begin{pmatrix}
+    1\\
+    0\\
+  \end{pmatrix}\]
+  \pause
+  Combien de multiplications matricielles sont nécessaires ici?
+  \pause 
+  Technique d'exponentiation rapide "square and multiply"
+  \begin{itemize}
+    \item Si $n$ est pair, alors $x = (x^2)^{n/2}$
+    \item Si $n$ est impair, alors $x = x \cdot (x^2)^{(n-1)/2}$
+  \end{itemize}
+  \pause
+  Environ $O(log(n))$ multiplications de matrices $2\times 2$.
+\end{frame}
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Récurrences linéaires}
+
+\only<1>{
+\vspace{0.2cm}
+\textbf{Récurrence linéaire d'ordre $\boldsymbol{d}$} définie par une équation linéaire:
+\[
+  u_{n+d} = \alpha_{d-1}u_{n+d-1}+ \alpha_{d-2}u_{n+d-2}+\cdots+\alpha_0u_n
+\]
+et ses $d$ premières valeurs.
+}
+\medskip
+
+\vspace{0.2cm}
+\textcolor{Green}{\textbf{\underline{On souhaite résoudre le problème suivant} :}} \\
+\vspace{-0.2cm}
+$$
+\begin{array}{c}
+\text{Accès à un générateur de } u_i \text{ en boite noire (appelé oracle)}. \\
+\text{Combien d'appels à cet oracle nécessaires pour retrouver les } \alpha_i \text{ ?} \\
+\text{Comment les retrouver ?}
+\end{array}
+$$
+\medskip
+
+\only<2>{
+Interpolation, \textbf{on suppose que l'on connaît l'ordre $\boldsymbol{d}$}
+
+\small
+\begin{center}
+  \begin{tikzpicture}
+    \matrix (A) [matrix of nodes, ampersand replacement=\&, left delimiter  = (,%
+    right delimiter = )] at (0,0)
+        { 
+      $u_0$\&$u_1$\&$u_2$\&$\ldots$\&$u_{d-1}$
+      \\ 
+      $u_1$\&$u_2$\&$\ldots$\&$\udots$\&$u_d$
+      \\
+      $\vdots$\&$\udots$\&\&$\vdots$\&$\vdots$\\
+      $u_{d-1}$\&$u_{d}$\&$\ldots$\& $\ldots$\&$u_{2d-2}$
+      \\
+    };
+    
+    % {
+    %   $ $\&[1mm] $ $\&$ $\\
+    %   $c_{i,j}^1$\& $c_{i,j}^2$\& $\ldots$\\
+    %   $ $\& $ $\& $ $\\
+    % };
+    %\node(M)[anchor=east, left=5pt] at (A.west) {$\Mac{d}(F)=$};
+    \matrix (B) [matrix of nodes, ampersand replacement=\&, right=15pt, left delimiter  = (,%
+    right delimiter = )] at (A.east)
+    { 
+      $\alpha_0$
+      \\
+      $\alpha_1$
+      \\
+      $\vdots$
+      \\
+      $\alpha_{d-1}$
+      \\
+    };
+    \node[right=5pt] at (B.east) 
+    { $=$};
+    \matrix (Y) [matrix of nodes, ampersand replacement=\&,
+    left delimiter = (,
+    right delimiter = ), right = 25pt] at (B.east)
+    { 
+      $u_d$
+      \\ 
+      $u_{d+1}$
+      \\
+      $\vdots$
+      \\
+      $u_{2d-1}$
+      \\
+    };
+  \end{tikzpicture}
+  \end{center}
+}
+
+\only<3>{
+On suppose que l'\textbf{on connaît une borne $\boldsymbol{d+k}$ de l'ordre} 
+
+\begin{center}
+  \begin{tikzpicture}
+    \matrix (A) [matrix of nodes, ampersand replacement=\&, left delimiter  = (,%
+    right delimiter = )] at (0,0)
+        { 
+      $u_0$\&$u_1$\&$u_2$\&$\ldots$\&$u_{d-1}$
+      \\ 
+      $u_1$\&$u_2$\&$\ldots$\&$\udots$\&$u_d$
+      \\
+      $\vdots$\&$\udots$\&\&$\vdots$\&$\vdots$\\
+      $u_{d+k-1}$\&$u_{d+k}$\&$\ldots$\& $\ldots$\&$u_{2d+k-2}$
+      \\
+    };
+    
+    % {
+    %   $ $\&[1mm] $ $\&$ $\\
+    %   $c_{i,j}^1$\& $c_{i,j}^2$\& $\ldots$\\
+    %   $ $\& $ $\& $ $\\
+    % };
+    %\node(M)[anchor=east, left=5pt] at (A.west) {$\Mac{d}(F)=$};
+    \matrix (B) [matrix of nodes, ampersand replacement=\&, right=15pt, left delimiter  = (,%
+    right delimiter = )] at (A.east)
+    { 
+      $\alpha_0$
+      \\ 
+      $\alpha_1$
+      \\
+      $\vdots$
+      \\
+      $\alpha_{d+k-1}$
+      \\
+    };
+    \node[right=5pt] at (B.east) 
+    { $=$};
+    \matrix (Y) [matrix of nodes, ampersand replacement=\&,
+    left delimiter = (,
+    right delimiter = ), right = 25pt] at (B.east)
+    { 
+      $u_d$
+      \\ 
+      $u_{d+1}$
+      \\
+      $\vdots$
+      \\
+      $u_{2d+k-1}$
+      \\
+    };
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-0.2cm}
+  Le \textbf{rang de la matrice de Hankel} (circulante) fournira alors l'ordre.
+  
+  }
+  \end{frame}
+  
+\begin{frame}{Étant donnée la suite rec. lin.
+    \[
+      u_0=1,u_1=1,u_2=1,u_3=0,u_4=-2,u_5=-4,u_6=-4,u_7=0
+    \]
+    d'ordre majoré par $4$, donner l'équation la définissant.
+  }
+  
+
+\end{frame}
+
+
+
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Récurrences linéaires : amélioration}
+
+\textbf{Récurrence linéaire d'ordre $\boldsymbol{d}$} définie par une équation linéaire:
+\[
+  u_{n+d} = \alpha_{d-1}u_{n+d-1}+ \alpha_{d-2}u_{n+d-2}+\cdots+\alpha_0u_n
+\]
+et ses $d$ premières valeurs.
+
+\only<1-2>{
+\medskip
+
+\vspace{0.5cm}
+\textcolor{Green}{\textbf{On peut retrouver cette équation}} en résolvant un système linéaire d'ordre $d$
+\[
+O(d^\omega)\sim O(d^{2.807})
+\]
+
+\medskip
+
+$$
+\begin{array}{c}
+\textcolor{purple}{\textbf{Peut-on faire mieux ?}}
+\end{array}
+$$
+}
+\only<2>{
+\vspace{-0.6cm}
+$$
+\begin{array}{c}
+\textcolor{purple}{\textbf{Oui en utilisant les structures !}} 
+\end{array}
+$$
+}
+
+\end{frame}
+
+%==============================================================================
+
+\section{Approfondissement de la complexité de résolution des suites récurrentes}
+\subsection{Préliminaire 1: Euclide étendu pour les récurrences linéaires}
+%==============================================================================
+\begin{frame}
+\frametitle{Calculer le PGCD (vu hier)}
+
+Étant donnés $a$ et $b$ on cherche à calculer leur pgcd.
+
+\medskip
+
+\begin{block}{{Schéma de calcul d'Euclide}}
+Posant $r_0=a$ et $r_1=b$ on calcule jusqu'à obtenir un reste nul.
+\begin{itemize}
+\item[$1$] si $r_1\not=0$ on a \bleu{$r_0=r_1q_1+r_2$} avec $d(r_2)<d(r_1)$
+\item[$2$] si $r_2\not=0$ on a \bleu{$r_1=r_2q_2+r_3$} avec $d(r_3)<d(r_2)$
+\item[]$\quad\quad \vdots$
+\item[$n$] si $r_{n-1}\not=0$ on a \bleu{$r_{n-1}=$}\alert{$r_n$}\bleu{$q_n+r_{n+1}$} avec \alert{$r_{n+1}=0$} et $d(r_3)<d(r_2)$
+\end{itemize}
+\end{block}\color{black}
+
+\bigskip
+
+\begin{block}{{Algorithme d'Euclide}}
+  Le \alert{dernier reste non nul $r_n$} est égal au \alert{$\pgcd$ de $a$ et $b$}.
+\end{block}\color{black}
+
+
+
+\end{frame}
+
+%==============================================================================
+
+\begin{frame}
+\frametitle{Théorème de Bachet Bézout}
+
+\fbleue{} L'algorithme d'Euclide calcule plus que le $\pgcd$\\
+
+\bigskip
+
+
+\begin{block}{Relation de Bézout}
+  Soit $a$ et $b$ deux éléments d'un anneau euclidien $A$. Il existe
+  deux élément $u$ et $v$ tel que 
+  \alert{$$
+  \pgcd(a,b)=ua+vb.
+  $$}
+\end{block}\color{black}
+
+\bigskip
+
+\fbleue{} Les coefficients $u$ et $v$ sont appelés les \emph{coefficients de Bézout} \\ 
+\fbleue{} Le théorème de Bachet Bézout a de nombreuses applications.
+
+\end{frame}
+
+%==============================================================================
+\begin{frame}
+\frametitle{{\bf Algorithme d'Euclide Etendu}}
+
+
+La démonstration du théorème de Bachet Bézout permet de déduire une formule
+de récurrence pour calculer les coefficient de Bézout de $a$ et $b$ et
+le $\pgcd(a,b)$ :\\
+\only<1>{
+\begin{block}{{Algorithme d'Euclide étendu}}
+  \bleu{$$
+\left\{
+\begin{array}{lllr} 
+  u_0=1,&v_0=0,&r_0=a&\\
+  u_1=0,&v_1=1,&r_1=b&\\
+  u_{i+1}=u_{i-1}-q_iu_i,& v_{i+1}=v_{i-1}-q_iv_i,&r_{i+1}=r_{i-1}-q_ir_i&i\geqslant 1 
+\end{array}
+\right.
+$$}
+\end{block}\color{black}
+}
+
+\fbleue Représentation matricielle : 
+
+\[
+  EEA_i:\;
+\left(
+\begin{array}{ccc} 
+  u_{i+1} & v_{i+1}&r_{i+1}\\
+  u_{i} &v_{i} & r_{i}
+\end{array}
+\right)
+=
+\left(
+\begin{array}{cc} 
+  -q_{i}& 1\\
+  1 & 0
+\end{array}
+\right)
+\left(
+\begin{array}{ccc} 
+  u_{i} & v_{i} & r_{i}\\
+  u_{i-1} & v_{i-1} & r_{i-1}
+\end{array}
+\right)
+\]
+
+\only<2>{
+
+  Vous avez vu dans le cours d'arithmétique (hier) qu'on peut
+  montrer que cet algorithme a une complexité de
+  \bleu{\[
+    O(n^2)
+  \]}
+  opérations arithmétiques où $n$ est la taille (nombre de bits,
+  degré) des entrées.  }
+
+\end{frame}
+
+\subsection{Préliminaire 2: Polynôme minimal}
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Polynôme Minimal}
+
+\only<1>{
+Soit $A$ une matrice carré d'ordre $n$. L'ensemble des polynômes $P$ vérifiant
+\[
+  P(A)=0
+\]
+est un idéal non trivial de $\K[x]$.
+
+\medskip
+}
+Cet idéal est donc engendré par un polynôme $\mu_A$ dit \emph{minimal}.
+Il divise tous les polynômes s'annulant en $A$ et est de degré au plus $n$.
+\end{frame}
+\begin{frame}{
+Exercice : Donner un condition sur $\mu_A$ pour que $A$ soit
+inversible et une méthode pour calculer l'inverse de $A$ dans ce cas.}
+
+  Notons $\mu_A(X)=X^d-p_{d-1}X^{d-1}-\cdots-p_0$, on a $\mu_A(A)=0$ i.e.
+  \[
+    A^d-p_{d-1}A^{d-1}-\cdots-p_0A^0 = A^d-p_{d-1}A^{d-1}-\cdots-p_0I_n =0
+  \]
+  on en déduit
+  \[
+    (A^d-p_{d-1}A^{d-1}-\cdots-p_1A)p_0^{-1} = I_n
+  \]
+  et donc que $p_0$ soit inversible pour pouvoir écrire cela et enfin on obtient $A^{-1}$ grâce à
+  \[
+    A(A^{d-1}-p_{d-1}A^{d-2}-\cdots-p_1I_n)p_0^{-1} = I_n
+  \]
+
+
+
+\end{frame}
+
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Récurrences linéaires : Euclide}
+
+\textbf{Récurrence linéaire d'ordre $\boldsymbol{d}$} définie par une équation linéaire:
+\[
+  u_{n+d} = \alpha_{d-1}u_{n+d-1}+ \alpha_{d-2}u_{n+d-2}+\cdots+\alpha_0u_n
+\]
+et ses $d$ premières valeurs.
+
+
+\medskip
+
+\vspace{0.6cm}
+\textcolor{Green}{\textbf{On associe à cette suite son \emph{polynôme minimal}}}
+  \[
+    A(X) = X^d-\alpha_{d-1}X^{d-1}-\cdots -\alpha_{1}X-\alpha_0 %\implies A(u_n) = 0
+  \]
+  Retrouver ce polynôme revient à retrouver l'équation de la suite. Comment le retrouver?
+
+\end{frame}
+
+
+% \begin{frame}
+%   \vspace{-0.2cm}
+% \frametitle{Polynôme Minimal}
+
+% \only<1>{
+% Soit $A$ une matrice carré d'ordre $n$. L'ensemble des polynômes $P$ vérifiant
+% \[
+%   P(A)=0
+% \]
+% est un idéal non trivial de $\K[x]$.
+
+% \medskip
+% }
+% Cet idéal est donc engendré par un polynôme $\mu_A$ dit \emph{minimal}.
+% Il divise tous les polynômes s'annulant en $A$ et est de degré au plus $n$.
+% \end{frame}
+
+% \begin{frame}{
+% Exercice : Donner un condition sur $\mu_A$ pour que $A$ soit
+% inversible et une méthode pour calculer l'inverse de $A$ dans ce cas.}
+
+%   Notons $\mu_A(X)=X^d-p_{d-1}X^{d-1}-\cdots-p_0$, on a $\mu_A(A)=0$ i.e.
+%   \[
+%     A^d-p_{d-1}A^{d-1}-\cdots-p_0A^0 = A^d-p_{d-1}A^{d-1}-\cdots-p_0I_n 
+%   \]
+%   on en déduit
+%   \[
+%     (A^d-p_{d-1}A^{d-1}-\cdots-p_1A)p_0^{-1} = I_n
+%   \]
+%   et donc que $p_0$ soit inversible pour pouvoir écrire cela et enfin on obtient $A^{-1}$ grâce à
+%   \[
+%     A(A^{d-1}-p_{d-1}A^{d-2}-\cdots-p_1I_n)p_0^{-1} = I_n
+%   \]
+
+% \end{frame}
+
+
+%==============================================================================
+% \begin{frame}
+% \frametitle{Algorithme Euclide étendu : mise en pratique !}
+
+% Comment trouver une solution $(x,y)$ (si elle existe) à l'inégalité :
+
+
+% \bleu{
+%   $$
+%   30003x + 2345y \leq 13
+%   $$
+% }
+% \normalsize
+
+% \only<2>{
+
+% \vspace{-0.5cm}
+
+% \begin{center}
+
+% Calcul pratique du pgcd étendu (à la main):
+
+% \small
+%  \begin{tabular}{|c|c|c|c|c|c|c|}
+%  \hline
+% $i$ & $r_{i-1}$ & $r_{i}$ & $q_{i}$ & $r_{i+1}$ & $u_{i+1}$ & $v_{i+1}$\\ \hline\hline
+%  1  &  30003  &  2345  &  12  &  1863  &  1  &  -12\\ \hline
+%  2  &  2345  &  1863  &  ?  &  ?  &  ?  &  ?\\ \hline
+%  3  &  ?  &  ?  &  ?  & ? &  ?  & ?\\ \hline
+%  $\vdots$  & $\vdots$   &  $\vdots$  &  $\vdots$  &  $\vdots$  &  $\vdots$  & $\vdots$\\ \hline
+% \end{tabular}
+% \normalsize
+
+% \end{center}
+% }
+% \only<3>{
+
+% \vspace{-0.5cm}
+
+% \begin{center}
+
+% Calcul pratique du pgcd étendu (à la main):
+
+% \small
+%  \begin{tabular}{|c|c|c|c|c|c|c|}
+%  \hline
+% $i$ & $r_{i-1}$ & $r_{i}$ & $q_{i}$ & $r_{i+1}$ & $u_{i+1}$ & $v_{i+1}$\\ \hline\hline
+%  1  &  30003  &  2345  &  12  &  1863  &  1  &  -12\\ \hline
+%  2  &  2345  &  1863  &  1  &  482  &  -1  &  13\\ \hline
+%  3  &  1863  &  482  &  3  &  417  &  4  &  -51\\ \hline
+%  4  &  482  &  417  &  1  &  65  &  -5  &  64\\ \hline
+%  5  &  417  &  65  &  6  &  27  &  34  &  -435\\ \hline
+%  6  &  65  &  27  &  2  &  11  &  -73  &  934\\ \hline
+%  7  &  27  &  11  &  2  &  5  &  180  &  -2303\\ \hline
+%  8  &  11  &  5  &  2  &  1  &  -433  &  5540\\ \hline
+%  9  &  5  &  1  &  5  &  0  &  2345  &  -30003\\ \hline
+% \end{tabular}
+% \normalsize
+
+% \fbleue À tout moment on a $u_i\times r_0 + v_i\times r_1 = r_i$
+% et donc $x=-73$ et $y=934$ est une solution possible (pas besoin de dérouler l'algorithme en entier !)
+
+% \end{center}
+% }
+
+
+% \end{frame}
+
+
+\subsection{Algorithme efficace pour les récurrences linéaires}
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Récurrences linéaires : Algorithme efficace}
+
+\only<1>{Soient $2m$ valeurs successives d'une suite récurrente linéaire
+$u_n$ d'ordre au plus $m$.}  
+
+\vspace{0.3cm}
+\textbf{\underline{Polynôme minimal}}:
+L'ensemble des polynômes s'annulant sur
+$u_n$ forment un idéal $I_u$ de $\K[X]$ et le polynôme que l'on
+cherche, $A$, minimal pour $u_n$,
+est le générateur de cet idéal. On veut trouver $A$.\\
+
+\vspace{0.6cm}
+\textcolor{Green}{\textbf{Du polynôme $\boldsymbol{U}$ construit}} à partir des $2m$ valeurs de $u_n$, on peut construire (admis) les polynômes $B$ et $R$ tels que :
+\[
+ AU - BX^{2m} = R \text{ avec } R \text{ de degr\'e } <m 
+\]
+% Voir planche suivante.
+\end{frame}
+
+% \begin{frame}
+% 	\frametitle{Récurrences linéaires : Algorithme efficace}
+%   \vspace*{-2cm}
+% Voici la formule pour la multiplication de deux polynomes $ P = \sum_{i=0}^d p_iX^i\text{ et }Q = \sum_{i=0}^{d'} q_iX^i$:
+% \[PQ = \sum_{i=0}^{d+d'}\left(\sum_{j=0}^{i}p_jq_{i-j}\right)X^i.\]
+% On définit $A = \sum_{i=0}^{m-1} \alpha_iX^i$ et $U = \sum_{i=0}^{2m-1} u_iX^i$. Calculons $AU$.
+
+
+
+% \end{frame}
+
+\begin{frame}{Récurrences linéaires : Algorithme efficace}
+\[
+ AU - BX^{2m} = R \text{ avec } R \text{ de degr\'e } <m 
+\]
+$$
+\boxed{
+\begin{array}{c}
+  \textcolor{purple}{\textbf{Relation de Bézout, doit pouvoir se retrouver}} \\
+    \textcolor{purple}{\textbf{grâce à l'algorithme d'Euclide étendu !}}
+\end{array}
+} 
+ $$
+  \small
+  \begin{enumerate}
+  \item Entrée : $R_0=U$, $R_1=X^{2m}$, $R=R_1$
+  \item Tant que Deg$(R) \geq m$ faire
+    \begin{itemize}
+    \item $R,A,B$=EEA$_i$
+    \item $i=i+1$
+    \end{itemize}
+  \item Renvoyer $A$,$B$,$R$
+  \end{enumerate}
+
+
+\normalsize
+\textcolor{purple}{\textbf{Polynôme minimal se déduit de $\boldsymbol{A}$. Complexité est $\boldsymbol{O(m^2)}$ !}}
+
+
+
+\end{frame}
+\begin{frame}{Conclusion sur les récurrences linéaires}
+\vspace{0.2cm}
+\textcolor{Green}{\textbf{\underline{On souhaitait résoudre le problème suivant} :}} \\
+\vspace{-0.2cm}
+$$
+\begin{array}{c}
+\text{Accès à un générateur de } u_i \text{ en boite noire (appelé oracle).}\\
+\text{ L'ordre est majoré par }m.\\
+\text{Combien d'appels à cet oracle nécessaires pour retrouver les } \alpha_i \text{ ?} \\
+\end{array}
+$$
+\begin{itemize}
+	\item[A.] Il en faut au moins $m$
+	\item[B.] Il en faut au moins $2\cdot m$
+	\item[C.] Il en faut au moins $m^2$
+	\item[D.] C'est impossible avec un nombre fini de requêtes
+\end{itemize}
+\end{frame}
+
+%==============================================================================
+%\part{Wiedemann}
+%==============================================================================
+\section{Le cas des systèmes creux : l'algorithme de Wiedemann}
+%==============================================================================
+
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Résolution de systèmes linéaires creux}
+
+On s'intéresse ici au problème de résoudre un système ne comportant que très peu de coefficients.
+\[
+  AX=K
+\]
+On suppose que $A$ est carrée d'ordre $n$, inversible, et possède $s$ coefficients
+non nuls (donc $s>n$). La complexité du calcul du produit
+mat-vect est donc ramené à $O(s)$ opérations dans le corps de base.
+Si $s\ll n^2$ l'efficacité devient réelle en pratique !
+
+Peut-on utiliser cette structure pour améliorer la résolution linéaire ?
+
+\only<2>{
+  \medskip
+  \fbleue L'algorithme de Wiedemann utilise ce principe et permet de résoudre en $O(ns)$ opérations dans $\K$.
+
+Multiples applications en cryptanalyse : factorisation et DLP en particulier.
+}
+\end{frame}
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Suite de Krylov}
+
+Soit $A$ une matrice carrée inversible d'ordre $n$ contenant $s$
+coefficients $\not=0$.
+
+Ingrédients pour l'algorithme de Wiedemann 
+\begin{itemize}
+\item Calculer l'inverse de $A$ à partir de $\mu_A$
+\item Retrouver $\mu_A$ à partir d'une récurrence linéaire 
+\item Cette récurrence est construite à partir de $A$ et $K$ : suite de Krylov.
+\end{itemize}
+
+\only<2>{
+  Monde des matrices
+\[
+  \mu_A(A)=0
+\]
+}
+
+\only<3>{
+  Monde des matrices
+\[
+  \mu_A(A)= A^d-\alpha_{d-1}A^{d-1}-\cdots - \alpha_0A^0= 0
+\]
+}
+
+\only<4>{
+  Monde des vecteurs (on choisit $v$ au hasard)
+\[
+  A^d.v-\alpha_{d-1}A^{d-1}.v-\cdots - \alpha_0A^0.v= 0.v = 0
+\]
+
+}
+
+\only<5>{
+  Monde des scalaires (on choisit $u$ au hasard)
+\[
+  u^t.A^d.v-\alpha_{d-1}u^t.A^{d-1}.v-\cdots - \alpha_0u^t.A^0.v= u^t.0.v = 0
+\]
+
+}
+
+\only<6-7>{
+  Monde des scalaires (on choisit $u$ au hasard)
+\[
+  u^t.A^d.v-\alpha_{d-1}u^t.A^{d-1}.v-\cdots - \alpha_0u^t.A^0.v= u^t.0.v = 0
+\]
+\fbleue On obtient un polynôme annulateur de la suite rec. lin. $w_i=u^t.A^i.v$. 
+}
+
+\only<7>{
+
+  \begin{block}{Lemme central de Wiedemann}
+    Si les tirages de $u$ et $v$ sont suffisamment bien randomisés
+    alors $\mu_A$ est le polynôme minimal de $w_i$.
+  \end{block}
+  
+}
+
+\end{frame}
+
+%==============================================================================
+
+\begin{frame}
+  \vspace{-0.2cm}
+\frametitle{Algorithme de Wiedemann}
+
+Entrée : $A$ une matrice carrée inversible d'ordre $n$\\
+Sortie : Son polynôme minimal $\mu_A$
+
+\begin{enumerate}
+\item Choisir des vecteurs $u$ et $v$ aléatoires dans $\K^n$
+\item Pour $i=0$ à $2n-1$ calculer $v_i=A^i.v$ puis $w_i=u^t.v_i$
+\item Renvoyer le polynôme minimal de la suite $w_i$
+\end{enumerate}
+
+Il s'agit donc d'un algorithme probabiliste (dépend du choix de $u$ et $v$). 
+
+Analyse de complexité :
+\begin{itemize}
+\item La complexité de l'étape 2 est de $O(n)$ produits mat-vect/vect-vect coûtant chacun au plus $O(s)$ opérations élémentaires.  
+\item Le calcul du polynôme minimal de $w_i$ coûte $O(n^2)$
+\end{itemize}
+Au total on a donc une complexité de $O(ns)$ comme annoncé
+
+\end{frame}
+
+\begin{frame}
+  \begin{center}
+
+  \textcolor{Green}{\textbf{Merci pour votre attention}}\\
+  ~\\
+  ~\\
+Pour aller plus loin,
+\begin{itemize}
+  \item  "The theory of matrices" de F.R. Gantmacher
+  \item "Modern Computer Algebra" de J. Gerhard et J. Von Zur Gathen 
+  \item "Algorithmes efficaces en calcul formel" de A. Bostan, F. Chyzak, M. Giusti, R. Lebreton, G. Lecerf, B. Salvy et E. Schost.
+\end{itemize}
+  \end{center}
+\end{frame}
+
+%==============================================================================
+\end{document}
+% ==============================================================================

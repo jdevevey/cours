@@ -1,0 +1,393 @@
+%!TEX root = main.tex
+\subsection{Théorie des codes}
+
+
+\begin{frame}{Codes linéaires}%<<<
+Soit~$𝔽_q$ un corps fini.
+\begin{itemize}
+\item Un \strong{code linéaire} est la donnée de $k$ vecteurs
+linéairement indépendants dans un espace de dimension~$n$.
+\item Ces vecteurs engendrent le $𝔽_q$-sous-espace vectoriel des \imp{mots de
+code}.
+\item On peut ainsi \imp{représenter} une donnée de longueur~$k$
+par un {mot de code} de longueur~$n > k$ dont les coefficients sont dans $𝔽_q$.
+\end{itemize}
+Ces stuctures sont utilisées pour les télécommunications.
+
+\[
+\begin{array}{lll}
+\overbrace{\text{Donnée}}^{k} &\xrightarrow{\text{expansion linéaire}} &\overbrace{\text{Mot de code}}^{n > k}\\
+&&\Bigg\downarrow \text{Canal bruité}\\
+\text{Donnée ?} &\xleftarrow{\text{   décodage  }} &\text{Mot de code bruité}
+\end{array}
+\]
+
+
+
+% \begin{exemple}
+% Le code de Hamming $(7,4)$
+% est engendré dans $𝔽_2^7$ par les colonnes de la matrice
+% \[C =\scriptstyle \smat{1&0&0\\0&1&0\\1&1&0\\0&0&1\\1&0&1\\0&1&1\\1&1&1}.\]
+% \item Ce code représente l'information~$(011)$
+% par le mot de code~$(0111100)$.
+% \item Plus généralement, pour tout~$k$
+% il existe un code de Hamming $(2^k - 1, 2^k - k - 1)$.
+% \end{exemple}
+\end{frame}%>>>
+
+
+\begin{frame}{Exemple: code à répétition d'ordre $3$}
+\[ \begin{array}{lccccccc}
+	\text{Pas d'erreur:} &\overbrace{0}^{\text{donnée}}  &\mapsto& \overbrace{000}^{\text{mot de code}} &\mapsto& \overbrace{000}^{\text{mot bruité}} &\mapsto& 0\\
+	&1 &\mapsto& 111 & \mapsto& 111 & \mapsto&1\\
+	\pause
+	\text{Une erreur:}	&0 &\mapsto& 000 & \mapsto& \left\{\begin{array}{lll}
+		100\\
+		010\\
+		001
+	\end{array}\right. & \mapsto&0\\
+&1 &\mapsto& 111 & \mapsto& \left\{\begin{array}{lll}
+		011\\
+		101\\
+		110
+	\end{array}\right. & \mapsto&1\\
+	\pause
+\text{Deux erreurs:}	&0 &\mapsto& 000 & \mapsto& \left\{\begin{array}{lll}
+		011\\
+		101\\
+		110
+	\end{array}\right. & \mapsto&\color{red}1\\
+&1 &\mapsto& 111 & \mapsto& \left\{\begin{array}{lll}
+		100\\
+		010\\
+		001
+	\end{array}\right. & \mapsto&\color{red}0\\
+	\pause
+	\text{Trois erreurs:} &0 &\mapsto& 000 & \mapsto& 111 & \mapsto&\color{red}1\\
+	 &1 &\mapsto& 111 & \mapsto& 000 & \mapsto&\color{red}0\\
+\end{array}\]
+\end{frame}
+\begin{frame}{Exemple: code à répétition d'ordre $3$}
+\begin{enumerate}
+	\item Ce code peut \textbf{détecter} combien d'erreurs?
+	\item Ce code peut \textbf{corriger} combien d'erreurs?
+	\item Quelle est la "distance minimale" entre deux mots de code?
+	\item Quelle est la redondance de ce code?
+\end{enumerate}
+	
+\end{frame}
+% \begin{frame}{Codes linéaires}%<<<
+% Exemples d'expansions linéaires:
+% \begin{itemize}
+%     \item $0 \mapsto 000$ et $1 \mapsto 111$
+% \end{itemize}
+% \end{frame}
+\begin{frame}{Matrice génératrice et matrice de parité}%<<<
+\begin{itemize}
+\item Une \imp{matrice génératrice}~$G$ d'un code est la matrice d'une base
+du code.
+\begin{itemize}
+	\item L'ensemble des mots de codes est défini par
+	\[\left\{G\cdot x \ | \ x\in 𝔽_q^k\right\}\]
+\item Si $G$ est une matrice génératrice, alors pour toute matrice
+inversible~$U$, $GU$ est encore une matrice génératrice.
+\item Certaines matrices sont plus simples à utiliser que d'autres.
+\item $G$~est de taille~$n × k$.
+\end{itemize}
+\item Une \imp{matrice de parité}~$H$ d'un code est une matrice telle
+que~$H·x = 0$ si, et seulement si, $x$ est un mot de code.
+\end{itemize}
+\end{frame}%>>>
+
+
+\begin{frame}{Exemple : code avec somme de contrôle }
+ On considère une code avec $k=3, n=4$ tel que $G = \begin{pmatrix} 
+		1 & 0 & 0\\
+		0 & 1 & 0 \\
+		0 & 0 & 1\\
+		1 & 1 & 1
+		\end{pmatrix}$
+		\[ \begin{array}{lccccccc}
+	\text{Pas d'erreur:} &\overbrace{000}^{\text{donnée}}  &\mapsto& \overbrace{0000}^{\text{mot de code}} &\mapsto& \overbrace{0000}^{\text{mot bruité}} &\mapsto& 000\\
+	&001 &\mapsto& 0011 & \mapsto& 0011 & \mapsto&001\\
+	&011 &\mapsto& 0110 & \mapsto& 0110 & \mapsto&011\\
+	& ...\\
+	\pause
+	\text{Une erreur:}	&0 &\mapsto& 0000 & \mapsto& \left\{\begin{array}{lll}
+		1000\\
+		0100\\
+		0010\\
+		0001
+	\end{array}\right. & \mapsto& \color{red}?\\
+\end{array}\]
+ \pause
+\begin{enumerate}
+	\item Ce code peut \textbf{détecter} combien d'erreurs?
+	\item Ce code peut \textbf{corriger} combien d'erreurs?
+	\item Quelle est la "distance minimale" entre deux mots de code?
+	\item Quelle est le redondance de ce code?
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Exemple : code de Hamming, optimal en compacité}
+ On considère une code avec $n=4, k=7$ tel que $G = \begin{pmatrix} 
+		1 & 1 & 0 & 1\\
+		1 & 0 & 1 & 1 \\
+		1 & 0 & 0 & 0\\
+		0 & 1 & 1 & 1\\
+		0 & 1 & 0 & 0\\
+		0 & 0 & 1 & 0\\
+		0 & 0 & 0 & 1
+		\end{pmatrix}$
+ \pause
+\begin{enumerate}
+	\item Donner la valeur de plusieurs mots de code.
+	\item Quelle est à votre avis la distance minimale entre deux mots de code?
+	\item Quelle est la redondance de ce code?
+\end{enumerate}
+\begin{exemple}
+	Les codes de Hamming peuvent se généraliser pour tout $k$.
+\end{exemple}
+\end{frame}
+\begin{frame}{Question avant la formalisation}
+Définitions un code~$C$ de paramètres $n,k$ et ayant une distance minimale $d$.
+\begin{enumerate}
+	\item Comment définir la capacité de correction?
+	\item Comment définir la redondance?
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Correction d'erreurs}%<<<
+Augmenter la longueur de la représentation des données
+permet parfois de corriger des erreurs de transmission:
+\begin{itemize}
+\item La \strong{distance de Hamming} entre deux vecteurs
+est le nombre de coordonnées différentes.
+\begin{exemple}
+$d(({\color{rouge}1},{\color{rouge}0},0),
+({\color{rouge}0},{\color{rouge}1},0)) = 2$.
+\end{exemple}
+\medskip
+\item La \strong{distance minimale} $d$ d'un code~$C$ est la plus petite
+distance de Hamming entre deux mots (différents) de~$C$.
+\begin{itemize}
+\item C'est aussi la plus petite longueur d'un mot non nul de~$C$.
+\end{itemize}
+
+\end{itemize}
+\begin{block}{}
+Le taux de redondance est défini comme $R :=\frac{n}{k}$ et le nombre d'erreurs pouvant être corrigées est au plus $t= \lfloor\frac{d-1}{2}\rfloor$. 
+Un bon code offre un bon compromis entre le nombre d'erreur corrigées et la redondance, sachant que
+$ n \ge k + d - 1$ (borne de Singleton).
+% Si la distance minimale du code~$C$ est $≥ 2t + 1$,
+% alors pour tout vecteur~$x ∈ 𝔽_q^n$,
+% il existe \imp{au plus un seul} mot de code~$y$
+% situé à distance~$≤ t$ de~$x$.
+\end{block}
+% \begin{preuve}
+% S'il existait deux  mots de code~$y, y'$ tels que~$d(x, y) ≤ t$
+% et~$d(x, y') ≤ t$, on aurait~$d(y, y') ≤ d(y, x) + d(x, y') ≤ 2t$,
+% ce qui est inférieur à la distance minimale de~$C$.
+% \end{preuve}
+%\item On dit dans ce cas que le code~$C$ \imp{peut corriger $t$ erreurs.}
+\begin{exemple}
+La distance minimale des codes de Hamming est~$d = 3$ (admis), donc les codes de Hamming peuvent corriger une erreur.
+\end{exemple}
+\end{frame}%>>>
+\begin{frame}\frametitle{Décodage}%<<<
+Un \strong{algorithme de décodage} est un algorithme
+calculant le mot de code~$x$ proche d'un vecteur~$y$ arbitraire.
+\begin{itemize}
+\item L'algorithme de \imp{décodage par syndrome} est un algorithme de
+décodage générique :
+\begin{itemize}
+\item Soit~$H$ une matrice de parité du code ; le \imp{syndrome} du
+vecteur~$y$ est l'image~$s = H · y$.
+\item Le décodage d'un vecteur~$y$ est de la forme~$y - b$,
+où le « bruit de décodage »~$b$ ne dépend que du syndrome de~$y$.
+\item Le bruit vérifie l'équation~$H · b = s$ et~$d(b, 0) ≤ t$.
+\item Il suffit de tabuler le bruit~$b$ pour les~$2^{n-k}$ valeurs
+possibles du syndrome.
+\item Complexité : \strong{$\Otilde(1)$} en temps,
+\strong{$\Otilde(2^{n-k})$ (exponentielle)} en mémoire.
+\end{itemize}
+\item Certains codes disposent d'algorithmes de décodage efficace.
+\begin{exemple}
+Les codes de Hamming ont un algorithme de décodage linéaire.
+\end{exemple}
+\item Remplacer les vecteurs de base du code par des combinaisons
+linéaires ne modifie pas l'espace vectoriel~$C$ mais peut dissimuler
+le caractère facilement décodable du code.
+\begin{itemize}
+\item[\color{rouge3}$▶$] \strong{crypto asymétrique !}
+\end{itemize}
+\end{itemize}
+\end{frame}%>>>
+
+\subsection{Cryptographie fondée sur les codes}
+
+\begin{frame}{Principe de la cryptographie asymétrique fondée sur les codes}
+\begin{center}
+  \strong{Télécommunications:}  
+\end{center}
+\[
+\begin{array}{lll}
+\overbrace{\text{Donnée}}^{k} &\xrightarrow{\text{expansion linéaire}} &\overbrace{\text{Mot de code}}^{n > k}\\
+&&\Bigg\downarrow \text{Canal bruité}\\
+\text{Donnée ?} &\xleftarrow{\text{   décodage  }} &\text{Mot de code bruité}
+\end{array}
+\]
+\begin{center}
+  \strong{Crypto asymétrique:}  
+\end{center}
+    \[
+\begin{array}{lll}
+\overbrace{\text{Message}}^{k} &\xrightarrow{\text{expansion linéaire}} &\overbrace{\text{Mot de code}}^{n > k}\\
+&&\Bigg\downarrow \text{ajout intentionnel d'erreurs}\\
+\text{Message ?} &\xleftarrow{\text{   décodage  }} &\text{chiffré}
+\end{array}
+\]
+\end{frame}
+% \begin{frame}\frametitle{Exemple: le code de Hamming}%<<<
+% \begin{exemple}
+% Par exemple, le code de Hamming (7,4),
+% engendré dans $𝔽_2^7$ par les colonnes de la matrice
+% \[C =\scriptstyle \smat{1&0&0\\0&1&0\\1&1&0\\0&0&1\\1&0&1\\0&1&1\\1&1&1}\]
+% a pour distance minimale $3$: il peut donc corriger une erreur.
+% \item Les \imp{codes de Goppa} sont construits à partir d'objets de la
+% géométrie algébrique.
+% \end{exemple}
+% \end{frame}%>>>
+\begin{frame}{Codes de Reed-Solomon}%<<<
+Soient~$k$ un entier et~$x_1, …, x_n ∈ \mathbb{K}$. Le \imp{code de Reed-Solomon}
+$RS_{k, (x_1, …, x_d)}$ est
+\[ \ro C = \acco { (f(x_1), …, f(x_n));\quad f ∈ \mathbb{K}[X], \deg f ≤ k-1 }. \]
+\begin{itemize}
+\item C'est un code de longueur~$n$ et de rang~$k$.
+\item La distance minimale est~$n - k + 1$.
+\begin{preuve}
+Un mot de code qui s'annule en~$≥ k$ points est forcément nul.
+\end{preuve}
+\bigskip
+\item Les codes de Reed-Solomon ont un algorithme de décodage efficace :
+l'algorithme de Berlekamp-Welch, de complexité \imp{quasi-linéaire}.
+\begin{preuve}
+\item Décoder le vecteur~$y = (y_i)$ revient à interpoler
+les équations $f(x_i) = y_i$ par un polynôme~$f$, avec au plus~$t$
+erreurs pour~$x = ε_1, …, x = ε_t$.
+\item Cela revient à trouver le \imp{polynôme d'erreurs} $e = ∏ (x -
+ε_i)$, de degré~$≤ t$, tel que~$(f(x_i) - y_i) e(x_i) = 0$.
+\item En notant~$g$ le polynôme~$g = ef$,
+on a donc~$g(x_i) = y_i e(x_i)$.
+\item On interpole la fraction rationnelle~$g / e$ et on en déduit~$f$.
+\end{preuve}
+\end{itemize}
+\end{frame}%>>>
+\begin{frame}\frametitle{Cryptosystème de McEliece (1978)}%<<<
+\begin{block}{}
+\begin{itemize}
+\item {Paramètres :} $V = \F_q^n$.
+\item {Clé secrète :} une matrice génératrice~$G$ d'un code~$C$,
+de \imp{grande distance minimale} et \imp{facilement décodable}.
+\item {Clé publique :} une autre description du code~$C$
+(autre matrice génératrice ou matrice de parité).
+\begin{itemize}
+\item Ce code a la même distance minimale que~$C$
+mais il n'est plus facilement décodable.
+\end{itemize}
+\item {Chiffrement :}
+\begin{itemize}
+\item Le message est représenté par un mot de code~$m$.
+\item Le chiffré est obtenu en ajoutant des erreurs.
+\end{itemize}
+\item {Déchiffrement :} la matrice génératrice~$G$ permet de décoder
+les erreurs sur le code~$C$.
+\end{itemize}
+\end{block}
+\strong{Problème :} comment construire de tels codes ?
+\end{frame}%>>>
+\begin{frame}{Problèmes asymétriques pour les codes}%<<<
+Les cryptosystèmes tels que celui de McEliece reposent sur le problème
+asymétrique :
+\begin{itemize}
+\item Décoder un code obtenu en brouillant un code structuré (facile à
+décoder).
+\end{itemize}
+\bigskip
+Ce problème est difficile si les deux problèmes suivants le sont :
+\begin{itemize}
+\item Distinguer un code structuré brouillé d'un code aléatoire.
+\begin{itemize}
+\item Dépend de la famille de code structuré qui est utilisée.
+\end{itemize}
+\item Décoder un code aléatoire.
+\begin{itemize}
+\item Le problème du décodage d'un code linéaire générique est
+NP-complet.
+\end{itemize}
+\end{itemize}
+\end{frame}%>>>
+
+\begin{frame}{Codes quasi-cycliques}%<<<
+\begin{itemize}
+\item De façon analogue aux réseaux, on peut réduire la taille de clé
+publique en utilisant un code dont une matrice génératrice présente des
+symétries.
+\item Code \emph{cyclique} : chaque ligne est la décalée de la
+précédente.
+\begin{itemize}
+\item Autrement dit, si $(x_0, …, x_{n-1})$ est un mot de code,
+alors~$(x_1, …, x_{n-1}, x_0)$ est encore un mot de code.
+\end{itemize}
+\item Code \emph{quasi-cyclique} : il existe un diviseur~$d$ de~$n$
+tel que $(x_d, …, x_{n-1}, x_0, …,  x_{d-1})$ soit encore un mot de code.
+\bigskip
+\item La plupart de ces codes ont été \strong{cryptanalysés}.
+\end{itemize}
+\end{frame}%>>>
+
+\subsection{Historique des attaques}
+\begin{frame}{Attaques contre la cryptographie basée sur les codes}%<<<
+
+
+\imp{Attaques génériques} : algorithmes de décodage d'un code
+générique.
+\begin{itemize}
+\item Meilleur algorithme : Becker, Joux, May, Meurer 2012, complexité
+exponentielle $O(2^{0.04934 n})$.
+\item Impose une dimension de l'ordre de quelques milliers (environ~$n =
+5000$) $\rightarrow$ Taille de clé publique : quelques millions de bits.
+\end{itemize}
+\end{frame}%>>>
+\begin{frame}{Attaques structurelles}
+    \imp{Attaques structurelles} : retrouvent la structure du code
+public~$C$ dissimulée par la transformation aléatoire.
+\begin{itemize}
+\item De nombreuses familles sont vulnérables à ces attaques (dont les
+codes de Reed-Solomon).
+\end{itemize}
+
+\begin{tabular}{lll}
+Famille & Proposée par & Cassée par \\
+\hline
+Goppa  & McEliece 1978 & -\\
+Reed-Solomon & Niederreiter 1986 & Sidelnikov \& Chestakov 1992\\
+Concaténés & Niederreiter 1986 & Sendrier 1998\\
+Reed-Muller & Sidelnikov 1994 & Minder \& Shokrollahi 2007\\
+AG codes & Janwa \& Moreno 1996 & Faure \& Minder 2008\\
+&&Couvreur et al 2014\\
+LDPC & Monico et all 2000 & Monico et all 2000\\
+Code convolués & Löndahl \& Johansson 2012 & Landais \& Tillich 2013  
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Conclusion sur les schémas à fondés sur les codes}
+\begin{itemize}
+        \item L'idée est issue d'une technique utilisée pour les télécommunications.
+        \item La structure mathématique est proche des réseaux mais avec une différente métrique (la possible unification est un problème ouvert)
+        \item Il ne faut pas trop de structure pour éviter les attaques.
+        \item Seulement utilisés en chiffrement.
+        \item Grandes tailles de clés mais algorithmes rapides.
+\end{itemize}   
+\end{frame}

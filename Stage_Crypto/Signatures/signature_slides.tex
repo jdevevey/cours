@@ -1,0 +1,1832 @@
+%Compile with XeLaTeX
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\documentclass[10pt,french,aspectratio=169]{beamer}
+
+\usepackage{amsmath}
+\usetheme{anssi}
+
+
+%\usepackage[no-math]{fontspec}
+%\setsansfont{Marianne}
+
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage{mathdots}
+\usepackage{array}
+\usepackage{subeqnarray}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{multirow}
+
+\usepackage{mathspec}
+\setmathsfont{Marianne}
+
+\usepackage{tikz}
+\usepgflibrary[arrows]
+%\usetikzlibrary{arrows}
+%\usetikzlibrary{positioning}
+%\usetikzlibrary{calc,through,backgrounds}
+\usetikzlibrary{patterns,decorations.pathreplacing}
+
+\AtBeginSection[]
+{
+\begin{frame}<beamer>
+\frametitle{Plan}
+\tableofcontents[currentsection]
+\end{frame}
+}
+
+\AtBeginSubsection[]
+{
+\begin{frame}<beamer>
+\frametitle{Plan}
+\tableofcontents[currentsection, currentsubsection]
+\end{frame}
+}
+
+%\newcommand{\compactlist}{\setlength{\itemsep}{0pt} \setlength{\parskip}{0pt} \setlength{\leftskip}{-1em}}
+\newcommand{\compactlist}{\setlength{\leftskip}{-1em}}
+\newcommand{\ubc}[1]{{\usebeamercolor[fg]{structure}#1}}
+\newcommand{\defin}{\mathrel{\mathop=^{\rm def}}}
+\newcommand{\bool}{\{0,1\}}
+\newcommand{\str}{\bool^*}
+\newcommand{\random}{\leftarrow_{\$}}
+\newcommand{\poly}{{\tt poly}}
+\newcommand{\negl}{{\tt negl}}
+\newcommand{\nat}{\mathbb{N}}
+\newcommand{\integ}{\mathbb{Z}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\pr}[1]{\Pr\left[{#1}\right]}
+\newcommand{\la}{\leftarrow}
+\newcommand{\ra}{\rightarrow}
+\newcommand{\Ra}{\Rightarrow}
+\newcommand{\Gen}{\ubc{\mathtt{Gen}}}
+\newcommand{\Sign}{\ubc{\mathtt{Sign}}}
+\newcommand{\Signp}{\ubc{\mathtt{Sign}'}}
+\newcommand{\Verif}{\ubc{\mathtt{Verif}}}
+\newcommand{\MAC}{\ubc{\mathtt{MAC}}}
+\newcommand{\dred}{\textcolor{rouge3}{d}}
+\newcommand{\egreen}{\textcolor{vert3}{e}}
+\newcommand{\pk}{\textcolor{vert3}{pk}}
+\newcommand{\sk}{\textcolor{rouge3}{sk}}
+\newcommand{\pkA}{\textcolor{vert3}{pk_A}}
+\newcommand{\skA}{\textcolor{rouge3}{sk_A}}
+\newcommand{\rK}{\textcolor{rouge3}{K}}
+\newcommand{\ared}{\textcolor{rouge3}{a}}
+\newcommand{\Agreen}{\textcolor{vert3}{A}}
+\newcommand{\rred}{\textcolor{rouge3}{r}}
+\newcommand{\Rgreen}{\textcolor{vert3}{R}}
+\newcommand{\Rgreenp}{\textcolor{vert3}{R'}}
+\newcommand{\cv}[1]{{\color{vert3}#1}}
+\newcommand{\cb}[1]{{\color{bleu3}#1}}
+
+\newtheorem{thm}[theorem]{Théorème}
+\newtheorem{defn}[theorem]{Définition}
+
+\setbeamertemplate{itemize item}{$\bullet$}
+\setbeamertemplate{itemize subitem}{$\bullet$}
+\setbeamertemplate{itemize subsubitem}{$\bullet$}
+\setbeamertemplate{enumerate items}[default]
+\title{
+Signature numérique
+}
+\author[J. Devevey]{Julien Devevey---\texttt{julien.devevey@ssi.gouv.fr}\texorpdfstring{\\avec des planches de M. Rossi et Y. Seurin}{}}
+\institute[ANSSI, LCR]{
+ANSSI, Laboratoire de cryptographie
+}
+\date[]{
+9 Mars 2026
+}
+
+\begin{document}
+
+
+%*******************************************************************************
+%*******************************************************************************
+\maketitle
+%*******************************************************************************
+%*******************************************************************************
+
+%%%%%%%%%%%%%%%%%%%%%%%
+\section*{Introduction}
+%%%%%%%%%%%%%%%%%%%%%%%
+
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Le concept de signature numérique}
+
+Objectif du cours : définir et étudier un avatar dématérialisé de
+la signature manuscrite, qu'on appelle \alert{signature numérique}
+\vfill
+\only<1-4>{
+Comment fonctionne une signature manuscrite, par exemple un cachet sur une lettre, ou une signature sur un chèque ?
+\vfill
+\onslide<2-4>{
+\begin{block}{Fonctionnement des signatures manuscrites}
+\begin{enumerate}
+\item \ubc{Génération de clé} : le signataire choisit une signature manuscrite que seul lui peut dessiner (non imitable!)
+\onslide<3->{\item \ubc{Signature} : liée physiquement au document papier, apposée par le signataire}
+\onslide<4->{\item \ubc{Vérification} : à l'aide d'une signature de référence, par n'importe qui}
+\end{enumerate}
+\end{block}
+}}
+
+\only<5->{
+Quelles sont les propriétés attendues d'une signature ?
+\vfill
+\onslide<6>{
+
+\begin{block}{Propriétés des signatures manuscrites}
+ \begin{itemize}
+  \item atteste de l'approbation du contenu d'un document par le signataire
+  \item \alert{vérifiable} à l'aide d'une signature de référence
+  \item \alert{infalsifiable} : difficile à reproduire sur un autre document
+  \item \alert{non-répudiable} : le signataire ne peut nier avoir signé le document
+  \item \alert{transférable} : Bob peut convaincre un tiers (par ex. : un juge) qu'Alice a bien signé un document
+  portant sa signature
+ \end{itemize}
+\end{block}}}
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Les idées clés d'une signature}
+\begin{block}{Attention!}
+ \begin{itemize}
+  \item Contrairement au chiffrement, les signatures ne protègent pas en confidentialité : \textbf{le message ou document est considéré comme publiquement connu}.
+ \end{itemize}
+\end{block}
+\pause
+\begin{block}{Comment définir une signature numérique ?}
+ \begin{itemize}
+  \item Le schéma de signature doit prouver :
+  \begin{itemize}
+    \item que le signataire est bien celui qu'il prétend être (en prouvant qu'il est détenteur d'une clé connue seulement de lui sans la divulguer).
+    \item que le signataire a bien pris connaissance du document.
+  \end{itemize}
+ \end{itemize}
+Conclusion : l'algorithme de signature prend une clé et un message en entrée, celui de vérification prend au moins un message et une signature en entrée.\\
+Faut-il utiliser de la cryptographie \emph{symétrique} ou \emph{asymétrique} ?
+\end{block}
+
+}
+
+\begin{frame}{Différences avec un MAC (crypto symétrique)}
+
+Rappels sur l'utilisation d'un MAC (clé secrète \ubc{symétrique})
+
+\begin{center}
+\begin{tikzpicture}%[line width=1pt]
+\node (A) at (0,0) [anchor=east]{\includegraphics[width=15mm]{img/alice}};
+\node at (-0.75,1.2) {clé secrète $\rK$} ;
+\node (B) at (5,0) [anchor=west]{\includegraphics[width=15mm]{img/bob}};
+\node at (5.75,1.2) {clé secrète $\rK$} ;
+\visible<2->{
+  \node[draw] at (-0.75,-1.5) {$\sigma=\MAC(\rK,m)$};
+}
+\visible<3->{
+  \draw[->] (0.3,0) to node[above] {$(m,\sigma)$} (4.7,0) ;
+}
+\visible<4->{
+  \node[draw] at (5.75,-1.5) {$\MAC(\rK,m)=\sigma$\ ?};
+}
+\end{tikzpicture}
+\end{center}
+\uncover<5->{Quels sont les inconvénients?}
+
+\uncover<6->{
+  \begin{itemize}
+  \item vérification limitée : nécessite la clé secrète (non universel)
+  \item répudiable et non-transférable (Bob peut signer à la place d'Alice!)
+  \end{itemize}
+}
+
+\medskip
+
+\uncover<7->{
+  \begin{center}
+  Signature $\simeq$ analogue \alert{asymétrique} d'un MAC
+  \end{center}
+}
+
+\end{frame}
+
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Avez-vous bien compris le concept de signature?}
+Pour les signatures manuscrites et numériques :
+\begin{enumerate}
+  \item Comment est-on sûr que la signature a bien été faite par la personne légitime?
+  \pause
+  \item Comment est-on sûr que la signature concerne bien le message voulu?
+  \pause
+  \item Etant donnée une clé publique $\pk$, est-ce que tout le monde peut signer?
+  \pause
+  \item Etant donnée une clé publique $\pk$ et un message signé, est-ce que tout le monde peut vérifier?
+\end{enumerate}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Historique}
+
+\begin{itemize}
+\compactlist
+ \item 1976 : concept proposé par Diffie et Hellman, mais sans construction concrète
+ \item 1978 : première réalisation par Rivest, Shamir et Adleman (signatures RSA «~naïves~»)
+ \item 1984 : formalisation du modèle de sécurité (Goldwasser, Micali, Rivest)
+ \item 1984 : schéma de signature d'ElGamal
+ \item 1991 : standard DSA (\textit{Digital Signature Algorithm}) publié par le NIST
+ \item 1996 : schéma PSS (Bellare et Rogaway)
+ \item 1998 : standard ECDSA
+ \item 2002 : standard PKCS\#1 v2.1 incluant RSA-PSS
+ \item 2014 : standard EdDSA
+\item 2022 : standards NIST de signatures post-quantiques
+\end{itemize}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+%*******************************************************************************
+%*******************************************************************************
+
+%%%%%%%%%%%%%%%
+\section*{Plan}
+%%%%%%%%%%%%%%%
+
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Plan}
+\tableofcontents
+}
+%*******************************************************************************
+%*******************************************************************************
+
+%%%%%%%%%%%%%%%%%%%%%
+\section{Définitions}
+%%%%%%%%%%%%%%%%%%%%%
+
+%-----------------------
+\subsection{Fonctionnalité}
+%-----------------------
+
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Définir la signature numérique}
+
+Un schéma de signature numérique est constitué de trois algorithmes :
+\begin{enumerate}
+
+ \medskip
+ \item algorithme de \alert{génération de clé} $\Gen$ :
+ \begin{itemize}
+  \item produit un couple clé publique/clé privée $(\pk,\sk)$
+ \end{itemize}
+ 
+ \medskip
+ \item algorithme de \alert{signature} $\Sign$ :
+ \begin{itemize}
+  \item prend une clé privée $\sk$ et un message $m$
+  \item génère une signature $\sigma$
+ \end{itemize}
+
+ \medskip
+ \item algorithme de \alert{vérification} $\Verif$ :
+ \begin{itemize}
+  \item prend une clé publique $\pk$ et une paire $(m,\sigma)$
+  \item renvoie 1 si la signature est valide, et 0 sinon
+ \end{itemize}
+ 
+\end{enumerate}
+
+\pause
+\bigskip
+
+Toute signature générée «~honnêtement~» est valide, i.e.
+\[
+ \forall (\pk,\sk)\la \Gen,\ \forall m,\ \Verif\big(\pk,m,\Sign(\sk,m)\big)=1
+\]
+%\pause
+%et
+%\[
+% \forall m' \ne m, \ \Verif\big(\pk,m',\Sign(\sk,m)\big)=0
+%\]
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Utiliser la signature numérique}
+
+\begin{enumerate}
+ \item Alice génère avec $\Gen$ une paire de clé $(\pkA,\skA)$
+ \item elle conserve la clé privée $\skA$
+ \item elle transmet le clé publique $\pkA$ à Bob (ou la fait certifier et la «~publie~»)
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[line width=1pt]
+\node (A) at (0,0) [anchor=east]{\includegraphics[width=15mm]{img/alice}};
+\node at (-0.75,1.2) {clé privée $\skA$} ;
+\node (B) at (5,0) [anchor=west]{\includegraphics[width=15mm]{img/bob}};
+\node at (5.75,1.2) {clé publique $\pkA$} ;
+\visible<2->{
+  \node[draw] at (-0.75,-1.5) {$\sigma=\Sign(\skA,m)$};
+}
+\visible<3->{
+  \draw[->] (0.3,0) to node[above] {$(m,\sigma)$} (4.7,0) ;
+}
+\visible<4->{
+  \node[draw] at (5.75,-1.5) {$\Verif(\pkA,m,\sigma)=0$ ou $1$?};
+}
+\end{tikzpicture}
+\end{center}
+
+Exemple : signature d'une mise à jour logicielle par un développeur
+}
+%*******************************************************************************
+%*******************************************************************************
+
+%-------------------------------
+\subsection{Modèles de sécurité}
+%-------------------------------
+
+
+\frame{
+\frametitle{Que peut faire un attaquant ? Le rejeu}
+
+Une fois qu'Alice a signé un message $m$ et transmis sa signature $\sigma$,
+une \alert{attaque par rejeu} est toujours possible : c'est la propriété de transférabilité. (ex. : renvoyer une ancienne mise à jour d'un logiciel)
+
+\bigskip
+
+\begin{center}
+\begin{tikzpicture}[line width=1pt]
+\node (A) at (0,0) [anchor=east]{\includegraphics[width=15mm]{img/alice}};
+\node (B) at (8,0) [anchor=west]{\includegraphics[width=15mm]{img/bob}};
+\node (E) at (4,0) {\includegraphics[width=15mm]{img/eve}};
+\draw[->] (0.5,0) to node[above] {$(m,\sigma)$} (3,0) ;
+\draw<2->[->] (5,0) to node[above] {\only<2->{$(m,\sigma)$}} (7.5,0) ;
+\end{tikzpicture}
+\end{center}
+\medskip
+\pause
+La signature étant correcte, Bob va continuer le protocole.\\
+\pause
+\medskip
+Contremesure : \emph{au niveau du protocole}, ajouter un nonce aléatoire à usage unique envoyé par Bob, ou la date, suivant le cas d'usage.
+\pause
+\medskip
+
+On ne s'occupe pas de ce type d'attaque au niveau de la primitive : ce n'est pas une attaque, c'est une \emph{feature} 
+}
+
+\frame{
+\frametitle{Que peut faire un attaquant ? La forge}
+Un attaquant peut, après avoir observé des signatures d'Alice, créer une signature pour un message qu'Alice n'a jamais signé.
+\begin{center}
+\begin{tikzpicture}[line width=1pt]
+\node (A) at (0,0) [anchor=east]{\includegraphics[width=15mm]{img/alice}};
+\node (B) at (8,0) [anchor=west]{\includegraphics[width=15mm]{img/bob}};
+\node (E) at (4,0) {\includegraphics[width=15mm]{img/eve}};
+\draw[->] (0.5,0) to node[above] {$(m,\sigma)$} (3,0) ;
+\draw[->] (5,0) to node[above] {$\alert{(m^*,\sigma^*)}$} (7.5,0);
+\end{tikzpicture}
+\end{center}
+
+\vspace{1cm}
+
+\pause
+\begin{block}{Forge}
+Si un attaquant réussit à produire une signature $\sigma^*$ valide pour un message
+$m^*$ qu'Alice n'a jamais signé, la paire $\alert{(m^*,\sigma^*)}$ constitue une \alert{forge}. 
+\end{block}
+
+
+}
+%*******************************************************************************
+%*******************************************************************************
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Moyens de l'attaquant}
+
+On suppose toujours que l'attaquant connait la clé publique $\pkA$ d'Alice.
+
+\medskip
+
+On distingue alors (par ordre croissant des moyens de l'attaquant) :
+\begin{itemize}
+ \medskip
+ \item<2-> attaque \ubc{sans messages} (NMA, \textit{No Message Attack}) :\\
+ l'attaquant connait la clé publique, mais n'a accès à aucune signature valide
+
+ \medskip
+ \item<3-> attaque \ubc{à messages connus} (KMA, \textit{Known Message Attack}) :\\
+ l'attaquant dispose d'une liste de signatures valides pour des messages qu'il ne contrôle pas
+ (aléatoires)
+
+ \medskip
+ \item<4-> attaque \ubc{à messages choisis} (CMA, \textit{Chosen Message Attack}) :\\
+ l'attaquant peut obtenir des signatures valides pour des messages de son choix
+ (accès à un \alert{oracle de signature})
+\end{itemize}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Plusieurs types de forges (objectif de sécurité)}
+
+On distingue (par ordre croissant de gravité pour le signataire légitime et de difficulté pour l'attaquant) :
+\begin{itemize}
+ \medskip
+ \item<2-> forge \ubc{existentielle} (EF, \textit{Existential Forgery}) :\\
+ l'attaquant parvient à produire une forge
+ pour \alert{un certain message} qu'il ne maitrise pas forcément
+ («~il existe un message $m^*$\ldots~»)
+
+ \medskip
+ \item<3-> forge \ubc{sélective} (SF, \textit{Selective Forgery}) :\\
+ l'attaquant parvient à produire une forge
+ pour \alert{un message qu'il choisit} avant de connaitre la clé publique (et les signatures pour les
+ attaques KMA ou CMA) d'Alice
+
+ \medskip
+ \item<4-> forge \ubc{universelle} (UF, \textit{Universal Forgery}) :\\
+ l'attaquant parvient à produire une forge
+ pour \alert{n'importe quel message}
+ \medskip
+ \item<5-> recouvrement de clé (KR, \textit{Key Recovery}) :\\
+ l'attaquant parvient à \alert{retrouver la clé secrète}.
+\end{itemize}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Modèles de sécurité}
+
+La combinaison des \ubc{moyens de l'attaquant} et d'un \ubc{objectif de sécurité}
+donne le \alert{modèle de sécurité}.
+
+\begin{center}
+\begin{tikzpicture}[>=latex',line width=.7pt]
+  \draw[->] (0,0) -- (6,0) node[right] {moyens};
+  \draw (1,2pt) -- (1,-2pt) node[anchor=north] {NMA};
+  \draw (3,2pt) -- (3,-2pt) node[anchor=north] {KMA};
+  \draw (5,2pt) -- (5,-2pt) node[anchor=north] {CMA};
+  \draw[->] (0,0) -- (0,5) node[above] {objectif};
+  \draw (2pt,1) -- (-2pt,1) node[anchor=east] {KR};
+  \draw (2pt,2) -- (-2pt,2) node[anchor=east] {UF};
+  \draw (2pt,3) -- (-2pt,3) node[anchor=east] {SF};
+  \draw (2pt,4) -- (-2pt,4) node[anchor=east] {EF};
+  \foreach \i in {1,2,3} {
+    \foreach \j in {1,2,3,4} {
+      \draw[fill] (2*\i-1,\j) circle (2pt);
+    }
+  }  
+  \foreach \i in {2,4} {
+    \foreach \j in {1,2,3,4} {
+      \node at (\i,\j) {$\Longleftarrow$};
+    }
+  }  
+  \foreach \i in {1,3,5} {
+    \foreach \j in {1,2,3} {
+      \node at (\i,\j+.5) {$\Downarrow$};
+    }
+  }
+  \visible<2->{
+    \node[draw,fill=red!50,rounded corners=3pt] (a) at (8,4) {
+    \begin{tabular}{c}
+      EF-CMA :\\
+      modèle le plus\\
+      fort que tout\\ 
+      schéma moderne\\ doit atteindre!!
+    \end{tabular}
+    };
+    \draw[red] (5,4) circle (5pt);
+    \draw[->,red] (a.west) -- (5.2,4);
+  }
+  
+\end{tikzpicture}
+\end{center}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Le modèle EF-CMA en détails}
+
+\begin{center}
+\begin{tikzpicture}[line width=1pt,every node/.style={font=\scriptsize}]
+  \visible<1-5>{
+    \node (A) at (0,0) [anchor=east]{\includegraphics[width=15mm]{img/alice}};
+    \node at (-0.75,1.5) {\small $\skA$} ;
+  }  
+  \node (E) at (3,0) {\includegraphics[width=15mm]{img/eve}};
+  \node at (3,1.5) {\small $\pkA$} ;
+  \visible<2->{
+    \draw[<-] (0.5,1) to node[above,yshift=-1mm] {$m_1$} (2,1);
+  }
+  \visible<3->{
+    \draw[->] (0.5,.5) to node[above,yshift=-1mm] {$\sigma_1$} (2,.5) ;
+  }
+  \visible<4->{
+    \node at (1.25,.2) {$\vdots$};
+    \draw[<-] (0.5,-.5) to node[above,yshift=-1mm] {$m_q$} (2,-.5) ;
+  }
+  \visible<5->{
+    \draw[->] (0.5,-1) to node[above,yshift=-1mm] {$\sigma_q$} (2,-1) ;
+  }
+  \visible<6->{
+    \node (B) at (6,0) [anchor=west]{\includegraphics[width=15mm]{img/bob}};
+    \node at (6.75,1.5) {\small $\pkA$} ;
+    \draw[->] (4,-1) to node[above,yshift=-1mm] {$(m^*,\sigma^*)$} (5.5,-1) ;
+  }  
+  \visible<7->{
+    \node[draw] at (6.75,-2) {\small $\begin{array}{c}m^*\neq m_1,\ldots,m_q\\ \Verif(\pkA,m^*,\sigma^*)=1 \end{array}$};
+  }
+\end{tikzpicture}
+\end{center}
+
+% \uncover<8->{
+\begin{itemize}
+ \item<8-> oracle de signature : disponible dans de nombreux protocoles\\
+  (e.g. authentification par signature d'un défi)
+ \item<9-> modèle EF-CMA fort : $(m^*,\sigma^*) \neq (m_1,\sigma_1),\ldots,(m_q,\sigma_q)$, apparaissant par exemple dans le protocole bitcoin
+\end{itemize}
+% }
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Preuve de sécurité}
+
+Comment prouver qu'un attaquant ne peut pas gagner dans un modèle donné ?
+\begin{itemize}
+\compactlist
+\item<2-> une preuve de sécurité consiste à prouver que \ubc{casser un cryptosystème}
+est aussi difficile que \ubc{résoudre un certain problème mathématique $P$}
+\item<3-> on suppose qu'il existe un attaquant
+\item<4-> on construit un algorithme de résolution de $P$ qui utilise l'attaquant
+comme une sous-routine
+\item<5-> aussi appelé \alert{réduction}
+(résoudre le problème mathématique «~se réduit~» à casser le cryptosystème)
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[>=latex',line width=.7pt]
+  \visible<4->{
+    \node[draw,fill=orange!50,rounded corners=3pt,minimum height=3.4cm,minimum width=6.2cm] (A2) at (0,.8) {};
+  }
+  \visible<3->{
+    \node (A1) at (0,0) {\includegraphics[height=15mm]{img/eve}};
+    \node[left = 1.5cm of A1.west,anchor=center,minimum height=1cm] (I1) {$\pk$};
+    \draw[->] (I1.east)--(A1.west);
+    \node[right = 1.5cm of A1.east,anchor=center,minimum height=1cm] (S1) {$(m^*,\sigma^*)$};
+    \draw[->] (A1.east)--(S1.west);
+  }
+  \visible<2->{
+    \node[above= 5mm of I1.north,anchor=south] (r1) {\includegraphics[width=1cm]{img/rouage}};
+    \draw[->] (r1.south)--(I1.north);
+    \node[above= 5mm of S1.north,anchor=south] (r2) {\includegraphics[width=1cm]{img/rouage}};
+    \draw[->] (S1.north)--(r2.south);
+    \node[left = .7cm of r1.west,anchor=east,text centered,text width=1.5cm] (I2) {\ubc{instance de $P$}};
+    \draw[->] (I2.east)--(r1.west);
+    \node[right = .7cm of r2.east,anchor=west,text centered,text width=1.8cm] (S2) {\ubc{solution}};
+    \draw[->] (r2.east)--(S2.west);
+  }
+  \visible<4-5>{
+    \node[above = .4cm of A1.north,anchor=south] {$\begin{array}{c}\text{Algorithme}\\ \text{de résolution}\end{array}$};
+  }
+\end{tikzpicture}
+\end{center}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+
+%--------------------------------
+\subsection{Hachage et signature}
+%--------------------------------
+
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Utilisation de fonctions de hachage}
+
+\begin{itemize}
+ \compactlist
+ \item idéalement, on veut pouvoir signer n'importe quel message $m\in\bool^*$
+ \item une signature doit dépendre de tous les bits du message!\\
+ $\Ra$ problème pour les messages très longs 
+\end{itemize}
+
+\pause
+
+\begin{block}{Construction «~Hash-and-Sign~»}
+\begin{itemize}
+ \item Soit $(\Gen,\Sign,\Verif)$ un schéma de signature permettant de signer
+ des messages $x\in\bool^n$ pour $n$ fixé (e.g. $n=256$)
+ \item soit $H :\bool^* \to \bool^n$ une fonction de hachage
+ \item on définit un nouveau schéma de signature permettant de signer des messages $m\in\bool^*$ quelconques de la façon suivante :
+ \[
+  \Signp(\sk,m)=\Sign\big(\sk,H(m)\big)
+ \]
+\end{itemize}
+\end{block}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Sécurité de la construction Hash-and-Sign}
+
+\[
+\Signp(\sk,m)=\Sign\big(\sk,H(m)\big)
+\]
+
+\begin{thm}
+ Si le schéma de signature initial $\Sign$ est sûr dans le modèle \alert{EF-CMA}, et si $H$ est
+ \alert{résistante aux collisions}, alors le schéma $\Signp$ est sûr dans le modèle \alert{EF-CMA}.
+\end{thm}
+
+\pause
+
+\begin{proof}[Preuve.]
+ Soit $A$ un attaquant contre le schéma $\Signp$. Supposons qu'après avoir obtenu
+ des signatures $(m_1,\sigma_1),\ldots,(m_q,\sigma_q)$, il parvient à créer une forge $(m^*,\sigma^*)$.
+ Considérons deux cas :
+ \begin{enumerate}
+  \item Si $H(m^*)=H(m_i)$, $1\leq i \leq q$, alors $A$ a trouvé une collision pour $H$;
+  \item Sinon, $(H(m^*),\sigma^*)$ est une forge pour le schéma initial $\Sign$.\qedhere 
+ \end{enumerate}
+\end{proof}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+
+
+
+\begin{frame}{Le modèle de l'oracle aléatoire}
+En pratique, il est fréquent que la construction \alert{Hash-and-Sign soit sûre} dans le modèle EF-CMA tandis que la \alert{signature de base ne l'est pas}.
+\bigskip
+
+Pour en faire la preuve, il arrive qu'on modélise~$H$ par un \emph{oracle aléatoire} dans les preuves de sécurité :
+\begin{itemize}\item pour tout~$x\in\{0,1\}^*$, on a~$H(x)\random \{0,1\}^\ell$,
+\item l'adversaire y accède en faisant des requêtes : il envoie~$x$ et reçoit~$H(x)$.
+\end{itemize}
+\pause
+
+\bigskip
+Dans les preuves, il est géré en générant les sorties à la volée, et les couples entrée-sortie déjà générés sont stockés dans une liste.
+
+%\begin{center}
+%\begin{minipage}[t]{0.29\textwidth}
+%$\underline{Oracle~H(x) :}$
+%\begin{enumerate}
+%\item Si~$\exists y,(x,y)\in\mathcal{L}$ :
+%\begin{enumerate}
+%\item Renvoyer~$y$.
+%\end{enumerate}
+%\item Sinon :
+%\begin{enumerate}
+%\item~$z\random \{0,1\}^\ell$.
+%\item Ajouter~$(x,z)$ à~$\mathcal{L}$.
+%\item Renvoyer $z$.
+%\end{enumerate}
+%\end{enumerate}
+%\end{minipage}
+%\end{center}
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Signatures RSA}
+%%%%%%%%%%%%%%%%%%%%%%%%
+
+%---------------------------------
+\subsection{Signatures RSA naïves}
+%---------------------------------
+
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Rappel sur RSA}
+\pause
+\begin{block}{Cryptosystème RSA}
+\begin{itemize}
+ \item $N=pq$, $p$ et $q$ premiers de même taille, $p\ne q$
+ \item entier premier $\egreen \geq 3$ (exposant \textcolor{green}{public})
+ \item entier $\dred$ tel que $\egreen \dred \equiv 1 \bmod \phi(N)$ (exposant \textcolor{magenta}{privé})
+ \item alors pour tout $x\in\{0,\ldots,N-1\}$,
+ \[
+  (x^{\egreen})^{\dred} \equiv (x^{\dred})^{\egreen} \equiv x \mod N 
+ \]
+\end{itemize}
+\end{block}
+
+\pause
+
+\begin{block}{Problème RSA}
+ {\'E}tant donnés un module RSA $N$, un nombre premier $\egreen \geq 3$ et un entier $y<N$,
+ trouver $x<N$ tel que $x^{\egreen} \equiv y \bmod N$.
+\end{block}
+
+
+\pause
+\medskip
+
+Permet de construire un schéma de \ubc{chiffrement à clé publique}\\
+(cf. cours chiffrement asymétrique de J. Plût)
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Signatures RSA naïves : définition}
+
+
+\begin{block}{Signatures RSA naïves}
+\begin{enumerate}
+ \item algo $\Gen$ de génération de clé :
+ \begin{itemize}
+  \item tirer deux nombres premiers $p,q$ de $\ell$ bits, soit $N=pq$
+  \item choisir un nombre premier $\egreen \geq 3$, calculer $\dred$ tel que $\egreen \dred \equiv 1 \bmod \phi(N)$
+  \item clé publique : $\pk=(N,\egreen)$
+  \item clé privée : $\sk=(N,\dred)$
+ \end{itemize}
+ \smallskip
+ 
+ \item algo $\Sign$ de signature d'un message $m \in \{0,\ldots,N-1\}$ avec $\sk$ :
+ \[	
+  \sigma := m^{\dred} \mod N
+ \]
+ 
+ \item algo $\Verif$ de vérification d'une paire $(m,\sigma)$ avec $\pk$ :
+ \[
+  \sigma^{\egreen} \equiv m \mod N\ ?
+ \] 
+\end{enumerate}
+\end{block}
+
+\pause
+
+Dans quel modèle de sécurité ce schéma est-il sûr?
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Signatures RSA naïves : sécurité UF-NMA}
+
+Considérons un attaquant à qui veut réaliser une attaque \ubc{sans
+messages} en forge \ubc{universelle} contre les signatures RSA naïves :
+\begin{itemize}
+ \item il reçoit la clé publique $(N,\egreen)$
+ \item il doit calculer une signature valide pour n'importe quel message $m\in\{0,\ldots,N-1\}$
+\end{itemize}
+$\Ra$ équivalent au problème RSA, qui est (conjecturé) difficile
+
+\pause
+\bigskip
+
+\begin{thm}
+ Le schéma de signature RSA naïf est \alert{sûr dans le modèle UF-NMA} (le plus faible!),
+ sous l'hypothèse que \alert{le problème RSA est dur}.
+\end{thm}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Signatures RSA naïves : attaque EF-NMA}
+
+Il existe une attaque \ubc{sans messages} en forge \ubc{existentielle} :
+\begin{itemize}
+ \item l'attaquant reçoit la clé publique $(N,\egreen)$
+ \item il choisit un entier $\sigma \in \{0,\ldots,N-1\}$ quelconque
+ \item il calcule $m := \sigma^{\egreen} \bmod N$
+ \item par définition, $\sigma$ est une signature valide pour le message $m$
+\end{itemize}
+
+\bigskip
+
+NB : l'attaquant ne contrôle pas le message $m$, c'est donc bien une forge existentielle
+(mais il peut par exemple répéter l'attaque un nombre suffisant de fois jusqu'à ce que
+les dix premiers bits de $m$ valent zéro)
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Signatures RSA naïves : attaque UF-CMA (v1)}
+
+Il existe une attaque \ubc{à messages choisis} en forge \ubc{universelle} :
+\begin{itemize}
+ \item l'attaquant reçoit la clé publique $(N,\egreen)$
+ \item soit $m\in\{0,\ldots,N-1\}$ le message pour lequel il veut produire une forge
+ \item il choisit un entier $r\in (\integ/N \integ)^{\times}$, $r\neq 1$,
+ et calcule \[m' :=r^{\egreen} m \bmod N\]
+ \item il demande la signature de $m'$ qui vaut
+ \[
+  \sigma'=(r^{\egreen} m)^{\dred} \bmod N = r m^{\dred} \bmod N
+ \]
+ \item il en déduit la signature de $m$ en calculant $\sigma :=\sigma' \cdot r^{-1} \bmod N$
+\end{itemize}
+
+\bigskip
+
+NB : la paire $(m,\sigma)$ est bien une forge car le message $m$ n'a jamais été signé par
+Alice
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Signatures RSA naïves : attaque UF-CMA (v2)}
+
+Variante de l'attaque UF-CMA précédente :
+\begin{itemize}
+ \item l'attaquant reçoit la clé publique $(N,\egreen)$
+ \item soit $m\in\{0,\ldots,N-1\}$ le message pour lequel il veut produire une forge
+ \item il choisit un message $m_1\in (\integ/N \integ)^{\times}$, $m_1\neq 1$,
+ et calcule \[m_2=m\cdot  (m_1)^{-1} \bmod N\]
+ \item il demande les signatures respectives $\sigma_1$ et $\sigma_2$ de $m_1$ et $m_2$
+ \item il en déduit la signature de $m$ en calculant $\sigma :=\sigma_1 \sigma_2 \bmod N$
+\end{itemize}
+
+\bigskip
+
+NB : la paire $(m,\sigma)$ est bien une forge car le message $m$ n'a jamais été signé par
+Alice
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Signatures RSA naïves : résumé}
+
+\begin{center}
+\begin{tikzpicture}[>=latex',line width=.7pt]
+  \draw[->] (0,0) -- (6,0) node[right] {moyens};
+  \draw (1,2pt) -- (1,-2pt) node[anchor=north] {NMA};
+  \draw (3,2pt) -- (3,-2pt) node[anchor=north] {KMA};
+  \draw (5,2pt) -- (5,-2pt) node[anchor=north] {CMA};
+  \draw[->] (0,0) -- (0,4) node[above] {objectif};
+  \draw (2pt,1) -- (-2pt,1) node[anchor=east] {UF};
+  \draw (2pt,2) -- (-2pt,2) node[anchor=east] {SF};
+  \draw (2pt,3) -- (-2pt,3) node[anchor=east] {EF};
+  \uncover<2->{
+   \node at (1,1) {\Large \textcolor{green}{$\checkmark$}};
+  }
+  \uncover<3->{
+   \node at (5,1) {\Large \alert{$\times$}};
+   \node at (1,3) {\Large \alert{$\times$}};
+  }
+  \uncover<4->{
+   \node at (5,2) {\Large \alert{$\times$}};
+   \node at (5,3) {\Large \alert{$\times$}};
+   \node at (3,3) {\Large \alert{$\times$}};
+  }
+  \uncover<5->{
+   \node at (3,1) {\Large \textcolor{green}{$\checkmark$}};
+   \node at (1,2) {\Large \textcolor{green}{$(\checkmark)$}};
+   \node at (3,2) {\Large \textcolor{green}{$(\checkmark)$}};
+  }
+  \foreach \i in {2,4} {
+    \foreach \j in {1,2,3} {
+      \node at (\i,\j) {$\Longleftarrow$};
+    }
+  }  
+  \foreach \i in {1,3,5} {
+    \foreach \j in {1,2} {
+      \node at (\i,\j+.5) {$\Downarrow$};
+    }
+  }  
+\end{tikzpicture}
+\end{center}
+
+\medskip
+
+\uncover<6->{
+Comment améliorer la sécurité (et atteindre le niveau EF-CMA) ?\\
+}
+\uncover<7->{
+\smallskip
+Il faut se protéger contre la malléabilité de RSA.
+}
+}
+%*******************************************************************************
+%*******************************************************************************
+
+%-----------------------------------------------
+\subsection{Schéma RSA «~Full Domain Hash~»}
+%-----------------------------------------------
+
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Signature RSA-FDH : définition}
+
+Application de la méthode «~Hash-and-Sign~» aux signatures RSA naïves.
+
+\begin{block}{Schéma RSA-FDH (\textit{Full Domain Hash})}
+\begin{itemize}
+ \item génération de clé : comme signatures RSA naïves
+ \begin{itemize}
+  \item clé publique $(N,\egreen)$
+  \item clé privée $(N,\dred)$, avec $\egreen \dred \equiv 1 \bmod \phi(N)$ 
+ \end{itemize}
+ \item on spécifie de plus une fonction de hachage $H :\bool^* \to \{0,\ldots,N-1\}$
+ \item signature d'un message $m\in\bool^*$ :
+ \[
+  \sigma := H(m)^{\dred} \mod N
+ \]
+ \item vérification d'une paire $(m,\sigma)$ :
+ \[
+  \sigma^{\egreen} \equiv H(m) \mod N\ ?
+ \]
+\end{itemize}
+\end{block}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Signature RSA-FDH : sécurité}
+
+Les deux attaques précédentes contre les signatures RSA naïves ne marchent plus.
+\begin{itemize}
+ \medskip
+ \item<2-> \ubc{attaque EF-NMA} : si l'attaquant choisit $\sigma$ quelconque et calcule $h:=\sigma^{\egreen}\bmod N$,
+ il doit ensuite \alert{inverser $H$} pour trouver $m$ tel que $H(m)=h$\\
+ $\Ra$ impossible si $H$ est résistante à la pré-image
+ 
+ \medskip
+ \item<3-> \ubc{attaque UF-CMA (v2)} : étant donné un message $m$, nécessite de trouver deux messages $m_1$ et $m_2$ tels que
+ \[H(m_1)\cdot H(m_2)\equiv H(m) \bmod N\]
+ $\Ra$ propriété non-standard (proche de résistance aux collisions), difficile pour un oracle aléatoire
+\end{itemize}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Signature RSA-FDH : sécurité}
+
+Le schéma RSA-FDH possède une \ubc{preuve de sécurité} :
+\begin{itemize}
+ \item dans le modèle \ubc{EF-CMA} (le plus fort) 
+ \item sous l'hypothèse que \alert{le problème RSA est difficile}
+ \item en modélisant $H$ comme un \alert{oracle aléatoire} (boîte noire
+ qui renvoie des valeurs uniformément aléatoires dans $\{0,\ldots,N-1\}$)
+ \item la réduction n'est pas \ubc{fine} 
+ \item pas de preuve connue sous une hypothèse standard sur la fonction
+ de hachage
+\end{itemize}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Signature RSA-FDH : résumé}
+
+\begin{center}
+\begin{tikzpicture}[>=latex',line width=.7pt]
+  \draw[->] (0,0) -- (6,0) node[right] {moyens};
+  \draw (1,2pt) -- (1,-2pt) node[anchor=north] {NMA};
+  \draw (3,2pt) -- (3,-2pt) node[anchor=north] {KMA};
+  \draw (5,2pt) -- (5,-2pt) node[anchor=north] {CMA};
+  \draw[->] (0,0) -- (0,4) node[above] {objectif};
+  \draw (2pt,1) -- (-2pt,1) node[anchor=east] {UF};
+  \draw (2pt,2) -- (-2pt,2) node[anchor=east] {SF};
+  \draw (2pt,3) -- (-2pt,3) node[anchor=east] {EF};
+  \uncover<2->{
+   \node at (5,3) {\Large \textcolor{green}{$\checkmark$}};
+  }
+  \uncover<3->{
+   \node at (1,1) {\Large \textcolor{green}{$\checkmark$}};
+   \node at (1,2) {\Large \textcolor{green}{$\checkmark$}};
+   \node at (1,3) {\Large \textcolor{green}{$\checkmark$}};
+   \node at (3,1) {\Large \textcolor{green}{$\checkmark$}};
+   \node at (3,2) {\Large \textcolor{green}{$\checkmark$}};
+   \node at (3,3) {\Large \textcolor{green}{$\checkmark$}};
+   \node at (5,1) {\Large \textcolor{green}{$\checkmark$}};
+   \node at (5,2) {\Large \textcolor{green}{$\checkmark$}};
+  }
+  \foreach \i in {2,4} {
+    \foreach \j in {1,2,3} {
+      \node at (\i,\j) {$\Longleftarrow$};
+    }
+  }  
+  \foreach \i in {1,3,5} {
+    \foreach \j in {1,2} {
+      \node at (\i,\j+.5) {$\Downarrow$};
+    }
+  }  
+\end{tikzpicture}
+\end{center}
+
+\medskip
+
+\uncover<3->{
+\alert{Problème} : pas de fonction de hachage avec des sorties de 2048 bits!\\
+$\Ra$ pas utilisé en pratique
+}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+
+%-----------------------------------------------
+\subsection{Signatures RSA : standard PKCS\#1}
+%-----------------------------------------------
+
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Standard PKCS\#1 v1.5}
+
+Utilisation de hachage et de bourrage :
+
+\begin{center}
+\begin{tikzpicture}[>=latex',line width=.7pt]
+ \node[draw,fill=green!50,minimum height=7mm] (a) at (0,0) {$00$};
+ \node[draw,fill=green!50,anchor=west,right = 2mm of a.east,minimum height=7mm] (b) {$01$};
+ \node[draw,fill=green!50,anchor=west,right = 2mm of b.east,minimum height=7mm] (c) {$\text{FF}\qquad \cdots \qquad \text{FF}$};
+ \node[draw,fill=green!50,anchor=west,right = 2mm of c.east,minimum height=7mm] (d) {$00$};
+ \node[draw,fill=green!50,anchor=west,right = 2mm of d.east,minimum height=7mm] (e) {$\text{AID}\Vert H(m)$};
+ \node[anchor=north,below = 1mm of c.south] (f) {taille variable};
+ \node[below = 5mm of a.west] (left) {};
+ \node[below = 5mm of e.east] (right) {};
+ \draw[thick,decoration={brace,mirror,raise=0.5cm},decorate] (left) -- (right)
+ node [draw,pos=0.5,anchor=north,yshift=-0.7cm,fill=red!50] (g) {RSA $(\cdot)^d$};
+ \node[draw,fill=blue!50,anchor=north,below= 5mm of g.south,minimum width=78mm] (h) {Signature $\sigma$};
+ \draw[->] (g.south) -- (h.north);
+\end{tikzpicture}
+\end{center}
+
+AID = Algorithm IDentifier (identifie la fonction de hachage utilisée)
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Sécurité du standard PKCS\#1 v1.5}
+
+
+\begin{block}{Sécurité mal comprise}
+\begin{itemize}
+ \item<1-> pas de preuve de sécurité dans le modèle EF-CMA (le message n'est pas uniformément distribué dans $\{0, \dots N\}$).%la preuve pour RSA-FDH utilise de façon cruciale le fait que la sortie de $H$ est de la même taille que $N$)
+ 
+ \medskip
+ \item<2-> mais pas d'attaque connue (même dans le modèle EF-CMA)\\
+ $\Ra$ \textcolor{green}{acceptable} en pratique, mais \alert{pas recommandé}
+ 
+ \medskip
+ \item<3-> attention à la vérification du formatage!
+ Il faut vérifier qu'il y a le bon nombre d'octets de padding FF, ce qui ne peut se faire qu'après avoir retrouvé AID, qui indique
+ la taille de $H(m)$\\
+Bleichenbacher a mis en lumière une attaque dans le cas contraire
+\end{itemize}
+\end{block}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Standard PKCS\#1 v2.1 (PSS)} 
+
+
+\begin{center}
+\begin{tikzpicture}[>=latex',line width=.7pt]
+ \def\len{4cm}
+
+%  \draw[step=.2,help lines] (-3,-5) grid (5,1); 
+ 
+ \node[draw,fill=green!50,minimum height=8mm,minimum width=\len] (a) at (0,0) {$00\ \cdots \ 00\Vert 01\Vert \text{Salt}$};
+ \node[draw,fill=green!50,anchor=west,right = 2mm of a.east,minimum height=8mm,minimum width=\len] (b) {$00\ \cdots \ 00\Vert H(m) \Vert \text{Salt}$};
+ \node[draw,fill=orange!50,anchor=north,below = 4mm of b.south,minimum height=6mm] (h) {Hash $H$};
+ \node[draw,fill=orange!50,anchor=center,minimum height=6mm] (g) at (2.1,-1.7) {Hash $G$};
+ \def\cen{-1.7}
+ \draw (0,\cen) circle (1.5mm);
+ \draw (-.15,\cen)--(.15,\cen);
+ \draw (0,\cen+.15)--(0,\cen-.15);
+ \node[draw,fill=violet!50,anchor=north,below = 20mm of a,minimum height=8mm,minimum width=\len] (c) {$00\Vert \text{Masked Salt}$};
+ \node[draw,fill=violet!50,anchor=north,below = 20mm of b,minimum height=8mm,minimum width=\len] (d) {Masked Data};
+ \draw[->] (b.south) -- (h.north);
+ \draw[->] (h.south) -- (d.north);
+ \draw[->] (4.2,-1.7) -- (g.east);
+ \draw[->] (a.south) -- (0,\cen+.15);
+ \draw[->] (g.west) -- (.15,\cen);
+ \draw[->] (0,\cen-.15) -- (c.north);
+
+ \coordinate[below = 2mm of c.west] (left) {};
+ \coordinate[below = 2mm of d.east] (right) {};
+ \draw[thick,decoration={brace,mirror,raise=0.5cm},decorate] (left) -- (right)
+ node [draw,pos=0.5,anchor=north,yshift=-0.7cm,fill=red!50] (r) {RSA $(\cdot)^d$};
+ \node[draw,fill=blue!50,anchor=north,below= 4mm of r.south,minimum width=82mm] (s) {Signature $\sigma$};
+ \draw[->] (r.south) -- (s.north);
+\end{tikzpicture}
+\end{center}
+
+PSS = \textit{Probabilistic Signature Scheme}
+
+«~Salt~» aléatoire $\Ra$ un même message peut avoir plusieurs signatures
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Sécurité de  RSA-PSS} 
+
+Le schéma RSA-PSS possède une \ubc{preuve de sécurité} :
+\begin{itemize}
+ \item dans le modèle \ubc{EF-CMA} (le plus fort) 
+ \item sous l'hypothèse que \alert{le problème RSA est difficile}
+ \item en modélisant $H$ et $G$ comme des \alert{oracles aléatoires}
+ \item contrairement à RSA-FDH, la réduction est \ubc{fine} 
+ \item pas de preuve connue sous une hypothèse standard sur la fonction
+ de hachage
+\end{itemize}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+
+% %-------------------------------
+% \subsection{Signatures de Rabin}
+% %-------------------------------
+
+% %*******************************************************************************
+% %*******************************************************************************
+% \frame{
+% \frametitle{Signatures de Rabin} 
+
+% Rabin = RSA avec $\textcolor{green}{e=2}$
+% \begin{itemize}
+%  \medskip
+%  \item \ubc{avantage} : calculer des racines carrées modulaires est équivalent
+%  à factoriser (pas d'équivalence pour RSA avec $\egreen \geq 3$)
+ 
+%  \medskip
+%  \item \ubc{problème} : $x\mapsto x^2\bmod N$ n'est pas une bijection sur $(\integ/N\integ)^{\times}$
+%  \begin{itemize}
+%   \item seulement 1/4 des éléments sont des carrés (appelés résidus quadratiques)
+%   \item tout carré modulo $N=pq$ a 4 racines carrées 
+%  \end{itemize}
+%  $\Ra$ implémentation plus complexe que RSA
+% \end{itemize}
+
+% }
+%*******************************************************************************
+%*******************************************************************************
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Signatures reposant sur le logarithme discret}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%-----------------------
+\subsection{Généralités}
+%-----------------------
+
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Rappel sur le logarithme discret}
+
+Soit $G$ un groupe cyclique d'ordre $q$ et $g$ un générateur.
+\pause
+\begin{itemize}
+ \item Tout élément $X\in G$ est de la forme $X=g^x$ pour un unique
+ $x\in \{0,\ldots, q-1\}$
+ \item $x$ est appelé le \ubc{logarithme discret} de l'élément $X$ 
+ \item {\'E}tant donné $X$, calculer $x$ est appelé \alert{problème du logarithme discret}
+ (dans le groupe $G$)
+\end{itemize}
+
+\pause
+\bigskip
+
+Exemple de groupes où le log discret est (conjecturé) difficile :
+\begin{itemize}
+ \item $(\integ/p\integ)^{\times}$, $p$ premier, $p-1$ ayant un grand facteur premier $q$\\
+ ($|p|\geq 3\,072$ bits, $|q|\geq 256$ bits)
+ \item sous-groupe de $(\integ/p\integ)^{\times}$ d'ordre premier $q$, $|q|\geq 256$ bits
+ \item groupe des points d'une courbe elliptique sur un corps fini
+\end{itemize}
+
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{La grande famille des signatures reposant sur le log discret}
+
+Par ordre chronologique :
+\begin{itemize}
+ \item 1984 : \alt<3->{\cv{ElGamal}}{ElGamal}
+ \item 1989 : \alt<3->{\cb{Schnorr}}{Schnorr}
+ \item 1991 : \alt<3->{\cv{DSA}}{DSA} (\textit{Digital Signature Algorithm}), version optimisée d'ElGamal
+ \item 1998 : \alt<3->{\cv{KCDSA}}{KCDSA} (\textit{Korean Certificate-based DSA})
+ \item 2000 : \alt<3->{\cv{ECDSA}}{ECDSA} (\textit{Elliptic Curve DSA}, proposé en 1992) 
+ \item 2012 : \alt<3->{\cb{EdDSA}}{EdDSA}
+ \item \ldots quantité de variantes
+\end{itemize}
+
+\pause
+\bigskip
+
+Seules Schnorr et KCDSA ont une preuve de sécurité (dans le modèle de l'oracle aléatoire).
+
+Historiquement, DSA s'est imposé au détriment de Schnorr pour des raisons de brevets.
+
+}
+%*******************************************************************************
+%*******************************************************************************
+
+
+
+
+
+\frame{
+\frametitle{Points communs pour Schnorr et DSA}
+
+Pour Schnorr et DSA (et de nombreuses variantes) :
+\begin{itemize}
+ \item on spécifie les paramètres globaux :
+ \begin{itemize}
+ \item un groupe $G$ cyclique d'ordre $q$ premier et un générateur $g$\\
+ %(typiquement : sous-groupe de $(\integ/p\integ)^{\times}$ d'ordre $q$)
+ \item une fonction de hachage à valeurs dans $\bool^n$, interprétées comme
+ des entiers dans $\integ/q\integ$
+ \end{itemize}
+ \item clé privée : entier $\ared\in \{0,\ldots,q-1\}$, tiré aléatoirement
+ \item clé publique : élément du groupe $\Agreen=g^{\ared}$
+ \item schémas probabilistes : pour chaque message, plusieurs signatures sont possibles%: pour chaque signature, on tire une
+% «~clé éphémère~» $\rred\random \{0,\ldots,q-1\}$, et on définit $\Rgreen=g^{\rred}$
+\end{itemize}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+
+%--------------------------
+\subsection{Signatures DSA}
+%--------------------------
+
+%*******************************************************************************
+%*******************************************************************************
+% \frame{
+% \frametitle{Définition des signatures DSA}
+
+% Nécessite une fonction de conversion $f :G\to \integ/q\integ$.
+
+% Lorsque $G$ est un sous groupe de $(\integ/p\integ)^{\times}$, ses éléments sont des entiers dans $\{0,\ldots,p-1\}$
+% et on utilise $f(X)=X \bmod q$
+
+% \begin{block}{Algorithme de signature $\mathtt{Sign}(\ared,m)$}
+% \begin{itemize}
+%  \item tirer $\rred\random \{1,\ldots,q-1\}$ et calculer $\Rgreen=g^{\rred}$
+%  \item calculer $c=f(\Rgreen)$; si $c=0$ recommencer
+%  \item calculer $s=\rred^{-1}(H(m)+\ared c) \bmod q$; si $s=0$ recommencer
+%  \item la signature est $\sigma=(c,s)$
+% \end{itemize}
+% \end{block}
+
+% \begin{block}{Algorithme de vérification $\mathtt{Verif}(\Agreen,m,(c,s))$}
+% \begin{itemize}
+%  \item vérifier que $1\leq c\leq q-1$ et $1\leq s \leq q-1$
+%  \item calculer $u=H(m)s^{-1} \bmod q$,  $v=cs^{-1} \bmod q$, et $\Rgreen=g^u \Agreen^v$
+%  \item si $f(\Rgreen)=c$ renvoyer 1, sinon renvoyer 0
+% \end{itemize}
+% \end{block}
+
+% }
+
+\begin{frame}{Que sait-on faire avec un log discret ?}
+Connaissant~$\ared$ tel que~$\Agreen=g^{\ared}$ que sais-je faire qu'un autre ne sait pas faire ?\\
+\pause
+\bigskip
+Je sais changer un log discret en base~$g$ en un log discret en base~$\Agreen$.\\
+\bigskip
+Il suffit pour ça, étant donné~$y$, de résoudre l'équation~$y = x\ared\bmod q$\\
+\vfill
+\textit{Note : l'ordre du groupe est premier, donc pour tout~$\ared\neq 0$, l'élément~$\Agreen$ est aussi un générateur du groupe car~$\ared$ est inversible modulo~$q$.}
+\end{frame}
+
+\begin{frame}{Première tentative}
+\begin{block}{Algorithme de signature $\mathtt{Sign}(\ared, m)$}
+\begin{itemize}
+\item la signature est $\sigma = H(m)\cdot \ared^{-1}\bmod q$
+\end{itemize}
+\end{block}
+\medskip
+\begin{block}{Algorithme de vérification $\mathtt{Verif}(\Agreen,m,\sigma)$}
+\begin{itemize}
+\item si $g^{H(m)} = \Agreen^{\sigma}$ renvoyer 1, sinon renvoyer 0
+\end{itemize}
+\end{block}
+\pause
+\begin{itemize}
+\item Attaque KR-KMA : on retrouve~$\ared = \sigma^{-1}\cdot H(m)\bmod q$ à partir d'une signature\\
+\item Comprenons l'attaque : on a une inconnue~$\ared$ et on donne à l'adversaire une équation linéaire à chaque signature, $H(m)=\ared\sigma\bmod q$\\
+\item Solution : il faudrait aussi rajouter une inconnue à chaque signature pour avoir un système à~$n$ équations mais~$n+1$ inconnues : la solution n'est pas unique
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Deuxième tentative}
+\begin{block}{Algorithme de signature $\mathtt{Sign}(\ared, m)$}
+\begin{itemize}
+\item tirer $\rred\random \{1,\ldots,q-1\}$ et calculer $\Rgreen = g^{\rred}\bmod p$
+\item tirer $s_1\random \{1,\ldots, q-1\}$
+\item calculer $s_2 = \rred^{-1}(H(m)-\ared c)\bmod q$; si $s_2=0$ recommencer
+\item la signature est $\sigma = (\Rgreen, s_1, s_2)$
+\end{itemize}
+\end{block}
+\medskip
+\begin{block}{Algorithme de vérification $\mathtt{Verif}(\Agreen,m,(\Rgreen, s_1,s_2)$}
+\begin{itemize}
+\item si $g^{H(m)} = \Agreen^{s_1}\Rgreen^{s_2}$ renvoyer 1, sinon renvoyer 0
+\end{itemize}
+\end{block}
+\pause
+\begin{itemize}
+\item Attaque UF-NMA : prendre~$s_2=1$ et n'importe quel~$s_1$, puis poser~$\Rgreen = g^{H(m)}\Agreen^{-s_1}$\\
+\item Comprenons l'attaque : l'adversaire a choisi~$s_1$ avant de choisir~$\Rgreen$, les coefficients de sa nouvelle équation ne sont pas générés honnêtement\\
+\item Solution : prendre~$s_1=f(\Rgreen)$. \textit{(Bonus : on peut omettre~$\Rgreen$ de la signature en modifiant la vérification)}
+\end{itemize}
+\end{frame}
+
+\frame{
+\frametitle{Définition des signatures DSA}
+Ici~$G$ est forcément un sous-groupe de~$(\mathbb{Z}/p\mathbb{Z})^\times$.\\
+Il y a donc \textbf{deux modules} ici : $G$ est un sous groupe de $(\integ/p\integ)^{\times}$, ses éléments sont des entiers dans $\{1,\ldots,p-1\}$, on note $q$ son ordre.\\
+La fonction $f$ est la réduction~$\bmod q$.
+\begin{block}{Algorithme de signature $\mathtt{Sign}(\ared,m)$}
+\begin{itemize}
+ \item tirer $\rred\random \{1,\ldots,q-1\}$ et calculer $\Rgreen=g^{\rred} \bmod p$
+ \item calculer $c=\Rgreen \bmod q$; si $c=0$ recommencer
+ \item calculer $s=\rred^{-1}(H(m)+\ared c) \bmod q$; si $s=0$ recommencer
+ \item la signature est $\sigma=(c,s)$
+\end{itemize}
+\end{block}
+
+\begin{block}{Algorithme de vérification $\mathtt{Verif}(\Agreen,m,(c,s))$}
+\begin{itemize}
+ \item vérifier que $1\leq c\leq q-1$ et $1\leq s \leq q-1$
+ \item calculer $u=H(m)s^{-1} \bmod q$,  $v=cs^{-1} \bmod q$, et $\Rgreen=g^u \Agreen^v \bmod p$
+ \item si $\Rgreen \bmod q=c$ renvoyer 1, sinon renvoyer 0
+\end{itemize}
+\end{block}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Sécurité des signatures DSA}
+
+Conditions \ubc{nécessaires} pour que le schéma soit sûr :
+\begin{itemize}
+ \item<1-> logarithme discret dans $G$ difficile
+ \item<2-> fonction $H$ \alert{résistante aux collisions}, sinon :\\
+ si $H(m)=H(m')$, toute signature valide pour $m$ est valide pour $m'$
+ ($\Ra$ attaque EF-CMA)
+\end{itemize}
+
+\bigskip
+
+\visible<3->{
+  Le schéma de signature DSA \alert{ne possède pas} de \ubc{preuve de sécurité}.
+}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Efficacité des signatures DSA}
+
+Les signatures DSA sont un peu moins efficaces que celles de Schnorr :
+\begin{itemize}
+ \item taille de la signature $(c,s)$ : $2\log_2(q)$ bits\\
+ pour 128 bits de sécurité, $\log_2 q = 256$ convient\\
+ $\Ra$ signatures de 512 bits
+ \item la fonction de hachage doit être résistante aux collisions\\
+ $\Ra$ sorties de $n=256$ bits au moins pour 128 bits de sécurité
+ \item complexité arithmétique des algorithmes $\Sign$ et $\Verif$ :
+ \begin{itemize}
+  \item $\Sign$ : \alert{une exponentiation} dans $G$ (peut être faite hors-ligne), une inversion et deux multiplications mod $q$
+  \item $\Verif$ : \alert{deux exponentiations} dans $G$, peut être optimisé (coût $\sim 1,25$ exp.), une inversion et deux multiplications mod $q$
+ \end{itemize}
+\end{itemize}
+
+}
+
+%---------------------------------
+\subsection{Signatures de Schnorr}
+%---------------------------------
+
+\begin{frame}{Rappels du Zero-Knowledge}
+Dans le cours de Zero-knowledge, nous avons vu la construction suivante, permettant de prouver la connaissance d'un logarithme discret sans le révéler.
+\vfill
+\begin{center}
+\begin{tabular}{|lcl|}
+\hline
+Prouveur$(\ared)$ & & Vérifieur$(\Agreen=g^{\ared})$\\
+\hline
+tirer $\rred$ dans~$\{0,\ldots,q-1\}$ && \\
+calculer $\Rgreen = g^{\rred}$ & $\xrightarrow{\quad\Rgreen\quad}$ &\\
+&& choisir $c$ dans~$\{0,\ldots,q-1\}$ \\
+ & $\xleftarrow{\quad c\quad} $ & \\
+calculer $z = \rred+c\ared\bmod q$ & $\xrightarrow{\quad z\quad}$ & \\
+&& accepter si~$g^z = \Rgreen\Agreen^c$\\
+\hline
+\end{tabular}
+\end{center}
+\pause
+\medskip
+Ce protocole peut être transformé en signature avec la \emph{transformation de Fiat-Shamir}.
+\end{frame}
+
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Définition des signatures de Schnorr}
+
+%Dérivé d'un schéma d'authentification (cf. cours authentification et établissement de clés de J. Plût)
+
+\begin{block}{Algorithme de signature $\mathtt{Sign}(\ared,m)$}
+\begin{itemize}
+ \item tirer $\rred\random \{0,\ldots,q-1\}$ et calculer $\Rgreen=g^{\rred}$
+ \item calculer $c=H(m\Vert \Rgreen)$
+ \item calculer $s=\rred+\ared c \bmod q$
+ \item la signature est $\sigma=(R,s)$ ou $\sigma=(c,s)$
+\end{itemize}
+\end{block}
+
+% \bigskip
+
+\begin{block}{Algorithme de vérification $\mathtt{Verif}(\Agreen,m,(R,s))$}
+\begin{itemize}
+ \item calculer $c=H(m\Vert \Rgreen)$
+ \item si $g^s=RA^c$, renvoyer 1, sinon renvoyer 0
+\end{itemize}
+\end{block}
+
+NB : Pour vérifier une signature $(c,s)$, calculer $\Rgreen=g^s \Agreen^{-c}$
+et vérifier si $H(m\Vert \Rgreen)=c$.
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Sécurité des signatures de Schnorr}
+
+Conditions \ubc{nécessaires} pour que le schéma soit sûr :
+\begin{itemize}
+ \item<1-> logarithme discret dans $G$ difficile
+ \item<2-> fonction $H$ \alert{résistante aux pré-images}, sinon :\\
+ choisir $(c,s)$, calculer $R=g^s A^{-c}$, et chercher $m$ tel que $H(m\Vert R)=c$\\
+ (attaque EF-NMA)
+ \item<3-> fonction $H$ \alert{résistante aux secondes pré-images}, sinon :\\
+ étant donnée une signature $(c_1,s_1)$ pour $m_1$, calculer $R=g^{s_1} A^{-c_1}$
+ et chercher $m_2$ tel que $H(m_2\Vert R)=H(m_1\Vert R)$
+ (attaque EF-KMA)
+\end{itemize}
+
+\bigskip
+
+\visible<4->{
+  Le schéma de signature de Schnorr possède une \ubc{preuve de sécurité} :
+  \begin{itemize}
+  \item dans le modèle \alert{EF-CMA} (le plus fort)
+  \item sous l'hypothèse que le \alert{log discret est difficile} dans $G$
+  \item en modélisant $H$ comme un \alert {oracle aléatoire}
+  \end{itemize}
+}
+
+}
+
+
+\begin{frame}{Idées de la réduction de sécurité}
+La sécurité du schéma de signature de Schnorr se montre en deux temps : \bigskip
+\begin{enumerate}
+\item on commence par montrer que sa sécurité EF-CMA se réduit à sa sécurité EF-NMA, c'est-à-dire qu'on montre que l'oracle de signature n'aide pas l'adversaire
+\pause
+\begin{enumerate}
+\item la propriété de zero-knowledge du protocole permet d'utiliser le simulateur de droite pour remplacer la création de signatures de gauche :
+\begin{center}
+\begin{minipage}[t]{0.45\textwidth}
+$\underline{P(\ared) :}$
+\begin{itemize}
+\compactlist
+ \item Tirer~$\rred,c\random \{0,\ldots,q-1\}$.
+\vspace{-0.4em}
+ \item Renvoyer~$(g^r,c,\rred+\ared c\bmod q)$.
+\end{itemize}
+\end{minipage}
+\begin{minipage}[t]{0.35\textwidth}
+$\underline{Sim(\Agreen) :}$
+\begin{itemize}
+\compactlist
+ \item Tirer~$s,c\random\{0,\ldots,q-1\}$.
+\vspace{-0.4em}
+ \item Renvoyer~$(g^s\Agreen^{-c}, c,s)$.
+\end{itemize}
+\end{minipage}
+\end{center}
+\item l'oracle aléatoire est reprogrammé (on modifie les éléments de la liste) pour être cohérent avec ces simulations
+\end{enumerate}
+\pause
+\vfill
+\item on montre que sa sécurité EF-NMA se réduit au problème du logarithme discret à l'aide du «~forking lemma~»
+\end{enumerate}
+\end{frame}
+
+%\begin{frame}{Exercice}
+%\begin{enumerate}
+%\item Rappeler le jeu de sécurité EF-NMA.
+%\medskip
+%\item On considère les deux distributions suivantes.
+%\begin{center}
+%\begin{minipage}[t]{0.45\textwidth}
+%$\underline{P(\ared) :}$
+%\begin{itemize}
+%\compactlist
+% \item Tirer~$\rred,c\random \{0,\ldots,q-1\}$.
+%\vspace{-0.4em}
+% \item Renvoyer~$(c,\rred+\ared c\bmod q)$.
+%\end{itemize}
+%\end{minipage}
+%\begin{minipage}[t]{0.35\textwidth}
+%$\underline{Sim :}$
+%\begin{itemize}
+%\compactlist
+% \item Tirer~$s,c\random\{0,\ldots,q-1\}$.
+%\vspace{-0.4em}
+% \item Renvoyer~$(c,s)$.
+%\end{itemize}
+%\end{minipage}
+%\end{center}
+% Montrer que les deux distributions sont identiques. On appelle~$Sim$ un \textit{simulateur}.
+%\medskip
+%\item On considère un adversaire~$\mathcal{A}$ jouant le jeu EF-CMA et faisant au plus~$Q_s$ requêtes de signatures et~$Q_h$ requêtes à l'oracle aléatoire. Donner une borne sur la probabilité qu'une requête de signature utilise une valeur déjà fixée pour l'oracle aléatoire.
+%\medskip
+%\item Conclure en donnant une réduction~$\mathcal{B}$ jouant le jeu de sécurité EF-NMA, qui utilise~$\mathcal{A}$ et a environ la même probabilité de gagner.
+%\end{enumerate}
+%\end{frame}
+%
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Efficacité des signatures de Schnorr}
+
+Les signatures de Schnorr sont très efficaces :
+\bigskip
+\begin{itemize}
+ \item taille de la signature $(c,s)$ : $n+\log_2(q)$ bits\\
+ pour 128 bits de sécurité, $n= 256$ et $\log_2 q = 256$ conviennent\\
+ $\Ra$ signatures de 512 bits
+\medskip
+ \item complexité arithmétique des algorithmes $\Sign$ et $\Verif$ :
+ \begin{itemize}
+  \item $\Sign$ : \alert{une exponentiation} dans $G$ (peut être faite hors-ligne) et une multiplication mod $q$
+  \item $\Verif$ : \alert{deux exponentiations} dans $G$, peut être optimisé (coût $\sim 1,25$ exp.)
+ \end{itemize}
+\end{itemize}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Schnorr vs. DSA : résumé}
+
+{
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{center}
+ \begin{tabular}{|c|c|c|}
+ \hline
+   & Schnorr & DSA \\
+  \hline 
+  $\Sign$ & $\begin{array}{c} c=H(m\Vert g^{\rred})\\ s=\rred+\ared c \bmod q \end{array}$ & $\begin{array}{c} c=f(g^{\rred})\\ s=\rred^{-1}(H(m)+\ared c)\bmod q \end{array}$ \\
+  \hline
+  $\Verif$ & $H(m\Vert g^s \Agreen^{-c})=c$ ? & $\big(g^{H(m)s^{-1}}\Agreen^{cs^{-1}}\bmod p\big)\bmod q=c$ ?\\
+  \hline
+  taille $(c,s)$ & $n+\log_2 q$ (512 bits) & $2\log_2 q$ (512 bits) \\
+  \hline  
+  efficacité & S : 1 exp. / V: 2 exp. & S: 1 exp. / V: 2 exp. \\
+  \hline
+  $H$ résistante à & seconde pré-image & collisions \\
+  \hline
+  preuve & oui ($H$ oracle aléatoire) & non \\
+  \hline
+ \end{tabular}
+\end{center}
+}
+
+%$f(g^{\rred})=(g^{\rred} \bmod p) \bmod q$ si $G$ = sous-groupe d'ordre $q$ dans $(\integ/p\integ)^{\times}$
+
+}
+
+%\frame{
+%\frametitle{Exercice sur El Gamal}
+%
+%Le schéma de signature d'ElGamal est \textbf{l'ancêtre du schéma de signature DSA}. Il utilise le groupe $\mathbb{Z}/{p}\mathbb{Z}$ au lieu de travailler dans un de ses sous-groupes. Les algorithmes de génération de clé et de calcul de signature fonctionnent comme suit :
+%\begin{itemize}
+% \item génération de clé : on choisit un nombre premier $p$, un générateur $g$ de $\mathbb{Z}/{p}\mathbb{Z}$, et une fonction de hachage $H:\bool^*\to \bool^n$ dont les sorties sont vues comme des entiers dans $\{0,\ldots,p-1\}$. La clé privée d'un utilisateur est un entier $a\in\{0,\ldots,p-1\}$ tiré aléatoirement; sa clé publique est $A=g^a\bmod (p-1)$;
+% \item calcul de la signature : étant donnés une clé privée $a$ et un message $m\in\bool^*$, on effectue les opérations suivantes:
+% \begin{itemize}
+%  \item tirer aléatoirement $r\in\{0,\ldots,p-1\}$ et calculer $R=g^r\bmod p$;
+%  \item calculer $s=r^{-1}(H(m)-aR)\bmod (p-1)$;
+%  \item la signature est la paire $\sigma=(R,s)$.
+% \end{itemize}
+%\end{itemize}
+%}
+%
+%\frame{
+%\frametitle{Exercice sur El Gamal}
+%\begin{enumerate}
+% \item Décrire l'algorithme de vérification d'une signature.
+% \item  Considérons le modèle de sécurité KR-NMA, en quoi consiste-t-il? Exhiber une réduction entre la sécurité KR-NMA de ce schéma et le problème du logarithme discret.
+%  \item Quelle est la taille typique d'une signature d'ElGamal pour 128 bits de sécurité? %Pourquoi ce schéma n'est-il pas utilisé en pratique?
+% \item Que se passe-t-il si l'aléa $r$ tiré par l'algorithme de signature n'est pas premier avec $p-1$?
+% %\item Montrer que si le même aléa $r$ est utilisé pour signer deux messages différents, un attaquant peut retrouver la clé privée $a$.
+% \item Montrer que si on omet la fonction de hachage, on peut attaquer le schéma dans le modèle EUF-NMA (forge existentielle par attaque sans message).
+%\end{enumerate}
+%
+%}
+
+
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Note sur la génération de l'aléa éphémère $r$}
+
+La «~clé éphémère~» $\rred$ doit être tirée aléatoirement \ubc{à chaque signature}.
+
+\pause
+\medskip
+
+En particulier, si on réutilise deux fois le même aléa $\rred$ pour signer deux messages
+distincts $m_1$ et $m_2$, alors l'attaquant peut trouver la clé $\ared$ :
+\begin{itemize}
+ \item<3-> Schnorr :
+ \[
+  \left\{
+  \begin{array}{l}
+   s_1=\rred +\ared c_1 \bmod q\\
+   s_2=\rred +\ared c_2 \bmod q
+  \end{array}
+ \right.
+ \Longrightarrow \ared = (s_1-s_2)\times (c_1-c_2)^{-1} \bmod q
+ \]
+ \item<4-> DSA :
+ \begin{multline*}
+  \left\{
+  \begin{array}{l}
+   s_1=\rred^{-1}(H(m_1) +\ared c) \bmod q\\
+   s_2=\rred^{-1}(H(m_2) +\ared c) \bmod q
+  \end{array}
+ \right.
+ \Longrightarrow 
+ \left\{
+ \begin{array}{l}
+  \rred = (H(m_1)-H(m_2))\times (s_1-s_2)^{-1} \bmod q\\
+  \ared = c^{-1}(\rred s_1-H(m_1)) \bmod q 
+ \end{array}
+ \right.
+ \end{multline*}
+\end{itemize}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+\frame{
+\frametitle{Note sur la génération de l'aléa éphémère $r$}
+
+\begin{itemize}
+\compactlist
+\item<1-> Il existe des attaques plus perfectionnées permettant de retrouver la clé privée
+$\ared$ si quelques bits de $\rred$ fuient à chaque signature\\
+$\Ra$ l'aléa $\rred$ doit être \ubc{parfaitement uniforme} dans $\{0,\ldots,q-1\}$
+
+\bigskip
+\item<2-> Les générateurs d'aléa renvoie en général des \ubc{chaines de bits}\\
+$\Ra$ comment générer un élément uniforme dans $\{0,\ldots,q-1\}$ quand $q$ fait $b$ bits?\\
+Bonne méthode : tirer $x\random \bool^{2b}$ et prendre $r=x\bmod q$
+
+\bigskip
+\item<3-> Pour éviter d'avoir à utiliser un générateur d'aléa, on peut générer $\rred$ de
+façon \ubc{pseudo-aléatoire} en fonction de $m$ et de $\ared$, e.g. $\rred=H'(\ared \Vert m)$\\
+$\Ra$ l'algorithme de signature devient \ubc{déterministe} (mais $\rred$ semble aléatoire
+du point de vue de l'attaquant qui ne connait pas $\ared$)
+\end{itemize}
+
+}
+%*******************************************************************************
+%*******************************************************************************
+
+%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion et ouverture}
+%%%%%%%%%%%%%%%%%%%%%
+
+%*******************************************************************************
+%*******************************************************************************
+
+\frame{
+\frametitle{Pour résumer}
+
+Schémas de signatures :
+\begin{itemize}
+ \item RSA : préférer \ubc{RSA-PSS (PKCS\#1 v2.1)} qui possède une preuve de sécurité
+ à la version \alert{PKCS\#1 v1.5}
+ \item log discret : préférer le \ubc{schéma de Schnorr} qui est plus efficace et possède une preuve de sécurité au \alert{schéma
+ DSA} (problème : pas de standard unanimement accepté pour Schnorr)
+\end{itemize}
+
+\pause
+\bigskip
+
+Règle de bon usage des clés : \alert{une clé pour un usage}.\\
+Utiliser des bi-clés différents pour :
+\begin{itemize}
+ \item signature
+ \item chiffrement
+ \item authentification
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Signatures post-quantiques}
+
+Les problèmes de factorisation (RSA) et du logarithme discret ne sont pas résistants aux ordinateurs quantiques. \\
+
+Entre 2017 et 2022, une campagne de standardisation de nouvelles signatures s'est tenue.
+Elle était organisée par le NIST et les deux standards de signatures à en être sortis sont SLH-DSA et ML-DSA.\\
+Ce n'est pas terminé : le NIST a lancé un appel supplémentaire et cette campagne est actuellement à son second tour.
+
+\bigskip
+De nouvelles familles d'algorithmes émergent :
+\begin{itemize}
+ \item Signatures fondées sur les réseaux. %Les idées sous-jacentes sont proches (Signatures de Schnorr, hash and sign)
+ \item Signatures fondées sur la cryptographie symétrique.
+ \item Signatures fondées sur les codes correcteurs d'erreurs.
+\item Signatures fondées sur les isogénies.
+\item Signatures fondées sur le multivarié.
+\end{itemize}
+
+
+}
+
+
+\begin{frame}{Hybridation de signatures}
+Dans le cadre de la transition post-quantique, et pour les mécanismes asymétriques,
+l'ANSSI recommande l'hybridation d'un mécanisme classique avec un mécanisme post-quantique :
+\medskip
+\begin{center}
+\textit{L'hybridation est la combinaison de mécanismes cryptographiques de sorte que le mécanisme résultant soit sûr tant que l'un des deux composants l'est.}
+\end{center}
+\medskip
+\pause
+\begin{block}{Concaténation}
+La concaténation de deux signatures est sûre dans le modèle EF-CMA tant que l'une des deux signatures l'est.
+\end{block}
+\end{frame}
+
+%*******************************************************************************
+%*******************************************************************************
+
+\begin{frame}{La fin ?}
+Une ligne de recherche récente (2020) souligne que les signatures sont souvent utilisées dans des contextes où l'infalsifiabilité ne suffit pas à garantir la sécurité du protocole. Par exemple :
+\begin{itemize}
+\item L'utilisateur peut choisir une (ou des) clé(s) de manière malhonnête pour essayer de casser la non-répudiation
+\item Certains protocoles authentifient un participant en lui faisant signer un message confidentiel ! Peut-on produire une nouvelle signature pour une clé publique différente en voyant non pas le message, mais une signature de celui-ci ?
+\end{itemize}
+\bigskip
+
+Elle propose alors une méthode pour BUFFer (Beyond UnForgeability Features) les schémas de signature pour garantir des propriétés additionnelles.
+Les schémas standardisés post-quantiques présentent notamment ces propriétés.
+\bigskip
+
+Il convient de choisir prudemment le mécanisme de signature dans les cas où la non-répudiation est réellement désirée ou si des hypothèses inhabituelles telles que la confidentialité du message sont désirée.
+\end{frame}
+
+%*******************************************************************************
+%*******************************************************************************
+
+\end{document}

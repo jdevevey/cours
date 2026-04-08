@@ -1,0 +1,5 @@
+\beamer@sectionintoc {1}{Authentification (Introduction)}{3}{0}{1}
+\beamer@sectionintoc {2}{Définir le Zero-knowledge}{29}{0}{2}
+\beamer@sectionintoc {3}{Que peut-on prouver en Zero-knowledge ?}{52}{0}{3}
+\beamer@sectionintoc {4}{Application cryptographique}{65}{0}{4}
+\beamer@sectionintoc {5}{Ouverture}{85}{0}{5}

@@ -1,0 +1,140 @@
+%!TEX root = main.tex
+
+
+\begin{frame}{Hypothèse}
+Les signatures fondées sur le hashage sont une autre famille de primitives post-quantiques.
+\begin{itemize}
+    \item Soit $H: \{0,1\}^\lambda \to \{0,1\}^\lambda$ une fonction à \textbf{sens unique}. C'est à dire, pour $x$ uniforme dans $\{0,1\}^\lambda$, étant donné $H(x)$, trouver $x$ est difficile (\emph{i.e.} pas d'algorithme polynomial qui réussit avec probabilité non-négligeable). 
+\end{itemize}
+\begin{block}{Fonctions à sens unique}
+    Cette hypothèse minimaliste suffit pour fabriquer un schéma de signature!
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{Signature à usage unique ("one time signature")}
+    Dans un premier temps, nous fabriquons une signature à usage unique, c'est à dire que la clé ne peut servir qu'à signer un seul message.
+    Alice tire $x_0$, $x_1$ uniformément.
+    \begin{itemize}
+        \item sa \textbf{clé secrète} est $x_0$, $x_1$.
+        \item sa \textbf{clé publique} est $pk_0 = H(x_0)$, $pk_1 = H(x_1)$.
+        \only<1>{\begin{exemple}
+            \item Pourquoi on ne peut pas retrouver la clé secrète à partir de la clé publique?
+        \end{exemple}}
+        \pause
+        \item Pour \textbf{signer} un bit $b$, Alice publie $x_b$.
+        \item Pour \textbf{vérifier}, il suffit de vérifier $H(x_b) = pk_b$.
+    \end{itemize}
+    \pause
+    On peut étendre à la signature de plusieurs bits en prenant plusieurs copies du schéma précédent.
+\begin{exemple}
+    Il existe des moyens plus efficaces pour signer plusieurs bits (comme les signatures de Winternitz).
+\end{exemple}
+\end{frame}
+
+\begin{frame}{Signatures de Lamport}
+Comment signer plusieurs messages? En utilisant un arbre de Merkle avec plusieurs signatures à usage unique.
+\begin{center}
+    
+
+\begin{tikzpicture}[>=stealth]
+\node[key] (pk) at (0, 1) {pk};
+ \node[hash] (H) at (0,0) {H};
+ \draw (H) -- (pk);
+
+ \foreach \i in {0,1}%
+ {%
+     \node[hash] (H\i) at ($(H.south)+(8*\i*\le-4*\le,-\he)$) {H${}_\i$};%
+     \hasharrow{}{\i};
+     \foreach \k in {0,1}{
+         \node[hash] (H\i\k) at ($(H\i.south)+(4*\k*\le-2*\le,-\he)$) {H${}_{\i\k}$};
+         \hasharrow{\i}{\i\k};
+          \foreach \l in {0,1}{
+               \node[key] (H\i\k\l) at ($(H\i\k.south)+(2*\l*\le-1*\le,-\he)$) {$pk_{\i\k\l}$};
+               \node[key] (SH\i\k\l) at ($(H\i\k\l.south)$) {$sk_{\i\k\l}$};
+             \hasharrow{\i\k}{\i\k\l};
+         }
+     }
+ }
+ \end{tikzpicture}
+ \end{center}
+\end{frame}
+
+\begin{frame}{Signature de Lamport}
+\begin{itemize}
+    \item La clé secrète totale correspond à toutes les clés clés secrètes des signatures à usage unique $sk = (sk_{000}, ..., sk_{111})$.
+    \item  La clé publique $pk$ correspond à la racine de l'arbre.
+    \item Pour signer un message $i$, on signe avec la $i$-ième signature à usage unique, et on révèle les valeurs de l'arbre qui créent un chemin vers la racine.
+    \item Pour vérifier, on applique la vérification de la $i$ième signature à usage unique et on recalcule la racine de l'arbre.
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}{Signatures de Lamport}
+Par exemple, pour signer notre \textbf{premier message}, entourer les valeurs de l'arbre à révéler:
+\begin{center}
+    
+
+\begin{tikzpicture}[>=stealth]
+\node[key] (pk) at (0, 1) {pk};
+ \node[hash] (H) at (0,0) {H};
+ \draw (H) -- (pk);
+
+ \foreach \i in {0,1}%
+ {%
+     \node[hash] (H\i) at ($(H.south)+(8*\i*\le-4*\le,-\he)$) {H${}_\i$};%
+     \hasharrow{}{\i};
+     \foreach \k in {0,1}{
+         \node[hash] (H\i\k) at ($(H\i.south)+(4*\k*\le-2*\le,-\he)$) {H${}_{\i\k}$};
+         \hasharrow{\i}{\i\k};
+          \foreach \l in {0,1}{
+               \node[key] (H\i\k\l) at ($(H\i\k.south)+(2*\l*\le-1*\le,-\he)$) {$pk_{\i\k\l}$};
+               \node[key] (SH\i\k\l) at ($(H\i\k\l.south)$) {$sk_{\i\k\l}$};
+             \hasharrow{\i\k}{\i\k\l};
+         }
+     }
+ }
+ \end{tikzpicture}
+ \end{center}
+\end{frame}
+\begin{frame}{Signatures de Lamport}
+Pour signer le \textbf{troisième message}, entourer les valeurs de l'arbre à révéler:
+\begin{center}
+    
+
+\begin{tikzpicture}[>=stealth]
+\node[key] (pk) at (0, 1) {pk};
+ \node[hash] (H) at (0,0) {H};
+ \draw (H) -- (pk);
+
+ \foreach \i in {0,1}%
+ {%
+     \node[hash] (H\i) at ($(H.south)+(8*\i*\le-4*\le,-\he)$) {H${}_\i$};%
+     \hasharrow{}{\i};
+     \foreach \k in {0,1}{
+         \node[hash] (H\i\k) at ($(H\i.south)+(4*\k*\le-2*\le,-\he)$) {H${}_{\i\k}$};
+         \hasharrow{\i}{\i\k};
+          \foreach \l in {0,1}{
+               \node[key] (H\i\k\l) at ($(H\i\k.south)+(2*\l*\le-1*\le,-\he)$) {$pk_{\i\k\l}$};
+               \node[key] (SH\i\k\l) at ($(H\i\k\l.south)$) {$sk_{\i\k\l}$};
+             \hasharrow{\i\k}{\i\k\l};
+         }
+     }
+ }
+ \end{tikzpicture}
+ \end{center}
+\end{frame}
+
+\begin{frame}{Paramètres des signatures de Lamport}
+\begin{block}{Signatures de Lamport}
+\begin{itemize}
+    \item Pour signer jusqu'à $N$ messages, les signatures auront une taille $O(\log_2(N))$.
+    \item \textbf{Retenir l'état}: les signatures fondées sur le hashage ont une propriété nouvelle. Il faut impérativement garder en tête quel nombre de signatures on a déjà signé, "l'état".
+\end{itemize}
+\end{block}
+\begin{itemize}
+    \item Il est possible d'améliorer ces schémas en utilisant des "arbres d'arbres" (Schéma de Goldreich)
+    \item Il est aussi possible de se débarasser de l'état en payant prix en terme de performances.
+\end{itemize}
+    
+\end{frame}

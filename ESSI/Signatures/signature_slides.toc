@@ -1,0 +1,12 @@
+\beamer@sectionintoc {3}{Généralités}{22}{0}{1}
+\beamer@subsectionintoc {3}{1}{Définitions}{23}{0}{1}
+\beamer@subsectionintoc {3}{2}{Modèles de sécurité}{36}{0}{1}
+\beamer@subsectionintoc {3}{3}{Hachage et signature}{63}{0}{1}
+\beamer@sectionintoc {4}{Signatures RSA}{68}{0}{2}
+\beamer@subsectionintoc {4}{1}{Signatures RSA naïves}{69}{0}{2}
+\beamer@subsectionintoc {4}{2}{Schéma RSA «~Full Domain Hash~»}{88}{0}{2}
+\beamer@subsectionintoc {4}{3}{Signatures RSA: standard PKCS\#1}{97}{0}{2}
+\beamer@sectionintoc {5}{Signatures reposant sur le logarithme discret}{104}{0}{3}
+\beamer@subsectionintoc {5}{1}{Généralités}{105}{0}{3}
+\beamer@subsectionintoc {5}{2}{Signatures de Schnorr}{113}{0}{3}
+\beamer@subsectionintoc {5}{3}{Signatures DSA}{123}{0}{3}

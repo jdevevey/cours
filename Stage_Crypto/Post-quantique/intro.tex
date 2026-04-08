@@ -1,0 +1,234 @@
+%!TEX root = main.tex
+\begin{frame}{Objectifs du cours}
+Découvrir :
+\begin{itemize}
+\item la menace quantique qui pèse sur la cryptographie moderne,
+\medskip
+\item les problèmes de réseaux euclidiens présumés résistants au calcul quantique,
+\medskip
+\item les principes fondateurs derrière les trois standards réseaux du NIST :
+\begin{enumerate}
+\item Falcon/FN-DSA (signature),
+\item Kyber/ML-KEM (chiffrement),
+\item Dilithium/ML-DSA (signature),
+\end{enumerate}
+\medskip
+\item les approches de cryptanalyse des réseaux euclidiens.
+\end{itemize}
+\end{frame}
+
+\section{Le contexte de la menace quantique}
+%\begin{frame}\frametitle{Rappels cours précédents}
+%Dans le cours précédent sur le chiffrement asymétrique, nous avons vu que \strong{deux} clés étaient nécessaires :
+%\begin{itemize}
+%\item une \strong{clé secrète} $Sk$, utilisée pour le déchiffrement,
+%\item et une \strong{clé publique} $Pk$, utilisée pour le chiffrement.
+%\end{itemize}
+%\pause
+%\begin{exemple}
+%La relation entre les clés secrète et publique est \strong{asymétrique}:
+%le calcul de l'une à partir de l'autre est efficace dans un seul sens.
+%\end{exemple}
+%\liencours{Cours « Chiffrements/Problèmes asymétriques »}
+%\end{frame}
+%
+%\begin{frame}\frametitle{Fonctions à sens unique}
+%
+%\begin{df}
+%Une fonction est dite \strong{à sens unique} si
+%\begin{itemize}
+%\item il existe un algorithme \strong{polynomial} calculant~$f(x)$ pour
+%toutes les valeurs de~$x$;
+%\item il n'existe pas d'algorithme \strong{polynomial}
+%résolvant l'équation~$f(x) = y$ pour \strong{toutes} les valeurs de~$y$.
+%\end{itemize}
+%\end{df}
+%\pause
+%Il existe plusieurs fonctions candidates pour entrer dans cette définition. La deuxième propriété est basée sur des \alert{problèmes} supposés difficiles à résoudre.
+%    
+%\end{frame}
+
+\begin{frame}{L'ordinateur quantique}
+Qu'est-ce que l'ordinateur quantique ? Sans rentrer dans les détails, en voilà les grands principes :
+\bigskip
+
+
+\begin{minipage}[t]{0.6\textwidth}
+\begin{itemize}
+\item Machine à calculer utilisant les principes de la mécanique quantique
+\bigskip
+\item N'existe pas aujourd'hui, mais la théorie permet de raisonner sur ses capacités
+\bigskip
+\item Fonctionne avec des qubits, et non des bits
+\end{itemize}
+\end{minipage}
+\begin{minipage}[t]{0.1\textwidth}
+~\end{minipage}
+\begin{minipage}[t]{0.2\textwidth}
+%\begin{center}
+\raisebox{-7em}{\makebox{
+\includesvg[width=\textwidth]{figures/bloch.svg}
+}}
+%\end{center}
+\end{minipage}
+\end{frame}
+
+\begin{frame}\frametitle{Rappels sur les problèmes classiques}
+\begin{itemize}
+\item Problème de la \strong{factorisation} : étant donné un entier~$N$, trouver
+la factorisation de~$N$ en facteurs premiers.
+\medskip
+\item Problème du \strong{logarithme discret} : étant donnés un groupe~$G$ et deux
+éléments~$g, y$ de~$G$, trouver un entier~$x$ tel que~$y = g^x$.
+\medskip
+    \item \strong{Diffie-Hellman calculatoire} (CDH):
+étant donnés $p$ premier, $g$ générateur 
+de~$(\mathbb{Z}/p\mathbb{Z})^\times$,
+$a, b \in (\mathbb{Z}/p\mathbb{Z})^\times$,
+calculer~$c$ tel que~$c = g^{\alpha\beta}$
+avec~$a=g^{\alpha}$ et~$b=g^{\beta}$.
+\medskip
+\item Variante \strong{décisionnelle} (DDH)
+\end{itemize}
+% \pause~\\
+% ~\\L'objectif de ce cours est l'étude de \alert{problèmes alternatifs}.
+\end{frame}
+
+\begin{frame}\frametitle{L'algorithme de Shor}
+L'algorithme de Shor est un \alert{algorithme quantique} introduit en 1994 pour résoudre la factorisation d'un entier $N = pq$ en \strong{temps polynomial} en $n$ (le nombre de bits de $N$), plus précisément la complexité est de l'ordre de $n^3$.
+\begin{enumerate}
+   \item \strong{Partie classique}: Réduction du problème de la factorisation en un problème de recherche d'ordre/période dans un groupe.
+   \item \strong{Partie quantique}: résolution du problème de la recherche d'ordre.
+\end{enumerate}
+\end{frame}
+%\begin{frame}{Introduction de l'idée de Shor}
+%On nous donne $N$, on veut retrouver sa décomposition en produit $pq$.
+%Soit $a < N$ aléatoire un candidat pour factoriser.
+%\begin{itemize}
+%  \item Si $pgcd(a,N) \ne 1$, que peut-on en déduire? A-t-on beaucoup de chance que ce soit le cas?
+%  \item Soit $r$ l'ordre de $a$. On suppose qu'il est pair. Montrer à l'aide d'une identité remarquable que \[(a^{\frac{r}{2}} - 1)(a^{\frac{r}{2}} + 1) \text{ est un multiple de }  p \cdot q.\]
+%  \item Prouver que $(a^{\frac{r}{2}} - 1)$ n'est pas un multiple de $N$ (on peut utiliser un raisonnement par l'absurde).
+%  \item On suppose que $pgcd(a^{\frac{r}{2}} \pm 1,N)\ne 1$, comment retrouver $p$ et $q$?
+%\end{itemize}
+%
+%\end{frame}
+
+
+\begin{frame}\frametitle{Algorithme de Shor: partie classique}
+L'algorithme de Shor est un \alert{algorithme quantique} introduit en 1994 pour résoudre la factorisation d'un entier $N = pq$ en \strong{temps polynomial} (cubique)
+\begin{enumerate}
+  \item Tirer $a< N$ aléatoire
+  \item Si $pgcd(a,N) \ne 1$, $N$ peut être factorisé directement, on retourne sa factorisation. \pause
+  \item On utilise un \alert{circuit quantique} pour retrouver l'ordre $r$ de $a$ dans le groupe $(\mathbb{Z}/ N\mathbb{Z}, \times)$, i.e. 
+  le plus petit $r\in \mathbb{N}$ tel que $ a^r = 1 \bmod N.$\pause
+  \item Si $r$ est impair, on retourne à l'étape 1.
+  \item Sinon, comme $a^r - 1 = 0 \bmod N$, on a $(a^{\frac{r}{2}} - 1)(a^{\frac{r}{2}} + 1) = 0 \bmod N$, \pause et donc,
+  \[(a^{\frac{r}{2}} - 1)(a^{\frac{r}{2}} + 1) = C \cdot p \cdot q.\] 
+  \item Si $a^{\frac{r}{2}} + 1$ est un multiple de $N$, on retourne à l'étape 1.
+  \item Sinon $pgcd(a^{\frac{r}{2}} \pm 1,N)\ne 1$ et on retrouve $p$ et $q$.
+  % et donc 
+  % \[\begin{array}{l}
+  %   (a^{\frac{r}{2}} - 1) = 0 \bmod N\\
+  %   \text{ ou }\\
+  %   (a^{\frac{r}{2}} + 1) = 0 \bmod N
+  % \end{array}\]
+\end{enumerate}
+\end{frame}
+
+
+
+\begin{frame}{Algorithme de Shor, pratique?}
+  L'algorithme de Shor nécessite 
+  \begin{itemize}
+    \item un circuit quantique capable de manipuler un grand nombre de qubits physiques.
+    \item ou un ordinateur quantique universel ($=$reprogrammable) de grande échelle.
+  \end{itemize}
+  \begin{block}{}
+      Il n'a pour l'instant été mis en pratique que pour factoriser des petits nombres (ex. $15=3\times 5$).
+  \end{block}
+  \begin{exampleblock}{}
+    Peut-on s'attendre à ce que l'algorithme de Shor devienne pratique ?
+  \end{exampleblock}
+\end{frame}
+
+
+\begin{frame}{Algorithme de Shor et RSA}
+
+\begin{center}
+\includegraphics[width=0.5\textwidth]{figures/quantum.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Impact général sur la cryptographie}
+  \begin{block}{Cryptographie asymétrique}
+  \begin{itemize}
+  \item L'algorithme de Shor fonctionne aussi pour résoudre le logarithme discret
+  \item La vulnérabilité des problèmes à l'algorithme de Shor se généralise à la cryptographie asymétrique actuelle : échange de clés, chiffrement à clé publique, signatures...
+\end{itemize}
+\end{block}
+  \begin{block}{Cryptographie symétrique}
+  L'algorithme de Shor ne s'applique pas mais la cryptographie symétrique est impactée par un autre algorithme quantique appelé Grover.
+\end{block}
+\end{frame}
+
+\begin{frame}{Algorithme de Grover}
+
+\begin{itemize}
+\item recherche d'un élément dans une liste non triée de taille $N$ en temps $O(\sqrt{N})$ (au lieu de $O(N)$ classiquement)
+%\item algorithme \alert{optimal}
+\item utilisation du parallélisme quantique
+\item nécessite $n= \log N$ qubits
+\end{itemize}
+\pause
+\begin{block}{Complexité de l'algorithme de Grover}
+  L'algorithme de Grover permet une accélération quadratique de la recherche exhaustive.
+\end{block}
+Quelle est la complexité de la recherche exhaustive pour une clé de 128 bits ?
+Quelle est l'amélioration de l'algorithme de Grover dans ce cas?
+\pause
+
+
+$$
+\textcolor{blue}{
+\boxed{
+\begin{array}{c}
+\textbf{L'impact est moins sévère que l'algorithme de Shor :}\\ 
+\textbf{il suffit de doubler les tailles de clés.} \\
+\end{array}}}
+$$
+
+
+\end{frame}
+
+\begin{frame}\frametitle{Primitives alternatives}
+   En plus de la menace quantique, l'étude de primitives alternatives permet 
+   \begin{itemize}
+        \item d'améliorer potentiellement les \alert{performances} selon les cas d'usage.
+        \item de nouvelles applications (chiffrement entièrement homomorphe).
+       \item d'éviter une \alert{monoculture}.
+   \end{itemize}
+
+   \begin{block}{Organisation du cours}
+     Nous allons aborder la piste principale retenue par les instituts de standardisation : les réseaux euclidiens.\\
+     La communauté scientifique explore cependant plusieurs autres possibilités.
+   \end{block}
+
+
+\end{frame}
+
+\begin{frame}{Historique}
+\begin{itemize}
+\item 1982 : Algorithme de réduction de réseau LLL (Lenstra-Lenstra-Lov\'asz)
+\item 1991 : Algorithme de réduction de réseau BKZ (block-Korkine-Zolotarev)
+\item 1996 : Fonction de hachage de Ajtai reposant sur le problème SIS
+\item 2005 : Regev trouve une réduction pire-cas/moyen-cas pour le problème SVP. Introduction du problème LWE et chiffrement Dual-Regev
+\item 2009 : Introduction du problème Ring-LWE par Stehlé, Steinfeld, Tanaka et Xagawa puis en 2011 par Lyubashevsky, Peikert et Regev.
+\item 2010 : Signature de Lyubashevsky
+\item 2014 : Introduction des problèmes Module-LWE et Module-SIS par Langlois et Stehlé
+\item 2016 : Soumission de Falcon, Dilithium et Kyber au concours post-quantique du NIST
+\item 2020 : Meilleure cryptanalyse quantique connue à ce jour par Chailloux et Loyer
+\item 2022 : Publication des standards SLH-DSA, ML-KEM et ML-DSA (Kyber et Dilithium)
+\item 2026 (?) : Publication du standard FN-DSA
+\item 2028 (?) : Publication du standard HQC-KEM
+\end{itemize}
+\end{frame}

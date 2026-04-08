@@ -1,0 +1,99 @@
+%!TEX root = main.tex
+
+\begin{frame}\frametitle{Liste de problèmes asymétriques}%<<<
+Une liste de problèmes :
+
+\strong{\url{http://cordis.europa.eu/docs/projects/cnect/6/216676/080/deliverables/001-DMAYA6.pdf}}
+
+(Liste de 128 problèmes asymétriques, dont 35 variantes du logarithme
+discret et de Diffie-Hellman...).
+
+\end{frame}
+\subsection{Cryptosystèmes basés sur les sacs à dos}%<<<2
+\begin{frame}\frametitle{Sacs à dos}%<<<
+
+\begin{block}{Problème du sac à dos / \imp{knapsack problem}}
+On considère un cambrioleur équipé d'un sac à dos pouvant contenir un
+volume~$s$. Il accède à la réserve d'une bijouterie contenant des pierres
+précieuses de volumes~$x_1,…,x_n$. Quelles pierres doit-il prendre de
+façon à maximiser son gain ?
+\end{block}
+
+Exemples :
+\begin{itemize}
+\item Pierres de volumes~$1$, $5$, $6$, $8$ et sac à dos de volume~$10$ : la
+solution optimale est~$8 + 1 = 9$.
+\item Mêmes pierres, sac à dos de volume~$11$ : la solution optimale est
+maintenant~$5+6 = 11$.
+\bigskip\pause
+\item Pierres de volumes~$1,2,4,8,16$, sac à dos de volume~$11$ :
+solution unique, $8+2+1 = 11$.
+\item Toute suite supercroissante : $u_{n+1} > u_1 + … + u_n$ fournit une
+\strong{instance facile} du sac à dos.
+\end{itemize}
+\end{frame}%>>>
+\begin{frame}\frametitle{Problème du sac à dos (cryptographique)}%<<<
+\begin{block}{Problème du sac à dos / \imp{subset sum problem}}
+\begin{description}
+\item[Donnée] Des nombres entiers~$x_1, …, x_n, s$.
+\item[Solution] Un sous-ensemble des~$x_i$ de somme égale à~$s$.
+\end{description}
+\end{block}
+
+Autre présentation de la solution : un vecteur binaire~$y = (y_1, …,
+y_n)$ tel que~$y_i ∈ \acco{0,1}$ et $∑ x_i y_i = s$.
+
+\end{frame}%>>>
+\begin{frame}\frametitle{Cryptosystème de Merkle-Hellman (1978)}%<<<
+\begin{block}{}
+\begin{itemize}
+\item Clé secrète :
+\begin{itemize}
+\item une suite supercroissante~$(x_1, …, x_n)$.
+\item un entier~$q > ∑ x_i$,
+\item un entier~$r$ premier à~$q$.
+\end{itemize}
+\item Clé publique : la famille $(w_i = r x_i \pmod{q})$.
+\item Chiffrement d'un message~$m$ représenté par les bits~$(m_i)$ : $C =
+∑ m_i w_i$.
+\item Déchiffrement :
+\[ r^{-1} C \pmod{q} = ∑ m_i · r^{-1} w_i \pmod{q} = ∑ m_i x_i \]
+ramène le problème à un sac à dos supercroissant, qu'on peut résoudre par
+l'algorithme glouton.
+\end{itemize}
+\end{block}
+\pause
+\end{frame}%>>>
+\begin{frame}\frametitle{Propriétés de Merkle-Hellman}%<<<
+
+Avantages :
+\begin{itemize}
+\item chiffrement et déchiffrement extrêmement rapides ;
+\item pas d'attaque quantique connue (contrairement à RSA et ElGamal).
+\end{itemize}
+Inconvénients :
+\begin{itemize}
+\item taille de clé/bande passante
+\item pas d'algorithme de signature associé ;
+\item \strong{cryptanalysé}.
+\end{itemize}
+\end{frame}%>>>
+\subsection{Cryptosystèmes multivariés}%<<<2
+\begin{frame}\frametitle{Cryptosystème « Polly-Cracker »}%<<<
+\begin{block}{}
+\begin{itemize}
+\item \imp{Paramètres :} un corps fini~$k$.
+\item \imp{Clé secrète :} un point~$P$ de~$k^n$.
+\item \imp{Clé publique :} une famille de polynômes~$f_i ∈ k[x_1, …,
+x_n]$ s'annulant
+en~$P$.
+\item \imp{Chiffrement} d'un message~$m ∈ k$: $c = ∑ r_i f_i + m$,
+où les~$r_i$ sont aléatoires.
+\item \imp{Déchiffrement} de~$c ∈ k[x_1, …, x_n]$: $m' = c(P)$.
+\end{itemize}
+\end{block}
+\begin{itemize}
+\item Cassé en pratique (attaques algébriques).
+\item D'autres cryptosystèmes multivariés existent.
+\end{itemize}
+\end{frame}%>>>

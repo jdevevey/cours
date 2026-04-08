@@ -1,0 +1,27 @@
+\newcommand{\ALERT}[1]{\textcolor{bleu}{#1}}
+\newcommand{\mail}[2]{{\href{mailto:#1?X-Origin=#2}{#1}}}
+\newcommand{\hex}[1]{\texttt{0x#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+% Symbols
+\newcommand{\cmark}{\textcolor{Green}{\ding{51}}} % ✓
+\newcommand{\xmark}{\textcolor{rouge}{\ding{55}}}   % ✗
+\newcommand{\dmark}{\textcolor{DarkOrange}{\textbf{\danger}}}% /!\
+
+\newcommand{\publi}[1]{\textcolor{DarkMagenta}{\scriptsize[#1]\normalsize}} % comment mild
+
+
+\def\comment#1{{\scriptsize \textcolor{vert3}{#1}}}
+
+\newcommand{\backupbegin}{
+   \newcounter{framenumberappendix}
+   \setcounter{framenumberappendix}{\value{framenumber}}
+}
+\newcommand{\backupend}{
+  \addtocounter{framenumberappendix}{-\value{framenumber}}
+  \addtocounter{framenumber}{\value{framenumberappendix}}
+}
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "main"
+%%% End:

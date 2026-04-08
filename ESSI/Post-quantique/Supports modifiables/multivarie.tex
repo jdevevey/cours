@@ -1,0 +1,280 @@
+%!TEX root = main.tex
+
+\begin{frame}\frametitle{Polynômes multivariés}
+Système linéaire :
+\[\left\{
+    \begin{array}{ccccccccccccc}
+    3x_1 &+ &2x_2 &+ &x_3 &+ &x_4 &- &x_5 &= 5\\
+    7x_1 &+ &x_2 &+ &7x_3 &- &x_4 &+&2x_5 &= 2\\
+    \vdots\\
+    6x_1 &+ &11x_2 &+ &7x_3 &+ &11x_4 &+ &5x_5 &= 1
+    \end{array}\right.
+\]
+Peut être résolu polynomialement en $O(n^\omega)$.
+\pause
+\liencours{Cours « Algèbre linéaire »}\\
+Système non linéaire :
+\[\left\{
+    \begin{array}{ccccccccccccc}
+    3x_1x_2 &+ &2x_3^2 &+ &x_5x_1 &+ &x_2x_4x_6 &- &x_7 &= 5\\
+    7x_1^3 &+ &x_3x_1 &+ &7x_7x_5x_2 &- &x_4x_7 &+&2x_7^2 &= 2\\
+    \vdots\\
+    6x_1x_2 &+ &11x_2x_3^2 &+ &7x_5x_4 &+ &11x_5x_7 &+ &5x_6^3 &= 1
+    \end{array}\right.
+\]
+\begin{exemple}
+    Une intuition pour la résolution?
+\end{exemple}
+
+\end{frame}
+\begin{frame}{Polynômes multivariés}
+    Une solution pour résoudre le système peut être \textbf{la linéarisation}:
+\[\left\{
+    \begin{array}{ccccccccccccc}
+    3X_{12} &+ &2X_{32} &+ &X_{51} &+ &X_{246} &- &X_7 &= 5\\
+    7X_{111} &+ &X_{31} &+ &7X_{752} &- &X_{47} &+&2X_{77} &= 2\\
+    \vdots\\
+    6X_{12} &+ &11X_{233} &+ &7X_{54} &+ &11X_{57} &+ &5X_{666} &= 1
+    \end{array}\right.
+\]
+Puis:
+\[
+    \left\{
+    \begin{array}{ll}
+        x_1x_2 = X_{12}\\
+        x_3x_2 = X_{32}\\
+        \vdots\\
+        x_6^3 = X_{666}
+    \end{array}\right.
+\]
+\pause
+\begin{enumerate}
+    \item Il faut avoir un grand nombre d'équations. Combien y a-t-il d'inconnues?
+    \item Coût: $O\left(\dbinom{n}{d}^\omega\right)$ où $d$ est le degré maximal de monômes. 
+\end{enumerate}
+
+\end{frame}
+
+
+\begin{frame}\frametitle{Idée des Bases de Gröbner}%<<<
+A la manière des techniques pour échelonner les systèmes linéaires, on peut aussi changer la forme d'un système de polynômes multivariés. On peut ainsi se ramener avec un système plus facile à résoudre.\\
+
+\strong{Base de Gröbner} : bonne base pour exprimer le système en le rendant `triangulaire'.\\
+\begin{eqnarray*}
+f_1(x_1) &=& 0,\\
+f_2(x_1, x_2) &=& 0,\\
+&…
+\end{eqnarray*}
+
+
+% \begin{itemize}
+% \item \strong{Polynôme $S(g_1, g_2)$} : tentative d'annuler le terme
+% dominant.
+% \[ S(g_1, g_2) = \frac{1}{\mathrm{ppcm} (\mathrm{lt} (g_1),
+% \mathrm{lt}(g_2))} \pa{ \mathrm{lt} (g_2)· g_1 - \mathrm{lt} (g_1) ·
+% g_2}. \]
+
+% \begin{itemize}
+% \item $S(g_1, g_2) ∈ \chev{g_1, g_2}$.
+% \item[{\color{vert3}$\rhd$}] $S (xy+1, y^2 - 1) =
+% \frac{1}{y} \pa{{\color{rouge3}y^2} ({\color{bleu3}xy}+1)
+%   - {\color{bleu3}xy} ({\color{rouge3}y^2} -1)} = x+y$.
+% \end{itemize}
+% \end{itemize}
+% \strong{Ordre monomial:}
+% \begin{itemize}
+% \item On écrit un polynôme multivarié sous la forme
+% $f(x) = ∑_{α} a_{α} x^{α}$, où $α = (α_1, …, α_n) ∈ ℕ^n$
+% et~$x^{α} = x_1^{α_1} … x_n^{α_n}$.
+% \item Un \imp{ordre monomial} est une relation d'ordre (totale)~$≺$
+% sur~$ℕ^n$, telle que~$α ≺ β ⇒ α + γ ≺ β + γ$.
+% \begin{exemple}
+% Par exemple, l'ordre lexicographique~$≺_{\mathrm{lex}}$
+% est un ordre monomial.
+% \end{exemple}
+% \item Étant donné un ordre monomial et un polynôme~$f$,
+% le \imp{terme dominant} (\imp{leading term})
+% $\mathrm{lt}(f)$ de~$f$
+% est celui dont le degré est maximal pour l'ordre~$≺$.
+% \begin{exemple}
+% Pour l'ordre~$≺_{\mathrm{lex}}$, on a $\mathrm{lt} (x^2 + 3 x^2 y - x y^5)
+%  = 3 x^2 y$.
+% \end{exemple}
+
+% \bigskip
+% \item On peut effectuer la division euclidienne d'un polynôme par un
+% idéal suivant un ordre monomial, mais le résultat est en général mal
+% défini.
+% \begin{itemize}
+% \item Le résultat peut en effet dépendre du choix des éléments de la base
+% de l'idéal utilisés pour les soustractions.
+% \item[{\color{vert3}$\rhd$}] Par exemple, avec~$f = x y^2 - x$, $\acco{g_1, g_2} = \acco{ xy +
+% 1, y^2 - 1}$, on trouve
+% \[ f \;=\; y · g_1 + (- x - y) \;=\; x g_2 + 0. \]
+% \item[{\color{vert3}$\rhd$}] Dans le même exemple,
+% $x + y = y g_1 - x g_2 ∈ I$
+% mais le reste de la division euclidienne est~$x + y$ et non~$0$.
+% \end{itemize}
+% \end{itemize}
+% \end{frame}%>>>
+\end{frame}
+\begin{frame}{Algorithme de Buchberger}
+\begin{alertblock}{}
+La complexité du calcul d'une base de Gröbner étant difficile à prédire,
+il est difficile d'évaluer théoriquement les problèmes basés sur les
+polynômes multivariés.
+\end{alertblock}
+% \begin{frame}{Algorithme de Buchberger}
+\strong{Algorithme de Buchberger :} (1965) en partant d'une
+famille~$(g_i)$, trouve une base de Gröbner
+\begin{itemize}
+\item Cet algorithme termine.
+\item La complexité \imp{dans le pire cas} est \strong{doublement
+exponentielle} relativement au degré des polynômes.
+\begin{exemple}
+Mais les cas de complexité doublement exponentielle sont assez rares en
+pratique.
+\end{exemple}
+%\item De nombreuses optimisations sont possibles.
+\end{itemize}
+
+\end{frame}
+
+
+
+\begin{frame}{Cryptographie fondée sur les polynômes multivariés}
+  On considère un système \imp{quadratique} qui contient une structure (un système linéaire caché) de manière à ce qu'il soit possible de le résoudre.
+
+  \begin{block}{}
+\begin{itemize}
+\item {Paramètres :} $m,n$.
+\item {Clé secrète :} un système quadratique pour lequel il existe une méthode efficace de résolution, écrit $\mathbf{x} \mapsto \mathbf{f}(\mathbf{x})$ où $\mathbf{f} = (f_1, \cdots, f_m)^T\in \mathbb{K}[x_1, \cdot x_n]^m$.
+\item {Clé publique :} une \imp{version `camouflée'} de $\mathbf{f}$ écrite $\mathbf{x} \mapsto \mathbf{p}(\mathbf{x})$ telle que 
+\[ \mathbf{p}(\mathbf{x}) = T\cdot \mathbf{f}(S \cdot \mathbf{x})\]
+où $S$ et $T$ sont des matrices inversibles aléatoires à coefficients dans $\mathbb{K}$.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Huile et Vinaigre (Kipnis, Shamir, Goubin, Patarin)}
+
+  \begin{block}{}
+\begin{itemize}
+\item {Paramètres :} $m,n$.
+\item {Clé secrète :} un système quadratique $\mathbf{x} \mapsto \mathbf{f}(\mathbf{x})$ où $\mathbf{f} = (f_1, \cdots, f_m)^T\in \mathbb{K}[x_1, \cdot x_n]^m$ construit comme suit. \\
+
+Les variables $x_1, \ldots x_n$ sont partitionnées:
+\begin{itemize}
+    \item $\{\color{red}x_i\color{black}\}_{i\in V}$ avec $V = \{1, n-m\}$(variables `vinaigre')
+    \item $\{\color{olive}x_i\color{black}\}_{i\in O}$ avec $O = \{n-m-1, \ldots, n\}$ (variables `huile')
+\end{itemize}
+\pause
+Pour tout $k\in\{1, \ldots, m\}$:
+ \[ f_k(x_1, \ldots,x_n)= \sum_{(i,j)\in V \times V: i \leq j} \alpha_{ij}\cdot \color{red}x_i\cdot x_j \color{black}+ \sum_{(i,j)\in V \times O}\beta_{ij}\cdot \color{red}x_i\color{black}\cdot\color{olive} x_j\color{black}\]
+ \pause
+ Il n'y a pas de terme quadratique avec les variables `huile'.
+\pause
+\item {Clé publique :} une \imp{version `camouflée'} de $\mathbf{f}$ écrite $\mathbf{x} \mapsto \mathbf{p}(\mathbf{x})$ telle que 
+\[ \mathbf{p}(\mathbf{x}) = T\cdot \mathbf{f}(S \cdot \mathbf{x})\]
+où $S$ et $T$ sont des matrices inversibles aléatoires à coefficients dans $\mathbb{K}$.
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+\begin{frame}{Huile et Vinaigre (Kipnis, Shamir, Goubin, Patarin)}
+
+  \begin{block}{}
+\begin{itemize}
+\item {Signature :} le message est noté $(y_1, \ldots, y_m)$.
+    \only<3->{\imp{On multiplie le message par $T$.}}
+La signature $(x_1, \ldots, x_n)$ sera telle que pour tout $k\in\{1, \ldots, m\}$
+ \[ f_k(x_1, \ldots,x_n)= \sum_{(i,j)\in V\times V: i\leq j} \alpha_{ij}\cdot \color{red}x_i\cdot x_j \color{black}+ \sum_{(i,j)\in V \times O}\beta_{ij}\cdot \color{red}x_i\color{black}\cdot\color{olive} x_j\color{black}= y_k\]
+\begin{itemize}
+    \item on fixe les variables `vinaigre' aléatoirement.
+    \item on inverse le système (linéaire!) pour retrouver les variables `huile' correspondantes.
+    \only<3->{
+    \item \imp{on calcule $S^{-1} (x_1, \ldots, x_n)^T$}}
+\end{itemize}
+\pause
+\item {Vérification :} Etant donnés un message $(y_1, \ldots, y_m)$ et une signature $(x_1, \ldots, x_n)$, on vérifie que 
+\[ \mathbf{y} = \mathbf{p}(\mathbf{x}) \left(= T\cdot \mathbf{f}(S \cdot \mathbf{x})\right) \]
+\only<4>{La vérification est extrêmement rapide!}
+\end{itemize}
+\end{block}
+\end{frame}
+
+
+\iffalse
+
+\begin{frame}
+Étant donné un corps~$k$,
+on considère l'anneau~$k[x_1, …, x_n]$ des polynômes en $n$ variables.
+
+On considère les problèmes suivants :
+\begin{itemize}
+\item étant donnée une famille de
+polynômes $(g_1, …, g_m)$ et un autre polynôme~$f$,
+peut-on écrire~$f$ comme combinaison linéaire des polynômes~$g_i$ ?
+\begin{exemple}
+Si $n = 1$ alors il suffit d'effectuer la division euclidienne de~$f$ par
+le polynôme~$g = \mathrm{pgcd} (g_1, …, g_m)$.
+\end{exemple}
+\medskip
+\item étant donnée
+une famille de polynômes~$g_1, …, g_m$
+trouver une racine commune~$x = (x_1, …, x_n)$,
+telle que~$g_1(x) = … = g_m(x) = 0$.
+\begin{exemple}
+Si $n = 1$ alors il suffit de trouver une racine d'un seul polynôme, ce
+qui est possible par l'algorithme (probabiliste, polynomial)
+de Cantor-Zassenhaus.
+\end{exemple}
+\end{itemize}
+\end{frame}%>>>
+
+\begin{frame}\frametitle{Idéaux de polynômes et problèmes associés}%<<<
+\begin{itemize}
+\item Étant donnée une famille~$g_1, …, g_m$ de polynômes,
+l'\imp{idéal} $I = \chev{g_1, …, g_m}$ engendré par les~$g_i$
+est l'ensemble des combinaisons linéaires de ces polynômes.
+\begin{itemize}
+\item La famille~$g_1, …, g_m$ est une \imp{base} de~$I$.
+\end{itemize}
+\item La \imp{variété}~$V(I)$ associée à un idéal~$I$ est l'ensemble des
+racines communes (dans~$k^n$) à tous les polynômes de~$I$.
+\begin{exemple}
+Soit~$I_1 = \chev{x^2 + y^2 - 1} ⊂ ℝ[x,y]$.
+La variété associée dans~$ℝ^2$ est le cercle unité.
+\item
+Soit~$I_2 = \chev{x-1, y-2} ⊂ ℝ[x,y]$.
+La variété associée est le point~$(1, 2)$.
+\item
+Soit~$I_3 = \chev{x^2 + y^2 + 1}$.
+La variété associée est vide.
+\end{exemple}
+\bigskip
+% \item Problèmes associés :
+% \begin{itemize}
+\item \strong{« Ideal membership »} : $f ∈ I ?$
+\item \strong{« Common root »} : $V(I) = ∅ ?$
+\item \strong{« Ideal inclusion »} : $I ⊂ I'$ ?
+% \end{itemize}
+\item Pour le cas univarié, les algorithmes de résolution
+font intervenir la division euclidienne.
+\end{itemize}
+\end{frame}%>>>
+\begin{frame}\frametitle{Rappel : division euclidienne}%<<<
+Dans le cas univarié, la division euclidienne peut être définie en
+utilisant uniquement le
+terme dominant des polynômes :
+\begin{itemize}
+\item soit~$f = f_1 + f_0$, où~$f_1$ est le terme dominant, et de même $g
+= g_1 + g_0$ ;
+\item si~$\deg (f_1) < \deg (g_1)$, alors le quotient est~$0$, et le reste
+est~$f$ ;
+\item sinon, on remplace~$f$ par~$f - \frac{f_1}{g_1} g$ et on
+recommence.
+\end{itemize}
+\end{frame}%>>>
+\fi

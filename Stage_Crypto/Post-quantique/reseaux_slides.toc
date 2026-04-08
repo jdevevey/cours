@@ -1,0 +1,9 @@
+\beamer@sectionintoc {1}{Le contexte de la menace quantique}{3}{0}{1}
+\beamer@sectionintoc {2}{Les réseaux euclidiens}{19}{0}{2}
+\beamer@subsectionintoc {2}{1}{Définitions}{20}{0}{2}
+\beamer@subsectionintoc {2}{2}{Problèmes fondamentaux}{32}{0}{2}
+\beamer@sectionintoc {3}{La signature Falcon/FN-DSA}{55}{0}{3}
+\beamer@sectionintoc {4}{Le chiffrement ML-KEM et la signature ML-DSA}{65}{0}{4}
+\beamer@subsectionintoc {4}{1}{Problèmes sous-jacents}{66}{0}{4}
+\beamer@subsectionintoc {4}{2}{Description des schémas}{73}{0}{4}
+\beamer@sectionintoc {5}{Techniques de cryptanalyse}{90}{0}{5}

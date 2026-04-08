@@ -1,0 +1,196 @@
+%!TEX root = main.tex
+\section{Le contexte de la menace quantique}
+\begin{frame}\frametitle{Rappels cours précédents}
+Dans le cours précédent sur le chiffrement asymétrique, nous avons vu que \strong{deux} clés étaient nécessaires :
+\begin{itemize}
+\item une \strong{clé secrète} $Sk$, utilisée pour le déchiffrement,
+\item et une \strong{clé publique} $Pk$, utilisée pour le chiffrement.
+\end{itemize}
+\pause
+\begin{exemple}
+La relation entre les clés secrète et publique est \strong{asymétrique}:
+le calcul de l'une à partir de l'autre est efficace dans un seul sens.
+\end{exemple}
+\liencours{Cours « Chiffrements/Problèmes asymétriques »}
+\end{frame}
+
+\begin{frame}\frametitle{Fonctions à sens unique}
+
+\begin{df}
+Une fonction est dite \strong{à sens unique} si
+\begin{itemize}
+\item il existe un algorithme \strong{polynomial} calculant~$f(x)$ pour
+toutes les valeurs de~$x$;
+\item il n'existe pas d'algorithme \strong{polynomial}
+résolvant l'équation~$f(x) = y$ pour \strong{toutes} les valeurs de~$y$.
+\end{itemize}
+\end{df}
+\pause
+Il existe plusieurs fonctions candidates pour entrer dans cette définition. La deuxième propriété est basée sur des \imp{problèmes} supposés difficiles à résoudre.
+    
+\end{frame}
+
+\begin{frame}\frametitle{Problèmes étudiés précedemment}
+\begin{itemize}
+\item Problème de la \strong{factorisation} : étant donné un entier~$N$, trouver
+la factorisation de~$N$ en facteurs premiers.
+\item Problème du \strong{logarithme discret} : étant donnés un groupe~$G$ et deux
+éléments~$g, y$ de~$G$, trouver un entier~$x$ tel que~$y = g^x$.
+\end{itemize}
+\liencours{Cours « Factorisation et logarithme discret »}
+
+\begin{itemize}
+    \item \strong{Diffie-Hellman calculatoire} (CDH):
+étant donnés $p$ premier, $g$ générateur 
+de~$(ℤ/pℤ)^×$,
+$a, b ∈ (ℤ/pℤ)^×$,
+calculer~$c$ tel que~$c = g^{αβ}$
+avec~$a=g^{α}$ et~$b=g^{β}$.
+\item Variante \strong{décisionnelle} (DDH)
+\end{itemize}
+% \pause~\\
+% ~\\L'objectif de ce cours est l'étude de \imp{problèmes alternatifs}.
+\end{frame}
+
+\begin{frame}\frametitle{L'algorithme de Shor}
+L'algorithme de Shor est un \imp{algorithme quantique} introduit en 1994 pour résoudre la factorisation d'un entier $N = pq$ en \strong{temps polynomial} en $n$ (le nombre de bits de $N$), plus précisément la complexité est de l'ordre de $n^3$.
+\begin{enumerate}
+   \item \strong{Partie classique}: Réduction du problème de la factorisation en un problème de recherche d'ordre/période dans un groupe.
+   \item \strong{Partie quantique}: résolution du problème de la recherche d'ordre.
+\end{enumerate}
+\liencours{Cours « Calcul Quantique »}
+\end{frame}
+\begin{frame}{Introduction de l'idée de Shor}
+On nous donne $N$, on veut retrouver sa décomposition en produit $pq$.
+Soit $a < N$ aléatoire un candidat pour factoriser.
+\begin{itemize}
+  \item Si $pgcd(a,N) \ne 1$, que peut-on en déduire? A-t-on beaucoup de chance que ce soit le cas?
+  \item Soit $r$ l'ordre de $a$. On suppose qu'il est pair. Montrer à l'aide d'une identité remarquable que \[(a^{\frac{r}{2}} - 1)(a^{\frac{r}{2}} + 1) \text{ est un multiple de }  p \cdot q.\]
+  \item Prouver que $(a^{\frac{r}{2}} - 1)$ n'est pas un multiple de $N$ (on peut utiliser un raisonnement par l'absurde).
+  \item On suppose que $pgcd(a^{\frac{r}{2}} \pm 1,N)\ne 1$, comment retrouver $p$ et $q$?
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}\frametitle{Algorithme de Shor: partie classique}
+L'algorithme de Shor est un \imp{algorithme quantique} introduit en 1994 pour résoudre la factorisation d'un entier $N = pq$ en \strong{temps polynomial} (cubique)
+\begin{enumerate}
+  \item Tirer $a< N$ aléatoire
+  \item Si $pgcd(a,N) \ne 1$, $N$ peut être factorisé directement, on retourne sa factorisation. \pause
+  \item On utilise un circuit quantique pour retrouver l'ordre $r$ de $a$ dans le groupe $(\mathbb{Z}/ N\mathbb{Z}, \times)$, ie 
+  le plus petit $r\in \mathbb{N}$ tel que $ a^r = 1 \bmod N.$\pause
+  \item Si $r$ est impair, on retourne à l'étape 1.
+  \item Sinon, comme $a^r - 1 = 0 \bmod N$, on a $(a^{\frac{r}{2}} - 1)(a^{\frac{r}{2}} + 1) = 0 \bmod N$, \pause et donc,
+  \[(a^{\frac{r}{2}} - 1)(a^{\frac{r}{2}} + 1) = C \cdot p \cdot q.\] 
+  \item Si $a^{\frac{r}{2}} + 1$ est un multiple de $N$, on retourne à l'étape 1.
+  \item Sinon $pgcd(a^{\frac{r}{2}} \pm 1,N)\ne 1$ et on retrouve $p$ et $q$.
+  % et donc 
+  % \[\begin{array}{l}
+  %   (a^{\frac{r}{2}} - 1) = 0 \bmod N\\
+  %   \text{ ou }\\
+  %   (a^{\frac{r}{2}} + 1) = 0 \bmod N
+  % \end{array}\]
+\end{enumerate}
+\end{frame}
+
+
+
+\begin{frame}{Algorithme de Shor, pratique?}
+  L'algorithme de Shor nécessite 
+  \begin{itemize}
+    \item un circuit quantique capable de manipuler un grand nombre de qubits physiques.
+    \item ou un ordinateur quantique universel ($=$reprogrammable) de grande échelle.
+  \end{itemize}
+  \begin{block}{}
+      Il n'a pour l'instant été mis en pratique que pour factoriser des petits nombres (ex. $15=3\times 5$).
+  \end{block}
+  \begin{exemple}
+    Quels seraient les impacts en cryptographie si l'algorithme de Shor devenait pratique?
+  \end{exemple}
+\end{frame}
+
+
+\begin{frame}\frametitle{Algorithme de Shor et RSA}
+
+Avec l’algorithme de Shor, la trappe de RSA devient accessible.\\
+Les instances de RSA les plus fortes utilisent $\log(N) = 3072$.\\
+
+\begin{exemple}
+    $6 000$ qubits \textbf{logiques} nécessaires pour attaquer RSA $3072$. Aujourd'hui, le maximum atteint est d'environ $300$ qubits \textbf{physiques}.\\
+    A votre avis, quel est l'ordre de grandeur du nombre de qubits physiques nécessaires pour générer un qubit logique?
+    \begin{enumerate}
+      \item[A.] Il en faut $2\times$ plus 
+      \item[B.] Il en faut $10\times$ plus 
+      \item[C.] Il en faut $1000\times$ plus 
+    \end{enumerate}
+\end{exemple}
+\pause
+Les schémas asymétriques actuels seront \imp{peut-être} menacés dans le futur.\\
+\pause
+$$
+\textcolor{blue}{
+\boxed{
+\begin{array}{c}
+ \textbf{Mais~:~menace d'attaques rétroactives du type "Store now and decrypt later"}.
+\end{array}}}
+$$
+
+\end{frame}
+
+\begin{frame}{Impact général sur la cryptographie}
+  \begin{block}{Cryptographie asymétrique}
+  ~\\
+  La vulnérabilité de RSA à l'algorithme de Shor se généralise à la cryptographie asymétrique actuelle : échange de clés, chiffrement à clé publique, signatures...
+\end{block}
+  \begin{block}{Cryptographie symétrique}
+  ~\\
+  L'algorithme de Shor ne s'applique pas mais la cryptographie symétrique est impactée par un autre algorithme quantique appelé Grover.
+\end{block}
+\end{frame}
+
+\begin{frame}{Algorithme de Grover}
+
+\begin{itemize}
+\item recherche d'un élément dans une liste non triée de taille $N$ en temps $O(\sqrt{N})$ (au lieu de $O(N)$ classiquement)
+%\item algorithme \alert{optimal}
+\item utilisation du parallélisme quantique
+\item nécessite $n= \log N$ qubits
+\end{itemize}
+\liencours{Cours « Calcul Quantique »}
+\pause
+\begin{block}{Complexité de l'algorithme de Grover}
+  L'algorithme de Grover permet une accélération quadratique de la recherche exhaustive.
+\end{block}
+Quelle est la complexité de la recherche exhaustive pour une clé de 128 bits ?
+Quelle est l'amélioration de l'algorithme de Grover dans ce cas?
+\pause
+
+
+$$
+\textcolor{blue}{
+\boxed{
+\begin{array}{c}
+\textbf{L'impact est moins sévère que l'algorithme de Shor :}\\ 
+\textbf{il suffit de doubler les tailles de clés.} \\
+\end{array}}}
+$$
+
+
+\end{frame}
+
+\begin{frame}\frametitle{Primitives alternatives}
+   En plus de la menace quantique, l'étude de primitives alternatives permet 
+   \begin{itemize}
+        \item d'améliorer potentiellement les \imp{performances} selon les cas d'usage.
+        \item de nouvelles applications (chiffrement entièrement homomorphe).
+       \item d'éviter une \imp{monoculture}.
+   \end{itemize}
+
+   \begin{block}{Organisation du cours}
+     Nous allons aborder une des principales pistes de primitives alternatives : les réseaux euclidiens.\\
+     C'est un domaine en effervescence et la communauté n'a pas encore totalement convergé.
+   \end{block}
+
+
+\end{frame}

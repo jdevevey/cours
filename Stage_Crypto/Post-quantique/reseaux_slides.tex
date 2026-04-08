@@ -1,0 +1,1659 @@
+%Compile with XeLaTeX
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\documentclass[10pt,french,aspectratio=169]{beamer}
+
+\usepackage{amsmath}
+\usetheme{anssi}
+
+
+%\usepackage[no-math]{fontspec}
+%\setsansfont{Marianne}
+
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage{mathdots}
+\usepackage{array}
+\usepackage{subeqnarray}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{multirow}
+\usepackage{svg}
+%\usepackage{mathspec}
+%\setmathsfont{Marianne}
+
+\usepackage{tikz}
+\usepgflibrary[arrows]
+\usetikzlibrary{matrix,arrows,decorations.pathmorphing}
+%\usetikzlibrary{arrows}
+%\usetikzlibrary{positioning}
+%\usetikzlibrary{calc,through,backgrounds}
+\usetikzlibrary{patterns,decorations.pathreplacing}
+
+\def\reseau#1#2#3#4{\foreach \x in {#1,...,#2}{\foreach \y in {#3,...,#4}{%
+  \node[draw=none,circle,inner sep=1pt,fill=black!50] at (\x ex, \y ex) {};}}%
+\node[draw=none,circle,inner sep=1pt,fill=black] at (0ex, 0ex) {};}
+
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+
+\AtBeginSection[]
+{
+\begin{frame}<beamer>
+\frametitle{Plan}
+\tableofcontents[currentsection]
+\end{frame}
+}
+
+\AtBeginSubsection[]
+{
+\begin{frame}<beamer>
+\frametitle{Plan}
+\tableofcontents[currentsection, currentsubsection]
+\end{frame}
+}
+
+%\newcommand{\compactlist}{\setlength{\itemsep}{0pt} \setlength{\parskip}{0pt} \setlength{\leftskip}{-1em}}
+\newcommand{\compactlist}{\setlength{\leftskip}{-1em}}
+\newcommand{\ubc}[1]{{\usebeamercolor[fg]{structure}#1}}
+\newcommand{\defin}{\mathrel{\mathop=^{\rm def}}}
+\newcommand{\bool}{\{0,1\}}
+\newcommand{\str}{\bool^*}
+\newcommand{\random}{\leftarrow_{\$}}
+\newcommand{\poly}{{\tt poly}}
+\newcommand{\negl}{{\tt negl}}
+\newcommand{\nat}{\mathbb{N}}
+\newcommand{\integ}{\mathbb{Z}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\pr}[1]{\Pr\left[{#1}\right]}
+\newcommand{\la}{\leftarrow}
+\newcommand{\ra}{\rightarrow}
+\newcommand{\Ra}{\Rightarrow}
+\newcommand{\Gen}{\ubc{\mathtt{Gen}}}
+\newcommand{\Sign}{\ubc{\mathtt{Sign}}}
+\newcommand{\Signp}{\ubc{\mathtt{Sign}'}}
+\newcommand{\Verif}{\ubc{\mathtt{Verif}}}
+\newcommand{\MAC}{\ubc{\mathtt{MAC}}}
+\newcommand{\dred}{\textcolor{rouge3}{d}}
+\newcommand{\egreen}{\textcolor{vert3}{e}}
+\newcommand{\pk}{\textcolor{vert3}{pk}}
+\newcommand{\sk}{\textcolor{rouge3}{sk}}
+\newcommand{\pkA}{\textcolor{vert3}{pk_A}}
+\newcommand{\skA}{\textcolor{rouge3}{sk_A}}
+\newcommand{\rK}{\textcolor{rouge3}{K}}
+\newcommand{\ared}{\textcolor{rouge3}{a}}
+\newcommand{\Agreen}{\textcolor{vert3}{A}}
+\newcommand{\rred}{\textcolor{rouge3}{r}}
+\newcommand{\Rgreen}{\textcolor{vert3}{R}}
+\newcommand{\Rgreenp}{\textcolor{vert3}{R'}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+
+\newcommand{\qsurdeux}{\left\lfloor\frac{q}{2}\right\rfloor}
+\newcommand{\cv}[1]{{\color{vert3}#1}}
+\newcommand{\rouge}[1]{{\color{rouge3}#1}}
+
+\newtheorem{thm}[theorem]{Théorème}
+\newtheorem{defn}[theorem]{Définition}
+
+\setbeamertemplate{itemize item}{$\bullet$}
+\setbeamertemplate{itemize subitem}{$\bullet$}
+\setbeamertemplate{itemize subsubitem}{$\bullet$}
+\setbeamertemplate{enumerate items}[default]
+\title{
+Cryptographie fondée sur les réseaux euclidiens
+}
+\author[J. Devevey]{Julien Devevey---\texttt{julien.devevey@ssi.gouv.fr}}
+\institute[ANSSI, LCR]{
+ANSSI, Laboratoire de cryptographie
+}
+\date[]{
+10 Mars 2026
+}
+
+\begin{document}
+\maketitle
+\input{intro.tex}
+
+\section{Les réseaux euclidiens}
+
+\subsection{Définitions}
+\begin{frame}{Vecteurs}
+  \begin{block}{Vecteur}
+Un \alert{vecteur} est un élément de $\mathbb{R}^n$.
+\end{block}
+\hfil
+Nous illustrerons les constructions en 2 dimensions mais il faut garder en tête que la dimension est arbitraire.
+\begin{center}
+\begin{tabular}{cc}
+  \begin{minipage}{4cm}
+  \[u = \begin{pmatrix}
+  x_0\\
+  x_1
+\end{pmatrix}\]
+\end{minipage}
+&
+\begin{minipage}{4cm}
+\begin{tikzpicture}
+  \draw[thick,->] (0,0) --  node[left] {\small $u$} (1, 2);
+  \draw[dashed] (0,0) --  node[below] {\small $x_0$} (1, 0);
+  \draw[dashed] (1,0) --  node[right] {\small $x_1$}(1, 2);
+\end{tikzpicture}
+\end{minipage}
+\end{tabular}
+\end{center}
+\pause
+\begin{center}
+  Un point de $\mathbb{R}^n$ peut être défini comme un vecteur si on fixe son origine.
+\end{center}
+\end{frame}
+\begin{frame}{Transposée d'un vecteur ou d'une matrice}
+
+ \begin{block}{Transposée}
+La transposée d’une matrice est une opération sur la matrice qui change ses lignes par ses colonnes dans le même ordre.
+\end{block}
+\vspace*{-0.5cm}
+
+  \[ \text{La transposée de } A = \begin{pmatrix}
+  a_{0,0} &  a_{0,1} &  a_{0,2}\\
+  a_{1,0} &  a_{1,1} &  a_{1,2}\\
+\end{pmatrix} \text{ est }A^T = \begin{pmatrix}
+  a_{0,0} &  a_{1,0}\\
+   a_{0,1} &  a_{1,1}\\
+    a_{0,2} &  a_{1,2}\\
+\end{pmatrix}.\]
+
+  \[ \text{La transposée de } u = \begin{pmatrix}
+  x_0\\
+  x_1
+\end{pmatrix} \text{ est }u^T = \begin{pmatrix}
+  x_0 & x_1
+\end{pmatrix}.\]
+
+\begin{exampleblock}{}
+Quels sont les produits qui sont bien définis parmi les suivants? $Au$, $Au^T$, $u^TA^T$, $ A^T u$ .
+\end{exampleblock}
+\pause
+ \begin{block}{Propriété de la transposée}
+\[(X\cdot Y)^T = Y^T \cdot X^T.\]
+\end{block}
+\end{frame}
+\begin{frame}{Linéarité et produit scalaire}
+  \begin{block}{Dépendance linéaire}
+Deux vecteurs $u_0$ et $u_1$ de $\mathbb{R}^n$ sont linéairement dépendants s'il exite $x\in\mathbb{R}$ tel que $u_0=x \cdot u_1$.
+\end{block}
+\pause
+  \begin{block}{Produit Scalaire}
+  \begin{itemize}
+    \item Le produit scalaire de deux vecteurs $u_0$ et $u_1$ de $\mathbb{R}^n$ est défini dans ce cours comme $\langle u_0, u_1\rangle = \sum_{i=0}^n {u_0}_i \cdot {u_1}_i \in \mathbb{R}$.
+    \item $u_0$ et $u_1$ sont orthogonaux ssi $\langle u_0, u_1\rangle= 0$.
+    \item $\langle u_0, u_1\rangle$ est maximal ssi $u_0$ et $u_1$ sont linéairement dépendants.
+    \item La norme d'un vecteur est définie comme $||u_0|| = \sqrt{\langle u_0, u_0\rangle}$
+   %  \item Ce produit scalaire peut se voir géométriquement $\langle u_0, u_1\rangle = ||u_0||\cdot ||u_1||\cdot \text{cos}(u_0, u_1)$
+  \end{itemize}
+
+\end{block} 
+\end{frame}
+\begin{frame}{Produit Scalaire, point de vue géométrique}
+  \begin{block}{Point de vue géométrique du produit scalaire}
+    \begin{itemize}
+    \item On peut aussi définir ce même produit scalaire comme $\langle u_0, u_1\rangle = ||u_0||\cdot||u_1|| \cdot \cos(\alpha)$ où $\alpha$ est l'angle formé par $u_0$ et $u_1$.
+      \end{itemize}
+
+\end{block}
+\begin{center}
+\begin{tikzpicture}
+\draw[thick,->] (0,0) -- (2cm, 0) node[below right] {\small $u_1$};
+\draw[thick,->] (0,0) -- (1cm,2cm) node[above left] {\small $u_2$};
+\node (alpha) at (0.8cm, 0.5cm) {\small $\alpha$};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+
+\begin{frame}\frametitle{Réseaux Euclidiens}%<<<
+\begin{block}{Réseau}
+Un \alert{réseau} de~$\mathbb{R}^n$ est un sous-groupe additif engendré par~$n$
+vecteurs linéairement indépendants.
+\end{block}
+\begin{center}
+\begin{tikzpicture}[scale=0.75]%<<<
+\clip (-15ex,-10ex) rectangle (20ex, 20ex);
+\pgftransformcm{6}{4}{-1}{2}{\pgfpoint{0cm}{0cm}}
+% \only<1> {
+% }
+% \draw[style=help lines] (-7,-7) grid[step=1ex] (7,7);
+% \only<1>{
+\pgfgettransform\tmp
+\only<1>{
+\pgftransformcm{1}{0}{1}{1}{\pgfpoint{0cm}{0cm}}
+\draw[style=help lines,color=black!15] (-7,-7) grid[step=1ex] (7,7);
+\draw[thick,->] (0,0) -- (1ex, 0) node[below right] {\small $u_1$};
+\draw[thick,->] (0,0) -- (0,1ex) node[above left] {\small $u_2$};
+}
+\only<2|handout:0>{
+\draw[style=help lines,color=black!15] (-7,-7) grid[step=1ex] (7,7);
+\draw[thick,->] (0,0) -- (1ex, 0) node[below right] {\small $u_1$};
+\draw[thick,->] (0,0) -- (0,1ex) node[above left] {\small $u_2$};
+}
+\only<3|handout:0>{
+\pgftransformcm{1}{1}{2}{3}{\pgfpoint{0cm}{0cm}}
+\draw[style=help lines,color=black!15] (-7,-7) grid[step=1ex] (7,7);
+\draw[thick,->] (0,0) -- (1ex, 0) node[below right] {\small $u_1$};
+\draw[thick,->] (0,0) -- (0,1ex) node[above left] {\small $u_2$};
+}
+\pgfsettransform\tmp
+\reseau{-2}{3}{-8}{10}
+% \only<2>{
+% \draw[thick,bleu,->] (0,0) -- (1ex,-1ex) node[below left] {\small $v_1$};
+% \draw[thick,bleu,->] (0,0) -- (1ex, 0) node[below left] {\small $v_2$};
+% }
+% \only<3>{
+% \draw[thick,rouge,->] (0,0) -- (1ex,1ex) node[above left] {\small $w_1$};
+% \draw[thick,rouge,->] (0,0) -- (2ex,1ex) node[below right] {\small $w_2$};
+% }
+\end{tikzpicture}%>>>
+\end{center}
+\onslide<1,4>{\alt<1-3>{\begin{center}
+  Ici, le réseau est défini par les vecteurs $x \cdot u_1 + y \cdot u_2$ pour tout $x,y\in \mathbb{Z}$
+\end{center}}{
+\begin{exampleblock}{}
+  Pour vérifier si c'est une base, on complète le parallélogramme. S'il n'y a pas de point dedans, c'est bien une base.
+\end{exampleblock}}}
+\end{frame}%>>>
+
+\subsection{Problèmes fondamentaux}
+
+\begin{frame}\frametitle{Problème : trouver le plus court vecteur}%<<<
+\begin{block}{Plus court vecteur}
+Étant donné un réseau~{\color{rouge}$L$} (pour "lattice" en anglais), trouver le vecteur non
+nul~{\color{bleu}$v$} dont la norme euclidienne est minimale. (On
+note~$\lambda_1(L)$ cette norme).
+\end{block}
+\begin{center}
+\begin{tikzpicture}[scale=0.75]%<<<
+\clip (-15ex,-10ex) rectangle (20ex, 20ex);
+\draw<2|handout:0>[draw=gris2,dashed] (0,0) circle[radius=2.23ex];
+\pgftransformcm{6}{4}{-1}{2}{\pgfpoint{0cm}{0cm}}
+\reseau{-2}{3}{-8}{10}
+% \only<1> {
+% \draw[style=help lines,dashed] (-7,-7) grid[step=1ex] (7,7);
+% }
+\only<1-2|handout:0>{
+\draw[thick,rouge,->] (0,0) -- (1ex,1ex) node[above left]{\small $u_1$};
+\draw[thick,rouge,->] (0,0) -- (2ex,3ex) node[below right]{\small $u_2$};
+}
+\only<2|handout:0>{%
+\draw[very thick,bleu,->] (0,0) -- (0ex,-1ex) node[below right]{\small
+  $v = 2 u_1 - u_2$};
+}
+\only<3>{%
+\draw[thick,rouge,->] (0,0) -- (1ex, 0) node[below right] {\small $u_2$};
+\draw[thick,rouge,->] (0,0) -- (0,1ex) node[above left] {\small $u_1$};
+}
+\only<4>{%
+\draw[thick,rouge,->] (0,0) -- (1ex, 0) node[below right] {\small $u_2$};
+\draw[very thick,bleu,->] (0,0) -- (0,1ex) node[above left] {\small $u_1$};
+}%
+\end{tikzpicture}%>>>
+\end{center}
+\end{frame}%>>>
+% \begin{frame}\frametitle{Problème : trouver un vecteur court}%<<<
+% \begin{block}{Vecteur court (cSVP)}
+% Étant donnés un réseau~{\color{rouge}$L$} et un réel~{\color{rouge}$c$}, trouver un vecteur non
+% nul~{\color{bleu}$v$} dont la norme euclidienne est au plus~$c \lambda_1(L)$.
+% \end{block}
+% \hfil
+% \begin{tikzpicture}%<<<
+% \clip (-15ex,-10ex) rectangle (20ex, 20ex);
+% \pgftransformcm{6}{4}{-1}{2}{\pgfpoint{0cm}{0cm}}
+% \reseau{-2}{3}{-8}{10}
+% \only<1-2|handout:0>{
+% \draw[thick,rouge,->] (0,0) -- (1ex,1ex) node[above left]{\small $u_1$};
+% \draw[thick,rouge,->] (0,0) -- (2ex,1ex) node[below right]{\small $u_2$};
+% }
+% \draw<2|handout:0>[very thick,bleu,->] (0,0) -- (1ex,0) node[below right]
+%   {\small $v = -u_1 + u_2$};
+% \draw<3-4>[thick,rouge,->] (0,0) -- (0,1ex) node[below right]{\small $u_1$};
+% \draw<3>[thick,rouge,->] (0,0) -- (1ex,0) node[above left]{\small $u_2$};
+% \draw<4>[very thick,bleu,->] (0,0) -- (1ex,0) node[below right]{\small $u_2$};
+% \end{tikzpicture}
+% \end{frame}
+\begin{frame}\frametitle{Problème : approximation}
+\begin{block}{Plus proche vecteur (CVP)}
+Étant donnés un réseau~{\color{rouge}$L$} et un élément~{\color{rouge}$w$}
+de~$\mathbb{R}^n$, trouver le vecteur~{\color{bleu}$v$} de~$L$ le plus proche
+de~$w$.
+\end{block}
+\begin{center}
+\begin{tikzpicture}[scale=0.75]%<<<
+\clip (-15ex,-10ex) rectangle (20ex, 20ex);
+\draw<2|handout:0>[draw=gris2,dashed] (6.2ex,-.4ex) circle[radius=1.844ex];
+\pgftransformcm{6}{4}{-1}{2}{\pgfpoint{0cm}{0cm}}
+\only<1-2|handout:0>{
+\draw[thick,rouge,->] (0,0) -- (1ex,1ex) node[above left]{\small $u_1$};
+\draw[thick,rouge,->] (0,0) -- (2ex,1ex) node[below right]{\small $u_2$};
+}
+\draw<2|handout:0>[very thick,bleu,->] (0,0) -- (1ex,-2ex)
+  node[right]{\small $v\! =\! 3u_2\!-\!5 u_1$};
+\fill<4>[fill=bleu!20] (.5ex,-1.5ex) rectangle (1.5ex,-2.5ex);
+\draw<3-4>[style=help lines] (-7,-7) grid[step=1ex] (7,7);
+\node<4>[fill=bleu3,draw=none,circle,inner sep=1pt] at (1ex, -2ex) {};
+\only<5-6|handout:0>{
+\pgfgettransform\tmp
+\pgftransformcm{1}{1}{2}{3}{\pgfpoint{0cm}{0cm}}
+\draw[style=help lines,color=black!15] (-7,-7) grid[step=1ex] (7,7);
+\fill<6|handout:0>[fill=bleu!20] (5.5ex,-1.5ex) rectangle (6.5ex,-2.5ex);
+\node<6>[fill=bleu3,draw=none,circle,inner sep=1pt] at (6ex, -2ex) {};
+% \node[fill=bleu,draw=none,circle,inner sep=1.2pt] at (6ex,-2ex) {};
+\pgfsettransform\tmp
+}
+\reseau{-2}{3}{-8}{10}
+\node[fill=rouge,draw=none,circle,inner sep=1.2pt] at (.75ex,-1.7ex) {};
+\node[below right,color=rouge] at (.8ex,-1.6ex) {\small $w$};
+\end{tikzpicture}%>>>
+\end{center}
+\end{frame}%>>>
+\begin{frame}\frametitle{Deux aspects des réseaux en cryptographie}%<<<
+\begin{itemize}
+\item Construction de primitives cryptographiques fondées sur les réseaux.
+\begin{itemize}
+\item Dimensionnement au-delà de ce qui est accessible pour
+les algorithmes de résolution des problèmes de réseaux.
+\item Réseaux de grande dimension (de l'ordre du millier).
+\end{itemize}
+\bigskip
+\item Utilisation des réseaux en cryptanalyse.
+\begin{itemize}
+\item Traduire un problème cryptographique en un résultat portant sur les
+réseaux.
+\item Utilise généralement des réseaux de petite dimension,
+correspondant au nombre d'inconnues dans le problème.
+\item Dimensionnement accessible pour les algorithmes de résolution de
+problème.
+%\liencours{Cours « Cryptanalyse asymétrique »}
+\end{itemize}
+\end{itemize}
+\end{frame}%>>>
+\begin{frame}{Matrices définissant un réseau}%<<<
+\begin{itemize}
+\item Un réseau est défini par une matrice~$A$ dont \strong{les colonnes sont les
+vecteurs d'un base}.
+\begin{block}{Définition d'un réseau suivant sa base}
+  Les vecteurs du réseau sont les vecteurs~$A X$,
+où $X$ est un vecteur colonne dans $\mathbb{Z}^n$.
+\end{block}
+\pause
+\item Comme plusieurs bases définissent un réseau, il y a aussi plusieurs matrices pour définir un même réseau.
+\begin{block}{Equivalence des matrices de définition}
+  Si $A$ est la matrice d'une base du réseau~$L$
+alors, pour toute matrice inversible~$P$ \alert{à coefficients entiers},
+$A P$ est aussi la matrice d'une (autre) base de~$L$.
+\end{block}
+ \end{itemize}
+\end{frame}%>>>
+
+
+
+\begin{frame}{Cas particuliers des matrices définissant un réseau}%<<<
+\begin{itemize}
+  \item En pratique, on utilise le plus souvent des réseaux~$L \subset \mathbb{Z}^n$, c'est à dire que les coefficients d'une de ses bases sont dans $\mathbb{Z}$.
+\item
+Si $L \subset \mathbb{Z}^n$ alors toute matrice de~$L$ est à coefficients entiers.
+\pause
+\item Le réseau standard : défini par $\begin{pmatrix}
+  1\\
+  0\\
+  \vdots\\
+0
+\end{pmatrix}, \cdots, \begin{pmatrix}
+  0\\
+  \vdots\\
+0\\
+1
+\end{pmatrix}$, il correspond à $\mathbb{Z}^n \subset \mathbb{R}^n$.
+\item Multiple du réseau standard : défini par $\begin{pmatrix}
+  q\\
+  0\\
+  \vdots\\
+0
+\end{pmatrix}, \cdots, \begin{pmatrix}
+  0\\
+  \vdots\\
+0\\
+q
+\end{pmatrix}$, il correspond à~$q \mathbb{Z}^n \subset \mathbb{R}^n$, pour $q \in \mathbb{Z}$.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exemples de réseaux}
+Voici une base d'un réseau $L$ : $B = \begin{pmatrix}
+  0 & 1\\
+  2 & 1
+\end{pmatrix}$. Dessiner le réseau correspondant.
+\[L = \big\{ (\quad \quad \quad \quad \quad \quad \quad \quad \quad) : (x,y) \in \mathbb{Z} \big\}\]
+
+\begin{center}
+  \includegraphics[width=0.37\hsize]{figures/quadriallage.jpg}
+\end{center}
+  
+\end{frame}
+\begin{frame}{Exemples de réseaux}
+Voici une base d'un réseau $L'$ : $B' = \begin{pmatrix}
+  2 & 1\\
+  8 & 5
+\end{pmatrix} $
+\[L' = \big\{ (\quad \quad \quad\quad \quad \quad\quad \quad \quad) : (x,y) \in \mathbb{Z} \big\}\]
+
+\begin{center}
+  \includegraphics[width=0.37\hsize]{figures/quadriallage.jpg}
+\end{center}
+  
+\end{frame}
+
+\begin{frame}{Exemples de réseaux}
+On remarque que $L' = L$. Cela peut se vérifier parce que que 
+\[B \times  \underbrace{\begin{pmatrix}
+  3 & 2\\
+  2 & 1
+\end{pmatrix}}_{\text{inversible dans }\mathbb{Z}}= \]
+Mais, on voit à la main que $B'$ était une base "moins commode" que $B$. 
+
+Intuitivement, quelles sont les deux propriétés d'une bonne base?  
+\pause
+\begin{block}{A retenir d'une manière générale}
+ En grande dimension, il est difficile de passer d'une mauvaise base à une bonne base.\\
+ Connaître une bonne base permet de résoudre efficacement les problèmes SVP et CVP.
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Autre exemple}
+Voici une base d'un réseau $L$ : \[B = \begin{pmatrix}
+  2 & 0 & 0 & 0 & 1\\
+  0 & 2 & 0 & 0 & 1\\
+  0 & 0 & 2 & 0 & 1\\
+  0 & 0 & 0 & 2 & 1\\
+  0 & 0 & 0 & 0 & 1\\
+\end{pmatrix}.\]
+Que représente ce réseau ?\\
+
+~\\
+Les $5$ vecteurs les plus courts sont:
+
+~\\
+Forment-ils une base?  
+\end{frame}
+
+\begin{frame}{Autre exercice}
+Voici une base d'un réseau $L$ : \[B = \begin{pmatrix}
+  1 & 4 & 7 \\
+  3 & 0 & 4 \\
+  0 & 8 & 2 \\
+\end{pmatrix}.\]
+Les vecteurs suivants appartiennent-ils au réseau $L$ ?
+\[X_1 = \begin{pmatrix}
+  2 \\
+  6  \\
+  0  \\
+\end{pmatrix}, \quad X_2 = \begin{pmatrix}
+  5 \\
+  3  \\
+  8  \\
+\end{pmatrix}, \quad X_3 = \begin{pmatrix}
+  6 \\
+  1  \\
+  2  \\
+\end{pmatrix}, \quad  X_4 = \begin{pmatrix}
+  -4 \\
+  0  \\
+  -8  \\
+\end{pmatrix}, \quad  X_5 = \begin{pmatrix}
+  -4 \\
+  0  \\
+  8  \\
+\end{pmatrix}, \quad  X_6 = \begin{pmatrix}
+  1 \\
+  1  \\
+  1  \\
+\end{pmatrix} \]
+\pause
+Si on ne voit pas d'astuce, quelle est la méthode générale pour savoir si $X \in L$?
+  
+\end{frame}
+
+
+
+
+\section{La signature Falcon/FN-DSA}
+\begin{frame}\frametitle{Chiffrement GGH [Goldreich-Goldwasser-Halevi 1995]}%<<<
+\begin{itemize}
+\item \strong{Clé secrète} : une base~$B$ d'un réseau~$L$ ayant de bonnes
+propriétés (presque orthogonale) et une matrice $U$ à coefficients entiers et
+inversible dans $\mathbb{Z}$.
+\item \strong{Clé publique} : la matrice~$P = B \cdot U$.\\
+\begin{exampleblock}{}
+  $P$ et $B$ définissent-elles le même réseau?
+\end{exampleblock}
+\pause
+\item Chiffrement d'un message~$m$ représenté par un
+vecteur~{\tiny $\begin{pmatrix} m_1 \\ \hdots \\ m_n\end{pmatrix}$} : \[c = \overbrace{P \cdot m}^{\in L} +
+\mathrm{erreur}\].
+\item Déchiffrement :
+\[ B^{-1} c = U \cdot m + B^{-1} \cdot \mathrm{erreur} \]
+Puisque $B$~est presque orthogonale, $B^{-1}$ l'est aussi et donc $B^{-1} \cdot
+\mathrm{erreur}$ reste petit.
+\item Repose sur le problème du plus proche vecteur.
+\end{itemize}
+\end{frame}%>>>
+
+\begin{frame}{Exemple en petite dimension}
+  \begin{itemize}
+\item \strong{Clé secrète} : $B = \begin{pmatrix}
+7&0\\
+0&3
+\end{pmatrix}$ et $U = \begin{pmatrix}
+  2 & 3\\
+  3 & 5
+\end{pmatrix}$.
+\begin{exampleblock}{}
+  Calculer $U^{-1}$ ainsi que la clé publique $P$ correspondante. 
+\end{exampleblock}
+\pause
+\item \strong{Clé publique} : la matrice~$P =   \begin{pmatrix}
+\quad\quad \quad  & \quad\quad \quad \\
+\quad\quad \quad  & \quad\quad \quad 
+\end{pmatrix}$.\\
+\pause
+\item Chiffrement d'un message~$m = \begin{pmatrix} 3 \\ - 7\end{pmatrix}$: \[c = P \cdot m + \overbrace{\begin{pmatrix} 1 \\ - 1\end{pmatrix}}^{\text{choisi aléatoirement}} = \begin{pmatrix}
+  -104\\
+  -79
+\end{pmatrix}
+\]
+\item Déchiffrement :
+\[ B^{-1} c =  \begin{pmatrix}
+  -104/7\\
+  -79/3
+\end{pmatrix}\]
+On applique une méthode d'arrondi et on applique $U^{-1}$ pour retrouver $m $.
+\end{itemize}
+\end{frame}
+\begin{frame}\frametitle{Signature GGH}%<<<
+\begin{itemize}
+\item \strong{Clé secrète/clé publique} : identiques au cryptosystème de
+chiffrement.
+\item Signature d'un message~$m$ représenté par un vecteur~$(m_i)$:
+le point~$x$ du réseau le plus proche de~$m$.
+\item Vérification de la signature : $x$~est bien un point du réseau,
+suffisamment proche de~$m$.
+
+\begin{exampleblock}{}
+  Visionnage du point de vue géométrique.\\
+  \url{https://www.youtube.com/watch?v=wqf_W2HWRhE}\\
+  Signature : minute 21'50\\
+  Introduction de l'attaque : minute 31'40\\
+\end{exampleblock}
+\end{itemize}
+\end{frame}%>>>
+\begin{frame}\frametitle{Cryptanalyse de GGH [Nguyen 1999]}%<<<
+Les signatures de messages multiples avec la même clé se répartissent dans
+le parallélépipède image de la matrice~$U$.
+
+\hfil
+\only<1|handout:0>{\includegraphics[width=.8\hsize]{figures/random3.pdf}}
+\only<2>{\includegraphics[width=.8\hsize]{figures/random4.pdf}}
+\end{frame}%>>>
+
+\begin{frame}{Falcon: Un schéma de signature qui évite l'attaque du parallélépipède caché}
+\begin{tabular}{cc}
+  
+\begin{minipage}{.5\hsize}
+\begin{block}{}
+\begin{itemize}
+\item \strong{Clé secrète} : une matrice $B$ avec des petits coefficients
+\item \strong{Clé publique} : une matrice $A$ telle que $B\cdot A = 0$
+\item Signature de~$m$ :
+\begin{itemize}
+   \item Calculer $c$ tel que $cA = H(m)$.
+   \item Trouver $v$ un vecteur dans $L(B)$ proche de $c$
+   \item $s= c-v$
+ \end{itemize} 
+
+\item Vérification :
+Accepter si
+\begin{itemize}
+\item $s$ est court
+\item $sA = H(m)$
+\end{itemize}
+\end{itemize}
+\end{block} 
+\end{minipage}
+&
+\begin{minipage}{.5\hsize}
+  \includegraphics[scale=0.15]{figures/falcon.png}
+\end{minipage}
+\\
+\end{tabular}
+\end{frame}
+
+
+\section{Le chiffrement ML-KEM et la signature ML-DSA}
+\subsection{Problèmes sous-jacents}
+\begin{frame}\frametitle{Cryptographie fondée sur les réseaux actuelle}%<<<
+Les algorithmes cryptographiques actuels reposent sur des versions
+\alert{restreintes} des problèmes de réseaux:
+\medskip
+\begin{itemize}
+%\item \strong{GapSVP} : calculer une \alert{valeur approchée} de~$\lambda_1(Λ)$.
+% étant donné un réseau tel que~$\lambda_1(Λ)$ est \alert{soit petit, soit grand,}
+% décider lequel des deux cas est vrai.
+% \begin{itemize}
+% \item pour un paramètre~$γ > 1$,
+% décider si $\lambda_1(Λ) \le 1$ ou~$\lambda_1(Λ) > γ$.
+% \end{itemize}
+\item \strong{LWE} (Learning With Errors). \'Etant donnés $(A, b=A\alert{s}+e\bmod q)$, où~$A \in (\mathbb{Z}/q\mathbb{Z})^{m\times n}$ est uniformément aléatoire,
+retrouver $\alert{s} \in (\mathbb{Z}/q\mathbb{Z})^n$.
+\begin{itemize}
+\item Chaque coefficient $e_i$ de $e$ suit une distribution gaussienne de petit écart type par rapport à~$q$
+\item Variante pratique : tirer~$s$ avec la même distribution que~$e$
+\end{itemize}
+\medskip\pause
+\item \strong{SIS} (Short Integer Solution). %trouver un vecteur de~$L$ de norme \alert{suffisamment faible}.
+% norme~$\le r$.
+%\medskip
+%\item \strong{BDD} (Bounded Distance Decoding):
+% étant donné un vecteur de~$\mathbb{R}^n$ \alert{suffisamment proche} d'un point
+% de~$L$, trouver le point de~$L$ le plus proche.
+Étant donnée une matrice~$A \in \mathbb{Z}^{n\times m}$,
+de coefficients aléatoires uniformes modulo~$q$,
+trouver un vecteur~$v$ tel que \alert{$A v = 0 \pmod{q}$ et~$\norm{v} \le c$.}
+\end{itemize}
+\bigskip
+Il est possible de ramener la sécurité de ces problèmes au problème du plus court vecteur dans un réseau. Il est ainsi possible d'évaluer la sécurité de ces problèmes face aux algorithmes de réduction de réseaux.
+
+\end{frame}%>>>
+
+
+\iffalse
+\begin{frame}{Le problème SIS (Ajtai 1996)}%<<<
+\begin{block}{}
+\begin{itemize}
+\item Étant donnée une matrice~$A \in \mathbb{Z}^{n\timesm}$,
+de coefficients aléatoires uniformes modulo~$q$,
+trouver un vecteur~$v$ tel que \alert{$A v = 0 \pmod{q}$ et~$\norm{v} \le c$.}
+\item Autrement dit : étant donné le réseau~$L = A^{-1}(q \mathbb{Z}^n) \subset \mathbb{Z}^m$,
+trouver un vecteur~$v \in L$ tel que~\alert{$\norm{v} \le c$.}
+\end{itemize}
+\end{block}
+\begin{itemize}
+\item C'est une version restreinte de SVP.
+\item Réduction de sécurité vers GapSVP.
+\item Paramètre principal : $n$ (habituellement quelques centaines).
+% \item $m ≥ n \log q$ et~$c ≥ √{n \log q}$ garantisent l'existence de solutions.
+\end{itemize}
+\end{frame}%>>>
+\fi
+
+\begin{frame}{Les problèmes MLWE et MSIS}
+\begin{block}{Définition de MLWE et MSIS}
+Les problèmes \alert{MLWE} et \alert{MSIS} sont obtenus en remplaçant~$\mathbb{Z}$ par~$\mathbb{Z}[x]/(x^n+1)$.
+\end{block}
+\vfill
+
+\only<2>{
+\begin{itemize}
+\item Gain de compacité : le rapport taille du chiffré sur taille du clair est meilleur
+\medskip
+\item Gain d'efficacité : multiplication matrice-vecteur en~$O(n\log(n))$ avec la Number Theoretic Transform (NTT) $\approx$ transformée de Fourier
+\end{itemize}}
+\only<3>{
+On peut transformer un problème MLWE/MSIS en problème LWE/SIS en transformant la matrice de polynômes~$A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$ en
+\[A' = \left(\begin{array}{cccc|cccc}
+  a_{0} & a_{1} & \dots & a_{n} &  b_{0} & b_{1} & \dots & b_{n}\\
+  a_{1} & \dots & a_{n} & a_{0} &  b_{1} & \dots & b_{n} & -b_{0}\\ 
+  \vdots&&&\vdots &  \vdots&&&\vdots\\
+  a_{n} & -a_{0} & \dots &-a_{n-1} &  b_{n} & -b_{0} & \dots &-b_{n-1}\\ 
+\hline
+  c_{0} & c_{1} & \dots & c_{n} &  d_{0} & d_{1} & \dots & d_{n}\\
+  c_{1} & \dots & c_{n} & c_{0} &  d_{1} & \dots & d_{n} & -d_{0}\\ 
+  \vdots&&&\vdots &  \vdots&&&\vdots\\
+  c_{n} & -c_{0} & \dots &-c_{n-1} &  d_{n} & -d_{0} & \dots &-d_{n-1}\\ 
+\end{array}\right)\]}
+\only<4>{
+La \alert{structure} qui apparaît pourrait être exploitée par les attaques.
+Quelle perte de sécurité ?
+\medskip
+\begin{itemize}
+\item Aujourd'hui, on ne sait pas comment faire pour l'exploiter.
+\medskip
+\item On ne sait pas non plus faire de réduction entre MLWE et LWE dans l'autre sens.
+\end{itemize}
+}
+\end{frame}
+
+
+\subsection{Description des schémas}
+\begin{frame}{Petit dictionnaire bilingue}
+
+\begin{itemize}\item Les standards post-quantiques ML-KEM et ML-DSA sont les équivalents réseaux du chiffrement ElGamal et de la signature de Schnorr. \item Comment passer du log discret aux réseaux euclidiens ?
+\end{itemize}
+\bigskip
+
+\begin{center}
+\begin{tabular}{|l|l|l|l|l|l|l|}
+\hline
+Log discret & g & exposant $\alert{x}$ & $g^{\alert{x}}$  & $X\cdot R\in G$ $(g^{\alert{x}})^{\alert{y}}$        & $r+c\alert{x}$, $r,c\in\mathbb{Z}$\\
+LWE         & A & vecteur $\alert{s}$  & \onslide<2->{$A\alert{s}+e$} & \onslide<3->{$u+v$} \onslide<4->{$\alert{s'}^\top A\alert{s}+$bruit} & \onslide<5>{$w+c\alert{s}$, $w\in\mathbb{Z}^n$ et~$c\in\mathbb{Z}}$\\
+\hline
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{Dual-Regev, chiffrement bruité}
+\only<1-2>{
+\begin{minipage}[t]{0.3\textwidth}
+$\underline{\mathsf{ElGamal.KeyGen(1^\lambda)}}$:
+\begin{enumerate}
+\item tirer $\rouge{x}$
+\item renvoyer~$(\rouge{x},\cv{pk}=g^{\rouge{x}})$
+\end{enumerate}\medskip
+$\underline{\mathsf{ElGamal.Enc(\cv{pk}, m)}}$:
+\begin{enumerate}
+\item tirer $\rouge{r}$
+\item $c_0=g^\rouge{r}$
+\item $c_1=m(\cv{pk})^r$
+\item Renvoyer $(c_0,c_1)$
+\end{enumerate}\medskip
+$\underline{\mathsf{ElGamal.Dec(\rouge{x}, c_0,c_1)}}$:
+\begin{enumerate}
+\item Renvoyer $c_1(c_0)^{-\rouge{x}}$
+\end{enumerate}
+\end{minipage}
+\begin{minipage}[t]{0.3\textwidth}
+\raisebox{-5em}{
+\makebox{
+\begin{tabular}{|l|l|}
+\hline
+DL &LWE   \\
+\hline
+g & A \\
+$\rouge{x}$ & $\rouge{s}$\\
+$g^{\rouge{x}}$  & $A\rouge{s}+e$\\
+$Y\cdot m$ & $u+m\left\lfloor\frac{q}{2}\right\rfloor$\\
+$(g^{\rouge{x}})^{\rouge{y}}$     & $\rouge{s'}^\top A\rouge{s}+e''$   \\
+\hline
+\end{tabular}
+}}
+\end{minipage}}
+\onslide<2->{\begin{minipage}[t]{0.35\textwidth}
+$\underline{\mathsf{DualRegev.KeyGen(1^\lambda)}}$:
+\begin{enumerate}
+\item tirer $\rouge{s}$ et~$e$ \strong{petits}
+\item renvoyer~$(\rouge{s},(A,\cv{b}=A\rouge{s}+e))$
+\end{enumerate}\medskip
+$\underline{\mathsf{DualRegev.Enc(\cv{pk}, m)}}$:
+\begin{enumerate}
+\item tirer $\rouge{s'},e'$ et~$e''$ \strong{petits}
+\item $c_0=\rouge{s'}^\top A+e'^\top$
+\item $c_1=\rouge{s'}^\top b + e'' + m\qsurdeux$
+\item Renvoyer $(c_0,c_1)$
+\end{enumerate}\medskip
+$\underline{\mathsf{DualRegev.Dec(\rouge{s}, c_0,c_1)}}$:
+\begin{enumerate}
+\item $\mu = c_1-c_0\rouge{s}\bmod^{\pm} q$
+\item Renvoyer~$0$ si~$\abs{\mu}\le q/4$,
+\item Renvoyer~$1$ sinon.
+\end{enumerate}
+\end{minipage}}
+\only<3>{\begin{minipage}[t]{1em}~\end{minipage}\begin{minipage}[t]{0.58\textwidth}
+\begin{block}{Propriétés}
+Le schéma de chiffrement Dual-Regev:
+\medskip
+\begin{itemize}
+\item permet de chiffrer un seul bit,
+\bigskip
+\item est correct si la taille du bruit est bien choisie,
+\bigskip
+\item est sûr dans le modèle IND-CPA, sous l'hypothèse LWE.
+\end{itemize}\end{block}
+\bigskip
+\textit{Note : $y\bmod^{\pm}q=(y+q/2)\bmod q -q/2$ permet d'obtenir un reste entre $-q/2$ et $q/2$.}
+\end{minipage}}
+\end{frame}
+
+\begin{frame}{De Dual-Regev à ML-KEM}
+Kyber/ML-KEM est une optimisation à tout égard du schéma Dual-Regev.
+\medskip
+\begin{itemize}
+\item Remplacer LWE par MLWE permet de chiffrer~$n$ bits d'un coup et d'améliorer la complexité des algorithmes.
+\medskip
+\item Le schéma atteint la sécurité IND-CCA en appliquant la \alert{transformation de Fujisaki-Okamoto}.
+Le schéma devient alors un mécanisme d'encapsulation de clé (KEM), c'est à dire qu'on ne choisit plus le message chiffré :
+c'est une clé symétrique choisie par l'algorithme de chiffrement/encapsulation.
+\medskip
+\item les bits de poids faibles de~$c_0$ et~$c_1$ sont tronqués pour diminuer la taille du chiffré. L'erreur introduite est absorbée par l'erreur déjà présente.
+\end{itemize}
+\medskip
+ML-KEM est standardisé dans le FIPS-203 du NIST.
+\end{frame}
+
+\begin{frame}{La signature de Lyubashevsky, Fiat-Shamir avec rejet}
+\only<1-2>{
+\begin{minipage}[t]{0.3\textwidth}
+$\underline{\mathsf{Schnorr.KeyGen(1^\lambda)}}$:
+\begin{enumerate}
+\item tirer $\rouge{x}$
+\item renvoyer~$(\rouge{x},\cv{pk}=g^{\rouge{x}})$
+\end{enumerate}\medskip
+$\underline{\mathsf{Schnorr.Sign(\rouge{x}, m)}}$:
+\begin{enumerate}
+\item tirer $\rouge{r}$
+\item $c=H(m,g^\rouge{r})$
+\item $s = \rouge{r}+c\rouge{x}\bmod q$
+\item Renvoyer $\sigma=(c,s)$
+\end{enumerate}\medskip
+$\underline{\mathsf{Schnorr.Verif(\cv{pk}, \sigma, m)}}$:
+\begin{enumerate}
+\item Accepter si~$c=H(m, s\cv{pk}^{-c})$
+\end{enumerate}
+\end{minipage}
+\begin{minipage}[t]{0.24\textwidth}
+\raisebox{-5em}{
+\makebox{
+\begin{tabular}{|l|l|}
+\hline
+DL &LWE   \\
+\hline
+g & A \\
+$\rouge{x}$ & $\rouge{s}$\\
+$g^{\rouge{x}}$  & $A\rouge{s}+e$\\
+$r+c\rouge{x}$ & $w+c\rouge{s}$ \\
+$r,c\in\mathbb{Z}$ & $w\in\mathbb{Z}^n$,\\
+& $c\in\mathbb{Z}$\\
+\hline
+\end{tabular}
+}}
+\end{minipage}}
+\onslide<2->{\begin{minipage}[t]{0.435\textwidth}
+$\underline{\mathsf{Lyubashevsky.KeyGen(1^\lambda)}}$:
+\begin{enumerate}
+\item tirer $\rouge{\alt<6->{S}{s}}$ et~$\alt<6->{E}{e}$ \strong{petits}
+\item renvoyer~$(\rouge{\alt<6->{S}{s}},(A,\cv{\alt<6->{B}{b}}=A\rouge{\alt<6->{S}{s}}+\alt<6->{E}{e}))$
+\end{enumerate}\medskip
+$\underline{\mathsf{Lyubashevsky.Sign(\rouge{\alt<6->{S}{s}}, m)}}$:
+\begin{enumerate}
+\item \alt<6->{tirer $\rouge{Y}$ dans~$[-\gamma,\gamma]^{n\times k}$}{\alt<5->{{\color{bleu3}\strong{tirer $\rouge{y}$ dans~$[-\gamma,\gamma]^n$}}}{tirer $\rouge{y}$ \strong{petit}}}
+\item $c = H(m, \alt<5->{HB(A\rouge{\alt<6->{Y}{y}}\bmod q)}{\alt<4->{{\color{bleu3}\mathbf{HB(A\rouge{y} \bmod q)}}}{A\rouge{y} \bmod q}})$
+\item \alt<6->{$Z=\rouge{Y}+\rouge{S}c$}{$z = \rouge{y}+c\rouge{s}$}
+\only<5->{\alt<6->{\item recommencer si~$\lVert Z\rVert_\infty>\gamma'$}{\item {\color{bleu3}\strong{recommencer si~$\lVert z\rVert_\infty>\gamma'$}}}}
+\item Renvoyer $(c, \alt<6->{Z}{z})$
+\end{enumerate}\medskip
+$\underline{\mathsf{Lyubashevsky.Verif(A,\cv{b}, (c,\alt<6->{Z}{z}))}}$:
+\begin{enumerate}
+\item Rejeter si\alt<6->{~$\lVert Z\rVert_\infty>\gamma'$}{\alt<5->{\strong{{\color{bleu3}~$\lVert z\rVert_\infty>\gamma'$}}}{~$z$ est \strong{grand}}}
+\item Accepter si~$c=H(m, \alt<5->{HB(A\alt<6->{Z}{z}-\cv{\alt<6->{B}{b}}c)}{\alt<4->{{\color{bleu3}\mathbf{HB(Az-\cv{b}c)}}}{Az-\cv{b}c}})$
+\end{enumerate}
+\end{minipage}}
+\only<3->{\begin{minipage}[t]{1em}~\end{minipage}\begin{minipage}[t]{0.52\textwidth}
+\begin{block}{\alt<6>{Propriétés}{\alt<4-5>{Problèmes et propriétés}{Problèmes}}}
+La signature telle que définie :
+\medskip
+\begin{itemize}
+\alt<4->{\item est correcte,\begin{itemize}\item HB désigne les bits de poids fort.\end{itemize}}{\item n'est pas correcte,
+\begin{itemize}
+\item $Az-\cv{b}c = A\rouge{y}-ec\approx A\rouge{y}$
+\end{itemize}}
+\bigskip
+\alt<5->{\item ne fait pas fuiter la clé secrète,\begin{itemize}\item le schéma est ZK, conditionné aux~$z$ acceptés.\end{itemize}}{\item fait fuiter la clé secrète à chaque signature.
+\begin{itemize}
+\item $z$ étant petit, il dépend encore du secret. En d'autres termes, le schéma n'est pas ZK !
+\end{itemize}}
+\bigskip
+\alt<6>{\item est EU-CMA sous SIS et LWE.}{\item peut être forgée,
+\begin{itemize}
+\item $c$ est un petit entier : il est prédictible !
+\end{itemize}}
+\end{itemize}\end{block}
+\vfill
+\end{minipage}}
+
+\end{frame}
+
+\begin{frame}{De Lyubashevsky à ML-DSA}
+L'amélioration principale de ML-DSA consiste à utiliser MLWE :
+\medskip
+\begin{itemize}
+\item La complexité de l'algorithme s'améliore,
+\medskip
+\item $c$ étant un polynôme, il n'est plus prédictible et il n'y a pas besoin d'utiliser des matrices~$S$ et~$Y$ mais seulement des vecteurs~$s$ et~$y$.
+\end{itemize}
+\bigskip
+ML-DSA est standardisé dans le FIPS-204 du NIST.
+\end{frame}
+
+%\begin{itemize}
+%\item \strong{Clé secrète} : $S \in \{-d, \dots, 0,\dots, d \}^{m\times k}$.
+%\item \strong{Clé publique} : les matrices ~$A\in \mathbb{Z}_q^{n\times m}$ et $T = A \cdot S$.
+%\item Signature d'un message~$m$: 
+%\[y \in [-\beta, \beta]\]
+%\[c = H(Ay|| m)\]
+%\[z = Sc + y\]
+%\only<2>{\begin{center}
+%  \alert{Problème de distribution !}
+%\end{center}}
+%\only<3>{\begin{center}
+% Etape de rejet
+%\end{center}}
+%\item Vérification :
+%\[ c = H(Az - Tc, m) \]
+%\only<3>{\begin{center}
+%Vérification que $z$ n'est pas trop grand
+%\end{center}} 
+%\end{itemize}
+%\begin{enumerate}
+%  \item Vérifier que la signature est correcte.
+%  \item Montrer que si un attaquant sait résoudre SIS, il peut retrouver le secret $S$.
+%  \item Montrer que si on a à notre disposition un grand nombre de signatures avec le même $c$, on peut retrouver le secret $S$.
+%\end{enumerate}
+%\end{frame}
+
+
+% \begin{frame}{Fonction de hachage de Ajtai}%<<<
+
+% \begin{block}{}
+% Paramètre : une matrice~$A \in (\mathbb{Z}/q)^{n\timesm}$.
+% \begin{itemize}
+% \item Domaine: vecteurs~$\acco{0,1}^m$.
+% \item Fonction de hachage: $H(x) = A\cdotx \in [0,q-1[^{n}$.
+% \end{itemize}
+% \end{block}
+% \begin{itemize}
+% \item
+% Cette fonction résiste aux collisions sous l'hypothèse SIS.
+% \begin{preuve}
+% Soient~$x, y$ tels que~$H(x) = H(y)$. Alors $H(x-y) = 0 \pmod{q}$.
+% \item Le vecteur~$x-y$ est à coefficients dans~${-1,0,1}$, donc court :
+% $\norm{x-y} \le √{m}$.
+% \item C'est donc une solution du problème SIS correspondant.
+% \end{preuve}
+% \item Complexité :
+% \begin{itemize}
+% \item Coût d'un hachage : une multiplication matrice $\times$ vecteur,
+% $O(mn)$.
+% \item Taille du paramètre : $O(mn)$.
+% \item Pour 100 bits de sécurité, il faut un paramètre de $500$~kilobits.
+% \end{itemize}
+% \end{itemize}
+% \end{frame}%>>>
+% \begin{frame}{Le problème Learning With Errors (LWE) (Regev 2005)}%<<<
+% \begin{itemize}
+% \item Secret : $s \in (\mathbb{Z}/q)^n$.
+% \item Public : $m$ échantillons : $(a_i, b_i)$, où~$a_i \in (\mathbb{Z}/q)^n$
+% est uniformément aléatoire
+% et~$b_i \approx a_i\cdot s$.
+% \begin{itemize}
+% \item Plus précisément, $b_i = a_i \cdot s + \varepsilon_i$,
+% où $\varepsilon_i$ suit une distribution gaussienne.
+% \end{itemize}
+% \end{itemize}
+
+% \begin{block}{}
+% \begin{itemize}
+% \item \alert{Problème calculatoire :} retrouver le secret~$s$.
+% \item \alert{Problème décisionnel :} dire si les~$(a_i, b_i)$ sont des
+% échantillons LWE ou uniformément aléatoires.
+% \end{itemize}
+% \end{block}
+% \end{frame}%>>>
+% % \begin{frame}{Le problème \textit{Learning With Errors} (Regev 2005)}%<<<
+% % \begin{itemize}
+% % \item Problème décisionnel : un système d'équations linéaires approchées
+% % \begin{eqnarray*}
+% % a_{1,1} \S{s_1} + \cdots + a_{1,n} \S{s_n} &\approx& b_1 \pmod{q}\\
+% % &\cdots&\\
+% % a_{m,1} \S{s_1} + \cdots + a_{m,n} \S{s_n} &\approx& b_m \pmod{q}
+% % \end{eqnarray*}
+% % \vskip -2ex
+% % \hfill ($a_{i,j}$ et $b_i$ connus, $\S{s_j}$ inconnus)\\
+% % \medskip
+% % 
+% % a-t-il une solution~$\S{(s_1, \cdots, s_n)}$ ?
+% % \item Problème calculatoire : retrouver une solution~$(s_1, \cdots, s_n)$.
+% % \item Les deux versions sont équivalentes.
+% % \item Paramètres du problème :
+% % \begin{itemize}
+% % \item dimension~$n$,
+% % \item module~$q$,
+% % \item distribution des erreurs.
+% % \end{itemize}
+% % \end{itemize}
+% % \end{frame}%>>>
+% \begin{frame}{LWE comme problème de réseau}%<<<
+% \begin{itemize}
+% \item Secret: un vecteur (colonne) $\mathbf s \in (\mathbb{Z}_q)^n$.
+% \item Public: une matrice~$\mathbf A \in (\mathbb{Z}_q)^{m \times n}$
+% et le vecteur~$\mathbf b = \mathbf A \cdot \mathbf s + \mathbf e$.
+% \begin{itemize}
+% \item Soit~$L$ le réseau engendré par les colonnes de~$ \mathbf A$.
+% \end{itemize}
+% \item Problème calculatoire : trouver un point de~$L$ proche du vecteur~$\mathbf b$.
+% \item Problème décisionnel : décider si~$\mathbf b$ est proche de~$L$.
+% \end{itemize}
+
+% \picbox{.45\hsize}{figures/blur}{Réseau bruité} \hfil $↔$ \hfil
+% \begin{minipage}{.45\hsize}
+% {\color{bleu2}\hrule width .8\hsize height 13ex}\par
+% \vskip 2ex
+% distribution uniforme
+% \end{minipage}
+% \end{frame}%>>>
+% % \begin{frame}\frametitle{LWE comme problème de réseau}%<<<
+% % Avec les notations précédentes :
+% % \begin{itemize}
+% % \item Il existe~$\P{N_i} \in \mathbb{Z}$ et~$\P{\varepsilon_i} \approx 0$ tels que
+% % $a_{m,1} \S{s_1} + \cdots + a_{m,n} \S{s_n} = b_m + \P{N_i} q + \P{\varepsilon_i}$.
+% % \item On définit la matrice~$A = (a_{i,j})$
+% % et les vecteurs (colonnes) $B = (b_i)$, $S = (s_j)$, $\varepsilon = (\varepsilon_i)$,
+% % $N = (N_i)$.
+% % \item Les équations $∑ a_{i,j} s_j + \varepsilon_i = b_i + N_i q$
+% % se mettent sous forme matricielle~$B = A S + q N + \varepsilon$.
+% % \item Soit~$\ro L \subset \mathbb{Z}^m$ le réseau engendré par les colonnes de la
+% % matrice~$A$ et par la matrice~$q\cdot\mathrm{Id}_m$.
+% % \item Alors~$A S + q N$ est un vecteur de~$\ro L$ et \alert{proche} de~$B$.
+% % \begin{itemize}
+% % \item LWE (calculatoire) est donc un cas particulier du problème du
+% % vecteur proche.
+% % \item Par rapport au cas général, on a en plus une
+% % garantie sur la distribution de l'erreur~$\varepsilon = \mathrm{d} (B, \ro L)$.
+% % \end{itemize}
+% % \end{itemize}
+% % \end{frame}%>>>
+
+% \begin{frame}\frametitle{Chiffrement de Regev}%<<<
+% \begin{block}{}
+% \begin{itemize}
+% \item Clé secrète : ~$\mathbf s \in (\mathbb{Z}_q)^n$, un vecteur ligne dont les coefficients sont générés aléatoirement selon une gaussienne discrète.
+% \item Clé publique : $\mathbf A ← (\mathbb{Z}_q)^{n\timesm}$, $\mathbf b = \mathbf s \mathbf A + \mathbf e$ où $\mathbf e$~ est un vecteur ligne dont les coefficients sont générés aléatoirement selon une gaussienne discrète.
+% \item Chiffrement de~$\mu \in \acco{0,1}$:
+% $(\mathbf u, v) = (\mathbf A \mathbf r, \mu  \lfloor\frac{q}{2}\rfloor + \mathbf b \mathbf r)$ où $\mathbf r \in (\mathbb{Z}_q)^m$ est un vecteur colonne dont les coefficients sont aléatoires dans $\{0,1\}$.
+% \item Déchiffrement de~$(\mathbf u, v)$: $ v - \mathbf s \mathbf u% = b \frac{q}{2} + \varepsilon R 
+% \approx \mu 
+% \lfloor\frac{q}{2}\rfloor$.
+% \end{itemize}
+% \end{block}
+% \begin{itemize}
+% \item Sécurité sémantique équivalente au problème LWE.
+% \item Dimensionnement en pratique : $n,m \approx 700$.
+% % \item Clé publique de taille $O(mn)$.
+% % \item Chiffrement (et déchiffrement) : $O(mn)$.
+% \end{itemize}
+% % \begin{itemize}
+% % \item \alert{Clé publique}: un réseau~$L \subset \mathbb{Z}^n$.
+% % \item \alert{Clé secrète}: une forme linéaire~$f: \mathbb{Z}^n → \mathbb{Z}$
+% % telle que~$f(L) \subset N \mathbb{Z}$ pour un certain entier~$N$.
+% % \begin{itemize}
+% % \item En pratique, c'est simplement une matrice ligne~$(f_1, \cdots, f_n)$.
+% % \end{itemize}
+% % \medskip
+% % \item \alert{Chiffrement} d'un entier~$m \in \mathbb{Z}$:
+% % $E(m) = m + $ (un point de~$L$) + (erreur).
+% % \medskip
+% % \item \alert{Déchiffrement}: $D(c) = f(c) \pmod{N}$.
+% % \begin{itemize}
+% % \item $f(m) = m$;
+% % \item $f(\textrm{point de~$L$}) = 0 \pmod{N}$;
+% % \item $f(\textrm{erreur})$~est petit.
+% % \end{itemize}
+% % \end{itemize}
+% \begin{exampleblock}{}
+% Trouver une condition sur $\mathbf e$ et $\mathbf r$ pour que ce schéma soit correct. En déduire une condition sur $q, m$ et $\sigma$ (écart-type de la distribution de $\mathbf e$)
+% \end{exampleblock}
+% \end{frame}%>>>
+
+% \begin{frame}
+  
+% \end{frame}
+
+
+% \subsection{Réseaux idéaux}%<<<2
+% \begin{frame}{Réseaux circulants}%<<<
+% \begin{itemize}
+% \item Les clés publiques sont des matrices de réseaux, donc de taille
+% \alert{quadratique}~en~$n$.
+% \item Certaines matrices peuvent être représentées de façon plus
+% compactes, par exemple les \alert{matrices circulantes} :
+% \[ A = \smat{a_0 & a_1 & \cdots & a_{n-1}\\
+%   a_1 & a_2 & & a_0 \\
+%   \hdots & & ⋱ & \hdots \\
+%   a_{n-1} & a_{n-2} & ⋯ & a_0}. \]
+% \begin{itemize}
+% \item Soit $X = \def\arraystretch{.9}\mat{
+%   0&1&0&⋯&0\\
+%   \smash{\hdots}&\smash{⋱}&\smash{⋱}&\smash{⋱}&\smash{\hdots}\\
+%   \smash{\hdots}& &\smash{⋱}&\smash{⋱}&0\\
+%   0&⋯&⋯&0&1\\
+%   1&0&⋯&0&0}$, alors on peut écrire
+% \[ A = a_0 + a_1 X + \cdots + a_{n-1} X^{n-1} \quad\text{et}\quad X^n = 1. \]
+% \end{itemize}
+% \item Autrement dit, un réseau circulant est engendré par un élément de
+% l'anneau de polynômes $\mathbb{Z}[X] / (X^n -1)$.
+% \end{itemize}
+% \end{frame}%>>>
+% \begin{frame}{Réseaux idéaux}%<<<
+% \begin{itemize}
+% \item Soit~$K = ℚ[x]/(f(x))$, où $f$~est un polynôme irréductible de
+% degré~$n$.
+% \begin{itemize}
+% \item Pour simplifier les calculs modulo~$f(x)$,
+% on choisit habituellement~$f(x) = x^{2^k} + 1$.
+% \end{itemize}
+% \item Le corps~$K$ contient l'anneau~$\mathbb{Z}[x]$ :
+% c'est l'ensemble des éléments~$a_0 + a_1 x \cdots + a_{n-1} x^{n-1}$,
+% où les $a_i$ sont \alert{entiers}.
+% \begin{itemize}
+% \item Par conséquent, $\mathbb{Z}[x]$~est un \alert{réseau} de~$\mathbb{R}^n$.
+% \item Plus généralement, tout \alert{idéal} de~$\mathbb{Z}[x]$ est un réseau
+% de~$\mathbb{R}^n$.
+% \end{itemize}
+% \item Un idéal principal~$(a)$ de~$\mathbb{Z}[X]$ peut être représenté
+% par le polynôme~$a$.
+% \begin{itemize}
+% \item Cette représentation a donc une taille~$n$ (et non~$n^2$).
+% \end{itemize}
+% \end{itemize}
+% \end{frame}%>>>
+
+% \begin{frame}{Le problème Ring-LWE}%<<<
+% \begin{block}{}
+% \begin{itemize}
+% \item Paramètre : un anneau~$R$, de rang~$n$ sur~$\mathbb{Z}$.
+% \item Secret: un élément~$s \in R/q$.
+% \item Public: un élément~$a \in R/q$, et~$b = a s + \varepsilon$,
+% où~$\varepsilon \in R/q$ est « petit ».
+% \end{itemize}
+% \end{block}
+% \begin{itemize}
+% \item Problème calculatoire : étant donnés~$(a, b)$, trouver~$s$.
+% \item Problème décisionnel : décider si~$(a,b)$ est un échantillon
+% Ring-LWE ou uniforme dans~$(R/q) \times (R/q)$.
+% \end{itemize}
+
+% \begin{alertblock}{}
+% Le problème Ring-LWE est en principe \strong{plus faible}
+% (car moins général) que le problème LWE.
+% \end{alertblock}
+% \begin{itemize}
+% \item Pour certains paramètres, il existe des attaques tirant parti
+% de la structure multiplicative (Cramer-Ducas-Peikert-Regev, 2016).
+% \item Il reste possible (pour l'instant ?) de construire des paramètres
+% non affectés par cette attaque.
+% \end{itemize}
+% \end{frame}%>>>
+% % \begin{frame}\frametitle{Réseaux idéaux}%<<<
+% % \begin{itemize}
+% % \item Représenter un réseau de dimension~$n$ se fait en donnant sa
+% % matrice, ce qui représente $n^2$~coefficients
+% % et donc une taille de clé $O(n^2)$, où $n \approx 5 00$ par exemple.
+% % \item Il est possible de faire plus compact si la matrice a une
+% % structure supplémentaire : par exemple
+% % \[ L = \smat{a_1 & a_2 & \cdots & a_n\\ a_n & a_1 & \cdots & a_{n-1} \\  & ⋱ & ⋱\\
+% % a_{2} & a_3 & \cdots & a_1}
+% % \text{ vérifie } PL = L P, \text{ avec }
+% % P = \smat{0 & \cdots & 0 & 1\\1 &  & 0 & 0\\ & ⋱ & & \hdots\\ 0 &  & 1 & 0}.
+% % \]
+% % \item Un réseau engendré par une matrice vérifiant une relation de ce
+% % type est un \alert{réseau idéal} ; il est possible de le représenter
+% % par $O(n)$ coefficients.
+% % \begin{exampleblock}{}
+% % Dans le cas ci-dessus, les $n$ coefficients~$a_1, \cdots, a_n$ suffisent.
+% % \end{exampleblock}
+% % \medskip
+% % 
+% % \item Les problèmes sur les réseaux idéaux sont des restrictions
+% % des problèmes généraux: par exemple \strong{Ring-LWE} est la restriction
+% % de LWE.
+% % \item On ne sait pas si les problèmes de réseaux idéaux sont plus faciles à
+% % résoudre que les problèmes généraux.
+% % \end{itemize}
+% % \end{frame}%>>>
+% \begin{frame}\frametitle{Le cryptosystème NTRU}%<<<
+% (Hoffstein, Pipher, Silverman 1996)
+% \begin{block}{}
+% \begin{itemize}
+% \item Paramètres : deux nombres premiers~$p ≪ q$ et un entier~$n$. (Tous
+% les calculs sont effectués modulo~$X^n-1$.
+% \item Clé secrète : deux polynômes~$f, g$ modulo~$X^n-1$ à petits
+% coefficients, avec $f$ inversible modulo~$p$ et modulo~$q$.
+% \item Clé publique : le polynôme~$h = g/f \pmod{X^n-1}$.
+% \item Chiffrement de~$m$ : $r$ aléatoire, $c = p r h + m \pmod{q}$.
+% \item Déchiffrement de~$c$ :
+% \begin{itemize}
+% \item Calcul du polynôme $y = c f = p r g + m f \pmod{q}$.
+% \item Puisque $g, f$ ont de petits coefficients,
+% il est probable que l'égalité soit vraie sans le modulo~$q$.
+% \item On a alors~$y = m f \pmod p$.
+% \item On trouve $m = f^{-1} y \pmod{p}$.
+% \end{itemize}
+% \end{itemize}
+% \end{block}
+% \end{frame}%>>>
+% \begin{frame}\frametitle{NTRU comme problème de réseaux}%<<<
+% Cryptanalyse d'un chiffré NTRU $c = p r h + m \pmod{q}$ :
+% \begin{itemize}
+% \item Trouver le vecteur~$y$ correct revient à trouver un polynôme~$F$
+% à petits coefficients et tel que les coefficients de~$c F \pmod{q}$
+% soient également petits.
+% \item Autrement dit, deux polynômes~$F, G$ tels que les coefficients
+% de~$(c F + q G, F)$ soient petits.
+% \item Or :
+% \[ \mat{c F + q G\\F} = \underbrace{\mat{c & q \cdot \mathrm{Id}_n \\
+%   \mathrm{Id}_n & 0}}_{A} \mat{F\\G}. \]
+% \item Autrement dit, un vecteur court du réseau engendré
+% par les colonnes de la matrice~$A$ (de dimension~$2n \times 2n$).
+% \bigskip
+% \item Ordre de grandeur : $n = 439$, $q = 2\,048$, $p = 3$ pour
+% $128$~bits de sécurité. [Hoffstein, Pipher, Schanck, Silverman, Whyte,
+% Zhang 2017].
+% \end{itemize}
+% \end{frame}%>>>
+
+
+
+\section{Techniques de cryptanalyse}%<<<2
+%\begin{frame}\frametitle{Etude de sécurité}
+%  Dans le TD, nous avons choisi des paramètres $m,n,q,\beta$ pour que le schéma soit correct. Mais la sécurité est aussi un aspect important à considérer.
+%    \begin{exampleblock}{}
+%    Comment les choisir concrètement pour être sûrs qu'on ne peut pas les attaquer?
+%  \end{exampleblock}
+%  Quelles sont les attaques?
+%  \pause
+%\begin{itemize}
+%  \item Attaque par force brute, on peut énumérer tous secrets possibles. 
+%  \item Beaucoup plus efficace: attaque par réduction de réseaux.
+%\end{itemize}
+%\end{frame}
+
+\begin{frame}{Relier SIS et SVP}
+On dispose d'une instance SIS : $A$.
+
+On définit le réseau euclidien par l'équation suivante :
+\[\Lambda_q^\bot(A) = \left\{ x \| Ax = 0 \bmod q\right\}.\]
+
+\begin{enumerate}
+\item Est-ce bien un réseau ?
+\item Comment déterminer $n$ vecteurs $u_1,\dots,u_n$ appartenant à ce réseau ?
+\end{enumerate}
+Résoudre SIS revient alors à chercher un vecteur suffisamment court dans ce réseau (pas forcément le plus court !).
+\end{frame}
+
+\begin{frame}{Kannan: relier LWE et SVP}
+On dispose d'une instance LWE : $(A, b)$ où $b = As + e \bmod q$ pour $s$ et $e$ des vecteurs secrets à petits coefficients.\\
+
+  On définit le réseau euclidien par l'équation suivante.
+\[\Lambda_{A,b,q} = \left\{ (x,y,w) \ | \ x + Ay - bw = 0 \bmod q\right\}.\]
+
+\begin{enumerate}
+  \item Est-ce bien un réseau?
+  \item Vérifier que $(e, s, 1)$ appartient à ce réseau.
+  \item Montrer que la base $ B = \begin{pmatrix}
+    qI &A&b\\
+    0 & - I& 0\\
+    0&0&1\\
+  \end{pmatrix}$ génère ce réseau.
+  \item Montrer que si on sait résoudre le Short Vector Problem (SVP) vu au début du cours, on sait résoudre LWE.
+\end{enumerate}
+\pause
+Les planches suivantes montrent comment résoudre SVP sur une matrice arbitraire $B$. Gardons en tête que pour LWE, la base $B$ est celle définie en question 3. Nous allons y revenir.
+
+\end{frame}
+
+\begin{frame}\frametitle{Etude de sécurité}
+Nous allons étudier concrètement la sécurité du problème SVP en étudiant les algorithmes qui l'attaquent.
+
+  \begin{block}{Outils cryptanalytiques : réduction de réseau}
+    A quel point il est difficile de passer d'une mauvaise base à une bonne base ou de retrouver un vecteur court?
+  \end{block}
+
+\end{frame}
+
+
+\begin{frame}\frametitle{Etude de sécurité}
+
+\begin{itemize}
+  \item Il est possible de ramener la sécurité des problèmes \strong{SIS} et \strong{LWE} à des instances particulières de SVP (short vector problem).
+  \item Les meilleures techniques de cryptanalyse aujourd'hui étudient la sécurité du SVP sous-jacents.
+\end{itemize}
+
+Nous allons étudier concrètement la sécurité du problème SVP. 
+
+  \begin{block}{Outil cryptanalytique : réduction de réseau}
+    Résoudre SVP revient à passer d'une mauvaise base à une bonne base. \\
+
+    A quel point il est difficile de passer d'une mauvaise base à une bonne base?
+  \end{block}
+
+  \begin{itemize}
+  \item Orthogonalisation
+  \item Algorithme LLL
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Forme normale}%<<<
+
+\begin{block}{}
+Tout réseau a une unique base dont la matrice est triangulaire
+supérieure.
+
+Cette matrice est calculable en un temps polynomial (forme échelon).%\liencours{Cours « Algèbre linéaire »}
+\end{block}
+
+C'est la « pire » base possible pour le réseau~$L$ :
+\begin{itemize}
+\item elle est en général éloignée de son orthogonalisée,
+\item d'un point de vue cryptanalytique : elle est accessible à tout
+adversaire.
+\end{itemize}
+\end{frame}%>>>
+% \begin{frame}{Déterminant}%<<<
+% \begin{block}{}
+% Soient~$(u_1, \cdots, u_n)$ et~$(v_1, \cdots, v_n)$ deux bases d'un même
+% réseau~$Λ$.
+
+% Alors~$\abs{\det(u_i)} = \abs{\det(v_i)}$.
+% \end{block}
+% \begin{preuve}
+% En effet, on passe des~$(u_i)$ aux~$(v_i)$ par une matrice~$P$
+% inversible dans~$\mathbb{Z}$, et donc telle que~$\det P = ±1$.
+% \end{preuve}
+% \begin{itemize}
+% \item Ce nombre s'appelle le \alert{déterminant} (ou
+% (co)-volume) du réseau~$Λ$.
+% \item On le note~$\det Λ$ ; il mesure le volume d'un parallélogramme
+% fondamental du réseau.
+% \end{itemize}
+% \begin{block}{Théorème (Minkowski)}
+% Il existe un vecteur~$v \in Λ$, $v ≠ 0$
+% tel que $\norm{v}_2 \le √n \cdot (\det Λ)^{1/n}$.
+% \end{block}
+% \begin{itemize}
+% \item On note~$\lambda_1(Λ)$ la norme du plus court vecteur non nul de~$Λ$.
+% \end{itemize}
+% \end{frame}%>>>
+
+\begin{frame}\frametitle{Orthogonalisation de base}%<<<
+\vskip -2ex
+\begin{block}{Théorème (Gram-Schmidt)}
+Soit~$(u_i)$ une base de~$\mathbb{R}^n$. Il existe une unique base~$(v_i)$
+orthogonale et telle que chaque~$v_i$ soit une combinaison linéaire
+\strong{à coefficients rationnels} $\lambda_1 u_1 + \cdots + \lambda_{i-1} u_{i-1} + u_i$.
+\end{block}
+
+\begin{itemize}
+\item Autrement dit :
+\begin{itemize}
+\item $v_1 = u_1$;
+\item $v_2 = u_2 + \lambda_{2,1} u_1$;
+\item $\dots$
+\end{itemize}
+
+\begin{center}\begin{tikzpicture}[x=-5mm,y=5mm]
+\draw[draw=white] (-4,0)-- (5,1.6) {}; % bounding box
+\draw[thick,->,draw=bleu3] (0,0) -- (2,1)
+  node[left] {\color{bleu3}$u_1$\only<2->{\color{rouge3} $= v_1$}};
+\draw[thick,->,draw=bleu3] (0,0) -- (0,2)
+  node[left] {\color{bleu3}$u_2$};
+\visible<2->{
+\draw[dashed,draw=rouge3] (-2,1) -- (2,3);
+}\visible<3->{
+\draw[thick,->,draw=rouge3] (0,0) -- (-.8,1.6)
+  node[above right] {\color{rouge3} $v_2=u_2-{\color{mauve3}\frac{2}{5}} u_1$};
+\draw[thick,draw=rouge3] (.2,.1) -- (.12,.26) -- (-.08,.16);
+}
+\end{tikzpicture}\end{center}
+\item L'orthogonalisation est facilement calculable : $v_1 = u_1$, $v_2 =
+u_2 - \frac{u_2\cdot u_1}{\norm{u_1}^2} u_1$, ...
+\item Les~$v_i$ n'ont aucune raison d'appartenir au réseau engendré par
+les~$u_i$.
+\item Si la base de départ est « mauvaise » (éloignée de son
+orthogonalisée), alors la suite des~$\abs{v_i}$ décroît rapidement.
+\end{itemize}
+
+\end{frame}%>>>
+\begin{frame}{Orthogonalisation sur les entiers}%<<<
+
+\begin{itemize}
+\item Obtenir l'orthogonalisation est impossible dans le cas des réseaux puisque \alert{nous ne pouvons faire que des combinaisons entières}. Nous sommes obligés de relâcher la définition d'une bonne base vers de la "quasi orthogonalité".
+\begin{block}{Quasi-orthogonalité}
+  Les vecteurs d'une base quasi orthogonalé ont entre eux des
+produits scalaires~$\langle v_i , v_j \rangle$ faibles, comparés aux
+normes~$\norm{v_i}^2$, i.e. \[|\langle v_i, v_j \rangle| \leq \frac{||v_i||^2}{2}.\]
+\end{block}
+\end{itemize}
+\end{frame}
+\begin{frame}{Comment arriver à une base "quasi orthogonale"}
+On s'inspire de l'algorithme de Gram-Schmidt.
+\begin{itemize}
+\item En ajoutant à $v_2$ un multiple \alert{entier} de~$v_1$, on peut
+garantir que~$\abs{v_1 \cdot v_2} \le \frac 12 \norm{v_1}^2$ :
+\begin{center}\begin{tikzpicture}[x=-5mm,y=5mm]
+\draw[draw=white] (-4,0)-- (5,1.6) {}; % bounding box
+\draw[thick,->,draw=bleu3] (0,0) -- (2,1)
+  node[left] {\color{bleu3}$u_1$\only<3->{\color{rouge3} $= v_1$}};
+\draw<1,3>[thick,->,draw=bleu3] (0,0) -- (1,2.5)
+  node[left] {\color{bleu3}$u_2$};
+\draw[dashed,draw=rouge3] (-4,0) -- (6,5);
+% (-1.8, 1.1) ± (-.08, .16)
+\visible<2>{
+\draw[->,thin,draw=mauve2] (0,0) -- (-3,0.5);
+\draw[->,thin,draw=mauve2] (0,0) -- (-1,1.5);
+\draw[->,thin,draw=mauve2] (0,0) -- ( 1,2.5);
+\draw[->,thin,draw=mauve2] (0,0) -- ( 3,3.5);
+}\visible<3>{
+\draw[draw=rouge3,thick] (-1.88,1.26) -- (-1.72, 0.94)
+% (.2, 2.1) ± (.08, .16)
+  (0.12, 2.26) -- (0.28, 1.94);
+\draw[->,thick,draw=rouge3] (0,0) -- (-1,1.5)
+  node[above right] {\color{rouge3} $v_2 = u_2 - u_1$};
+}
+\end{tikzpicture}\end{center}
+\item Si $v_2$ est plus court que~$v_1$, on peut échanger~$v_1$ et~$v_2$.
+\end{itemize}
+
+\end{frame}%>>>
+\begin{frame}{L'algorithme de Gauss}%<<<
+
+\begin{block}{}
+Données : une base~$(u_1,u_2)$
+\begin{enumerate}
+\item $(v_1,v_2) = (u_1,u_2)$
+\item si $||v_1|| > ||v_2||$: échanger $v_1$ et $v_2$
+\item $\lambda =\left\lceil \frac{v_1\cdot v_2}{||v_1||^2}\right\rfloor$
+\item $
+  \begin{pmatrix}
+  v_1\\
+ v_2
+  \end{pmatrix} =   \begin{pmatrix}
+  1 & 0\\
+  -\lambda & 1\\
+  \end{pmatrix}  \begin{pmatrix}
+  v_1\\
+  v_2
+  \end{pmatrix} 
+$
+\item Si $||v_1|| > ||v_2||$: échanger $v_1$ et $v_2$ et aller à l'étape 3.
+\item Retourner $(v_1,v_2)$
+\end{enumerate}
+\end{block}
+\begin{itemize}
+  \item Terminaison: les normes décroissent strictement
+  \item Quand l'algorithme s'arrête, on a $||v_1|| < ||v_2||$ et \[|v_1\cdot v_2| \leq \frac{||v_1||^2}{2}\].
+  %\item Amélioration: $||v_1|| < c||v_2||$  pour $c>1$.
+
+\end{itemize}
+
+
+\end{frame}%>>>
+
+\begin{frame}{Exemple: application de l'algorithme de Gauss pour réduire le réseau $B = \begin{pmatrix}
+  -4 & - 6\\
+  20 & 16
+\end{pmatrix}$}
+  
+\end{frame}
+
+\begin{frame}{L'algorithme LLL (Lenstra, Lenstra, Lowász 1982)}%<<<
+
+\begin{block}{}
+Données : une base~$(v_i)$, un réel~$c > 1$.
+\begin{enumerate}
+\item Tant que la base~$(v_i)$ n'est pas réduite :
+\item \hskip 1em Pour tous~$1 \le i < j \le n$:
+\item \hskip 2em Remplacer~$v_j$ par~$v_j - n_{i,j} v_j$ pour garantir
+  $\abs{v_i\cdot v_j} \le \frac 12 \norm{v_i}^2$.
+\item \hskip 1em Calculer l'orthogonalisée~$(v'_i)$.
+\item \hskip 1em S'il existe~$i$ tel que~$\norm{v'_i} > c
+\norm{v'_{i+1}}$:
+\item \hskip 2em Échanger~$v_i$ et~$v_{i+1}$ et retourner en 1.
+\item Renvoyer~$(v_1, \cdots, v_n)$.
+\end{enumerate}
+\end{block}
+
+
+\begin{itemize}
+\item L'algorithme LLL est \strong{déterministe}.
+\item Il termine en un temps \strong{polynomial} (admis).
+\item Le premier vecteur~$v_1$ renvoyé est \alert{court, mais pas trop} :
+\[ \norm{v_1} \le f(c)^{n-1}\, \lambda_1(L). \]
+\vskip -1.5ex
+% \begin{itemize}
+% %\item (optimalement, on peut obtenir~$f(c) = 2/√3$ pour~$c \approx 1$).
+% \end{itemize}
+\end{itemize}
+\end{frame}%>>>
+
+\begin{frame}{BKZ, généralisation de LLL}
+\begin{block}{block Korkine Zolotarev (Schnorr, Euchler 1991)}
+On remplace la réduction de Gauss dans LLL par un algorithme (appelé oracle) résolvant SVP en dimension~$\beta$.
+\end{block}
+\begin{minipage}[t]{0.48\textwidth}
+\begin{center}
+\raisebox{-10em}{\makebox{
+\begin{tikzpicture}[>=latex',line width=.7pt,scale=0.8]
+  \draw[->] (0,0) -- (6,0) node[right] {temps};
+  \draw (1,2pt) -- (1,-2pt) node[anchor=north] {polynomial};
+  \draw (5,2pt) -- (5,-2pt) node[anchor=north] {exponentiel};
+  \draw[->] (0,0) -- (0,5) node[above] {vecteur};
+  \draw (2pt,1) -- (-2pt,1) node[anchor=east] {court};
+  \draw (2pt,4) -- (-2pt,4) node[anchor=east] {long};
+ 
+  \draw (1, 4) node[anchor=south] {LLL} -- (5, 1) node[anchor=north] {BKZ$_n$} ;
+
+\only<2->{
+  \draw[rouge3, dashed] (-2pt, 2) node[anchor=east]{LWE} -- (3.65,2) node[anchor=south west]{BKZ$_\beta$};
+  \draw[rouge3, dashed] (3.65, -2pt) node[anchor=north]{?} -- (3.65, 2);
+}
+ 
+\end{tikzpicture}
+}}
+\end{center}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+\pause
+\pause
+Champ de recherche encore très actif :
+\begin{itemize}
+\item Optimisations théoriques de l'algorithme
+\medskip
+\item Améliorations de l'oracle SVP, qui procède par énumération ou par criblage
+\medskip
+\item Implémentations plus efficaces
+\medskip
+\item Meilleure attaque quantique actuellement : BKZ avec oracle quantique
+\end{itemize}
+\end{minipage}
+
+
+\end{frame}
+% \begin{frame}{Algorithmes par énumération}%<<<
+% \begin{itemize}
+% \item L'ensemble des vecteurs~$v$
+% tels que~$\norm{v} \le √n \cdot (\det Λ)^{1/n}$ contient toujours
+% un vecteur le plus court du réseau.
+% % \item Si~$v = (v_1, \cdots, v_n)$ vérifie~$\norm{v}^2 \le R^2$
+% % alors~$v_1^2 \le R^2$ et~$\norm{(v_2, \cdots, v_n)} \le R^2 - v_1^2$.
+% \bigskip
+% \item Algorithme de complexité \strong{$O(2^{n^2})$ (surexponentielle)}.
+% \begin{itemize}
+% \item Utilisable en dimension très basse (et utilisé par l'algorithme BKZ).
+% \item Amélioration en grande dimension : $O(n^{n/(2e)} = 2^{n\log
+% n/(2e)})$ (Kannan, Fincke-Pohst 1983).
+% \end{itemize}
+% \end{itemize}
+% \end{frame}%>>>
+% \begin{frame}\frametitle{Algorithmes combinatoires}%<<<
+% \begin{itemize}
+% \item L'énumération des vecteurs de petites coordonnées trouve un vecteur
+% court en un temps sur-exponentiel $2^{O(n^2)}$.
+% \item L'algorithme LLL trouve en un temps polynomial un vecteur
+% modérément court $O(1.02^n)$.
+% \item On peut également résoudre les problèmes de réseaux par des
+% techniques combinatoires :
+% \begin{itemize}
+% \item choisir des combinaisons de vecteurs de façon à annuler certaines
+% coordonnées,
+% \item manipulation de matrices définies par blocs...
+% \item Algorithme actuellement le plus efficace : BKW (Blum, Kalai,
+% Wasserman 2003).
+% \end{itemize}
+% \bigskip
+% \item Une étude détaillée : Albrecht, Player, Scott, \alert{On the
+% concrete hardness of Learning with Errors}.
+% \begin{exampleblock}
+% le problème LWE en dimension~$n = 256$ avec module~$q =
+% n^2$ et erreur~$1/(8 √{2π n})$ peut être résolu en un temps
+% environ~$2^{153}$.
+% \end{exampleblock}
+% \end{itemize}
+% \end{frame}%>>>
+% \begin{frame}\frametitle{Exemple : méthode de Coppersmith}%<<<
+% \begin{itemize}
+% \item \alert{(Admis)}
+% Il existe des algorithmes simples pour résoudre des équations
+% polynomiales modulo~$p^e$ ou dans~$\mathbb{Z}$.
+% \item \alert{Problème :} résoudre une équation polynomiale~$f(x) = a_n x^n + \cdots +
+% a_1 x + a_0 = 0 \pmod{m}$
+% dans le cas où $m$~est un nombre de factorisation inconnue.
+% \begin{itemize}
+% \item[\color{rouge}$\rhd$] Par exemple, résoudre l'équation~$x^e = c$
+% modulo~$N = pq$...
+% \end{itemize}
+% \item \alert{Solution si $\abs{x}$ est petit:}
+% \item Si~$f(x) = 0$, alors pour tout polynôme~$c(x)$,
+% on a encore~$c(x) f(x) = 0$.
+% \item On considère dans $\mathbb{R}^{n+d+1} = \left< 1, x, \cdots, x+d\right>$ le
+% réseau~$L$ engendré par les polynômes~$x^{i} \cdot f$ pour~$i \le d$.
+% \item La réduction LLL fournit un vecteur court~$h$ de~$L$,
+% c'est-à-dire un polynôme $h$ à petits coefficients.
+% \item On sait que~$h(x) = 0 \pmod{m}$. Si les coefficients de~$h$
+% et~$\abs{x}$ sont assez petits, alors~$\abs{h(x)} < m$,
+% donc~$h(x) = 0$ et on peut calculer la racine~$x$ dans~$\mathbb{Z}$.
+% \end{itemize}
+% 
+
+\begin{frame}{Conclusion et recommandations}
+La cryptographie post-quantique est mature en théorie.  Il reste à l'éprouver en pratique, lors du déploiement des standards FN-DSA, ML-KEM et ML-DSA.
+\begin{block}{Recommandations de l'ANSSI}
+Pour éviter les mauvaises surprises, l'ANSSI recommande :
+\begin{enumerate}
+\item d'utiliser les jeux de paramètres fournis dans les standards,
+\medskip
+\item d'utiliser le niveau de sécurité le plus élevé possible,
+\medskip
+\item d'hybrider les mécanismes post-quantique avec des mécanismes classiques.
+\end{enumerate}
+\end{block}
+\end{frame}
+
+
+\end{document}

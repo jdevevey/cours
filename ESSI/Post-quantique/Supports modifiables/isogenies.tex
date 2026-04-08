@@ -1,0 +1,91 @@
+%!TEX root = main.tex
+
+\begin{frame}{Courbes elliptiques et $j$-invariants}
+
+Une courbe elliptique $E$ sur un corps fini $K$ peut être définie comme suit.
+\[ E : y^2 = x^3+ax+b\]
+où $a, b \in K$ et $4a^3 + 27b^2 \ne 0$.
+
+Leur classe d'isomorphisme est déterminée par leur $j$-invariant.
+\[j(E)= j(a,b) = 1728 \cdot \frac{4a^3}{4a^3 + 27b^2}\].
+\end{frame}
+\begin{frame}{Courbes elliptiques et $j$-invariants}
+Par exemple
+\[ E_1 : y^2 = x^3+9x+8\] 
+et
+\[ E_2 : y^2 = x^3+3x+5\] 
+sont isomorphes parce que \[j(E_1)= 1728 \cdot \frac{4\cdot 9^3}{4\cdot 9^3 + 27 \cdot 8^2} = 3 = 1728 \cdot 4\frac{4\cdot 3^3}{4\cdot 3^3 + 27 \cdot 5^2} = j(E_2).\]
+On peut aussi le voir en exhibant l'isomorphisme
+\[ \begin{array}{cl}
+    \phi: &E_1 \rightarrow E_2 \\
+    &(x,y) \mapsto (10x, 5y)
+\end{array} 
+\]
+\[ \begin{array}{cl}
+    \phi^{-1}: &E_2 \rightarrow E_1 \\
+    &(x,y) \mapsto (4x, 8y)
+\end{array} 
+\]
+    \liencours{Cours ``Courbes elliptiques''}
+\end{frame}
+
+\begin{frame}{Isogénies}
+    \begin{df}
+    Il existe une isogénie entre deux courbes $E_1$ et $E_2$ s'il existe un morphisme rationnel
+    \[
+    \Phi: E_1 \rightarrow E_2
+    \] tel que $\Phi(\infty_1) = \infty_2$.
+        
+    \end{df}
+    Les isomorphismes sont des cas particuliers d'isogénies où $ker(\Phi)= \infty_1$.
+    Les isogénies sont \imp{presque} des isomorphismes.\\
+
+    \begin{block}{Propriétés}
+    \begin{itemize}
+        \item $E_1$ et $E_2$ sont isomorphes ssi $j(E_1)= j(E_2)$.
+        \item $E_1$ et $E_2$ sont ``isogènes'' ssi $\#(E_1)= \#(E_2)$.
+    \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{Isogénies supersingulières}
+\begin{df}
+$E$ sur $𝔽_q$ (où $q= p^n$) est \strong{supersingulière} ssi \[\{P\in E(\bar K): [n]P = \infty\} = \{\infty\}\]
+\end{df}
+Toutes les courbes supersingulières sur $𝔽_{p^2}$ sont dans la \strong{même classe} d'isogénie. Et elles n'ont pas toutes le même $j$-invariant.
+Donc, on peut passer de l'une à l'autre à isomorphisme près.
+\begin{df}
+Un \strong{graphe d'isogénies} est un graphe où les noeuds représentent les $j$-invariants et les arcs représentent les isogénies.
+\end{df}
+\end{frame}
+
+\begin{frame}{Cryptographie fondée sur les isogénies}
+Il s'agit de faire un Diffie-Hellman avec des \strong{marches aléatoires} dans un graphe d'isogénies.\\
+\only<1>{
+Alice et Bob partent de la même courbe (en bleu).\\
+1) Alice fait une marche aléatoire dans le graphe d'isogénies (en vert):\\
+\begin{center}
+    \includegraphics[scale=0.3]{images/alicekg.png}
+\end{center}}
+\only<2>{
+Alice et Bob partent de la même courbe (en bleu).\\
+2) Bob fait aussi une marche aléatoire dans le graphe d'isogénies (en jaune):\\
+\begin{center}
+    \includegraphics[scale=0.3]{images/bobkg.png}
+    \end{center}}
+\only<3>{
+3) Bob transmet sont $j$-invariant d'arrivée à Alice. Et celle-ci lui applique sa marche aléatoire précédente \\
+\begin{center}
+    \includegraphics[scale=0.3]{images/alice.png}
+    \end{center}}
+\only<4>{
+4) Bob fait de même. \\
+\begin{center}
+    \includegraphics[scale=0.3]{images/bob.png}
+    \end{center}
+    }
+
+
+
+
+\end{frame}

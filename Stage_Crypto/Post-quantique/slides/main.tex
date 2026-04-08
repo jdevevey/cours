@@ -1,0 +1,114 @@
+\documentclass[10pt,francais, aspectratio = 169]{beamer}%<<<
+
+%\usetheme{anssi}
+
+\usepackage{cours}
+\usepackage{babel}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{calc,shapes}
+\usetikzlibrary{fit,positioning,decorations.pathreplacing,calligraphy}
+\usetikzlibrary{matrix,arrows,decorations.pathmorphing}
+\tikzstyle{key}=[circle, thin, minimum width=\ln, minimum height=\hn, draw=black, fill=white, inner sep=0cm, anchor=north]
+\tikzstyle{fts}=[key,fill=gray!50,minimum width=0.8*\ln]
+\tikzstyle{hash}=[key,rectangle, anchor=north]
+\usepackage{MnSymbol}
+\usepackage{listings}
+\def\reseau#1#2#3#4{\foreach \x in {#1,...,#2}{\foreach \y in {#3,...,#4}{%
+  \node[draw=none,circle,inner sep=1pt,fill=black!50] at (\x ex, \y ex) {};}}%
+\node[draw=none,circle,inner sep=1pt,fill=black] at (0ex, 0ex) {};}
+\def\TODO{\cfbox{rouge3}{rouge3}{TODO}}
+\newcommand{\compactlist}{\setlength{\leftskip}{-1em}}
+\newcommand{\bigo}{\mathcal{O}}
+\newcommand{\qzero}{|0\rangle}
+\newcommand{\qun}{|1\rangle}
+\newcommand{\qpsi}{|\psi\rangle}
+% \newcommand{\qH}{|H\rangle}
+% \newcommand{\qV}{|V\rangle}
+% \newcommand{\qD}{|D\rangle}
+% \newcommand{\qA}{|A\rangle}
+\newcommand{\qH}{|\!\leftrightarrow\rangle}
+\newcommand{\qV}{|\!\updownarrow\rangle}
+\newcommand{\qD}{|\!\!\neswarrow\rangle}
+\newcommand{\qA}{|\!\!\nwsearrow\rangle}
+\newcommand{\base}[1]{
+\mathcal{B}_{\text{#1}}
+}
+\def\Alice{_{\mathrm{A}}}
+\def\Bob{_{\mathrm{B}}}
+\def\retour#1{{\color{bleu}\texttt{#1}}}
+\def\S#1{{\color{rouge}#1}} \def\P#1{{\color{bleu}#1}}
+\def\U#1{{\color{mauve2}#1}}
+% \def\Alice{_{\text{Alice}}}
+% \def\Bob{_{\text{Bob}}}
+\def\Eve{_{\text{Ève}}}
+\def\cle{\textcolor{bleu}}
+\def\poly{\mathsf{poly}}
+\def\legendre#1#2{\left(\frac{#1}{#2}\right)}
+\long\def\picbox#1#2#3{\begin{minipage}{#1}
+  \hfil\includegraphics[width=\hsize]{#2}\par\vskip -3ex \centering #3\end{minipage}}
+\newcommand{\bfmath}[1]{#1}
+
+
+
+\setbeamertemplate{subsection}[empty]
+%\show\foo
+\makeatletter
+\patchcmd{\beamer@sectionintoc}
+  {\vfill}
+  {\vss}
+  {}
+  {}
+\makeatother
+\renewcommand{\ln}{6mm} % largeur de noeud
+\newcommand{\hn}{6mm}    % hauteur de noeud
+\renewcommand{\le}{5mm} % largeur de l'espace
+\newcommand{\he}{8mm}   % hauteur de l'espace
+\newcommand{\hasharrow}[2]{ \draw (H#2.north) -- ($(H#2.north)+(0,.5*\he)$) -- ($(H#1.south)+(0,-.5*\he)$) -> (H#1.south); }
+\newcommand{\keyhasharrow}[2]{ \draw (K#2.north) -- ($(K#2.north)+(0,.5*\he)$) -- ($(H#1.south)+(0,-.5*\he)$) -> (H#1.south); }
+\newcommand{\signarrow}[2]{ \draw (K#1.south) edge[dashed,->] (H#2.north); }
+
+\begin{document}
+
+\title[Cryptographie fondée sur les réseaux euclidiens]{Cryptographie fondée sur les réseaux euclidiens}
+\author[Julien Devevey]{Julien Devevey---\texttt{julien.devevey@ssi.gouv.fr}}
+\date[5 février 2026]{Formation ESSI --- 5 février 2026}
+
+\maketitle
+
+\input{intro}
+\frame{
+\frametitle{Plan}
+\tableofcontents
+}
+
+\AtBeginSection[]
+{
+\begin{frame}<beamer>
+\frametitle{Plan}
+\tableofcontents[currentsection]
+\end{frame}
+}
+
+\AtBeginSubsection[]
+{
+\begin{frame}<beamer>
+\frametitle{Plan}
+\tableofcontents[currentsection, currentsubsection]
+\end{frame}
+}
+
+\input{reseaux}
+
+\begin{frame}{Conclusion}
+  \begin{itemize}
+    \item La cryptographie fondée sur les réseaux utilise beaucoup d'algèbre linéaire (calculs matriciels).
+    \item La sécurité est fondée sur le caractère discret de structures géométriques (problème du plus court vecteur, du plus proche vecteur...)
+    \item La cryptographie actuelle utilise des variantes (parfois structurées) de ces problèmes.
+    \item Les noms à retenir pour les futurs standards fondés sur les réseaux euclidiens sont ML-KEM (chiffrement), ML-DSA et Falcon/FN-DSA (signatures).
+    \item Les techniques de cryptanalyse utilisent le fameux outil de réduction de réseaux, dont la complexité sur les cas particuliers est encore mal comprise.
+  \end{itemize}
+\end{frame}
+
+
+\end{document}

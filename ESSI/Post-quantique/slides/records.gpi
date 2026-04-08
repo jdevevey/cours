@@ -1,0 +1,48 @@
+load 'anssi.gpi'
+
+set xdata time
+set timefmt '%Y-%m-%d'
+now=system('date +%Y-%m-%d')
+year=365.25*86400
+set format x '%Y'; set xtics 4*year nomirror;  unset mxtics
+set ytics 128 nomirror; set mytics 4
+last_best=0; only_best(x)=(x>last_best?last_best=x:1/0)
+# unset key
+set border 3
+
+
+cd 'images'
+F='records.dat'
+set key outside box
+set terminal pdf enhanced color font "CMU Sans Serif" size 15cm,9cm
+set output 'records-fact-dlp.pdf'
+plot [*:*] F index 0 u 1:2 w p pt 7 ps .5 lc rgb bleu3 title 'Fact.',\
+  '' index 1 u 1:2 w p pt 5 ps .5 lc rgb rouge3 title 'Log.'
+
+T='table.dat'
+# extraction des records dans le fichier temporaire table.dat
+set terminal push; set terminal png; set table T; set format x '%Y-%m-%d'
+plot [*:*] F index 0 u 1:(only_best($2)); last_best=0
+unset table; set terminal pop; set format x '%Y'
+set output 'records-fact.pdf'
+plot [*:*] \
+F index 0 u 1:2 w p pt 7 ps .5 lc rgb bleu2 title 'Fact. (RSA)',\
+"<sed  -e '/u$/d;s/\"//g' ".T u 1:(only_best($2)) \
+  w lp pt 7 ps .5 pi -1 lc rgb bleu3 title 'Records'
+
+set output 'records-snfs.pdf'
+plot [*:*] F index 0 u 1:2 w p pt 7 ps .5 lc rgb bleu3 title 'Fact. (RSA)',\
+  '' index 4 u 1:2 w p pt 6 ps .5 lc rgb bleu4 title 'Fact. (SNFS)'
+#   '' index 1 u 1:2 w p pt 5 lc rgb rouge3 ps .5,\
+
+set ytics 16 nomirror; set mytics 4
+set output 'records-ecdlp.pdf'
+plot [*:*] F index 3 u 1:2 w p pt 7 ps .5 lc rgb bleu3 title 'ECDLP'
+
+set output 'records-small-char.pdf'
+unset key
+set ytics (512, 1024, 2048, 4096, 6144, 8192, 10240)
+set log y 2
+plot [*:*] F index 0 u 1:2 w p pt 7 ps .5 lc rgb bleu3 title 'Fact. (RSA)',\
+  '' index 1 u 1:2 w p pt 5 ps .5 lc rgb rouge3 title 'Log. (p)',\
+  '' index 2 u 1:2 w p pt 9 ps .7 lc rgb mauve2 title 'Log. (2, 3)'

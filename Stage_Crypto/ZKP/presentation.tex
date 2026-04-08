@@ -1,0 +1,655 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{anssi}
+\usetikzlibrary{calc,shapes.callouts,shapes.arrows,arrows.meta,positioning,quotes}
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage[no-math]{fontspec}
+\setsansfont{Marianne}
+\setmainfont{Marianne}
+
+
+\setbeamertemplate{itemize item}{$\bullet$}
+\setbeamertemplate{itemize subitem}{$\bullet$}
+\setbeamertemplate{itemize subsubitem}{$\bullet$}
+\setbeamertemplate{enumerate items}[default]
+
+
+\title[Protocoles ZKP]{Protocoles à divulgation nulle de connaissances}
+\author{Julien Devevey}
+\date{Mercredi 18 février 2026}
+
+\begin{document}
+\maketitle
+
+\begin{frame}{Plan du cours}
+\tableofcontents
+\end{frame}
+
+\section{Authentification (Introduction)}
+\begin{frame}{Principes Généraux}
+\begin{itemize}
+\item Identification = donner son identité
+\medskip
+\item Authentification = vérification de l'identité
+\pause
+\begin{itemize}
+\item \alert{Interactive}
+\item\alert{Non-interactive}
+\end{itemize}
+\end{itemize}
+\vfill
+\begin{center}
+\begin{tikzpicture}
+\node[inner sep=0pt] (homme) at (0, 0) {\includegraphics[height=.25\textheight]{figures/homme.png}};
+\node[inner sep=0pt] (femme) at (8, 0) {\includegraphics[height=.25\textheight]{figures/femme.png}};
+\onslide<3>{\node[overlay,ellipse callout,fill=black!10]  at (5.5,1) {Je suis Alice.};}
+\onslide<4->{\node[overlay,ellipse callout,fill=black!10]  at (-2,1) {Prouve-le !};}
+\onslide<5->{\node[overlay,ellipse callout,fill=black!10]  at (6.5,1) {Et voilà.};
+\node[inner sep=0pt] (cni) at (6.75, -0.75) {\includegraphics[height=.10\textheight]{figures/cni.jpg}};}
+\end{tikzpicture}
+\end{center}
+\vfill
+\onslide<5>{\alert{Notion de sécurité} : il doit être impossible de se faire passer pour quelqu'un d'autre.}
+\end{frame}
+
+\begin{frame}{Moyens d'authentification}
+Sur quoi pourrait-on se baser pour s'authentifier ?
+\bigskip
+\pause
+\begin{itemize}
+\item Ce que l'on possède (badge, téléphone, carte à puce, carte d'identité, ...)
+\medskip
+\item Ce que l'on est (biométrie : iris, empreintes, ...)
+\medskip
+\item Ce que l'on connait (mot de passe, clé, ...)
+\end{itemize}
+\pause
+\vfill
+\begin{block}{Question}
+Comment prouver qu'on connait un secret ?
+\end{block}
+\end{frame}
+
+\begin{frame}{Méthodes d'authentification}
+Solutions possibles :
+\bigskip
+\begin{itemize}
+\item Mot de passe
+\medskip
+\item Cryptographie symétrique
+\medskip
+\item Signature/chiffrement asymétrique
+\medskip
+\item Zero-knowledge
+\end{itemize}
+\bigskip
+\pause
+Quelle sécurité est attendue d'une méthode d'authentification ?
+\medskip
+
+Quelle sécurité espérer de chacune de ces solutions ?
+\end{frame}
+
+\begin{frame}{Propriétés attendues}
+Une méthode d'authentification :
+\bigskip
+\begin{itemize}
+\item doit \alert{correctement authentifier} la bonne personne ;
+\medskip
+\item doit refuser les personnes essayant d'\alert{usurper une identité} ;
+\medskip
+\item ne doit pas \alert{divulguer d'information} permettant par la suite d'usurper l'identité de la personne authentifiée.
+\end{itemize}
+\bigskip
+\pause
+Jargon :
+\begin{itemize}
+\item \alert{Prouveur} : la personne qui tente d'apporter la preuve de son identité.
+\item \alert{Vérifieur} : la personne auprès de laquelle elle s'authentifie.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Exemple : mot de passe}
+\begin{center}
+\begin{tikzpicture}
+\node[inner sep=0pt] (homme) at (0, 0) {\includegraphics[height=.5\textheight]{figures/femmemdp.png}};
+\node[inner sep=0pt] (femme) at (8, 0) {\includegraphics[height=.5\textheight]{figures/hommeporte.png}};
+\onslide<2>{\node[overlay,ellipse callout,fill=black!10, callout relative pointer={(-1,-0.5)}]  at (2.5,2) {Coucou c'est moi !};}
+\onslide<3->{\node[overlay,ellipse callout,fill=black!10, callout relative pointer={(-0.9,-1.3)}]  at (10,2) {Mot de passe ?};}
+\onslide<4->{\node[overlay,ellipse callout,fill=black!10, callout relative pointer={(-1,-0.5)}]  at (2.5,2) {Abracadabra !};}
+\onslide<5>{
+\node[inner sep=0pt] (eve) at (4, -1.5) {\includegraphics[height=.3\textheight]{figures/eve.png}};}
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Leçons tirées}
+\begin{itemize}
+\item Le vérifieur doit connaître le mot de passe.
+\bigskip
+\item Vulnérable à une \alert{attaque passive} par simple écoute de la communication.
+\bigskip
+\item \alert{Principe de sécurité important} : ce qu'envoie le prouveur doit être différent à chaque nouvelle authentification pour éviter le \alert{rejeu}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Cryptographie symétrique}
+\begin{center}
+\begin{tikzpicture}
+\node[inner sep=0pt] (avion) at (0, 0) {\includegraphics[height=.5\textheight]{figures/avion.png}};
+\node[inner sep=0pt] (bateau) at (8, -1) {\includegraphics[height=.5\textheight]{figures/bateau.png}};
+\onslide<2>{\draw[->] (bateau) edge["Question" swap] (avion);}
+\onslide<3>{\draw[->] (avion) edge["Réponse" swap] (bateau);}
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Leçons tirées}
+\begin{itemize}
+\item Un attaquant passif (écoute seule) apprend des couples (clair, chiffré)
+\medskip
+\item Si le même challenge est utilisé plusieurs fois, l'attaquant peut \alert{rejouer} la réponse
+\medskip
+\item Le vérifieur connait le même secret que le prouveur : rôles symétriques
+\end{itemize}
+\bigskip
+On a prouvé l'appartenance à un \alert{groupe}.
+\end{frame}
+
+\begin{frame}{Cryptographie Symétrique}
+Deux types de mécanismes cryptographiques asymétriques :
+\bigskip
+\begin{itemize}
+\item Chiffrement\onslide<2->{:
+\begin{itemize}
+\item challenge $c=Enc(pk, m)$ choisi par le vérifieur
+\item réponse $m'=Dec(sk, c)$ calculée par le prouveur
+\item \alert{Attention :} un prouveur malicieux obtient les déchiffrements de son choix
+\end{itemize}}
+\medskip
+\item Signature\onslide<3>{:
+\begin{itemize}
+\item challenge $r$ choisi par le vérifieur
+\item réponse $\sigma=Sign(sk, r)$ calculée par le prouveur
+\item \alert{Attention :} un prouveur malicieux obtient des signatures sur des valeurs de son choix
+\end{itemize}}
+\end{itemize}
+\bigskip
+Pas de problème avec les mécanismes modernes adaptés, mais fuite d'information à prendre en compte !
+\end{frame}
+
+\section{Définir le Zero-knowledge}
+
+\begin{frame}{Intuition}
+\begin{itemize}
+\item Zero knowledge se traduit par ``à divulgation nulle de connaissance'' dans la langue de Molière.
+\medskip
+\item Comment prouver un secret... Sans rien révéler de ce secret ?
+\pause
+\medskip
+\item Nous avons déjà (presque) vu un exemple avec la cryptographie asymétrique : 
+\begin{itemize}
+\item Voir des signatures ne permet pas de signer à nouveau
+\item Voir des chiffrés ne permet pas de les déchiffrer
+\end{itemize}
+\medskip
+\item Mais ce sont des hypothèses \alert{calculatoires}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Principe d'un protocole ZK}
+\begin{itemize}
+\item \alert{Anti-rejeu} : le protocole est interactif et non-déterministe
+\medskip
+\item \alert{ZK} : \alert{Même un vérifieur malhonnête} ne peut pas apprendre d'information sur le secret
+\medskip
+\item \alert{Non-transmissible} : par conséquence des points précédents
+\end{itemize}
+\bigskip
+Utilisation dans un contexte où	le prouveur veut convaincre de la connaissance d'un secret sans révéler celui-ci.
+\end{frame}
+
+\begin{frame}{Exemple historique}
+\begin{minipage}[t]{0.7\textwidth}
+Italie, XVIème siècle.
+\begin{itemize}
+\item Tartaglia trouve comment résoudre les équations polynomiales de degré 3.
+\medskip
+\item Il ne voulait pas révéler sa méthode !
+\medskip
+\item Fior le met en doute et lui envoie 30 polynômes à factoriser.
+\medskip
+\item Tartaglia lui renvoie les solutions.
+\end{itemize}
+\end{minipage}
+\begin{minipage}[t]{0.2\textwidth}
+~~
+\begin{figure}[htb!]
+\includegraphics{figures/tartaglia.jpg}
+\end{figure}
+\end{minipage}
+\end{frame}
+
+\begin{frame}{Jargon}
+Dans la suite, un protocole ZK sera toujours composé de trois messages.
+\bigskip
+\begin{itemize}
+\item[1.] \flushleft Un \alert{engagement}/une mise en gage (de la part du prouveur)
+\medskip
+\item[2.] \flushright Un \alert{défi} (de la part du vérifieur)
+\medskip
+\item[3.] \flushleft Une \alert{réponse} (de la part du prouveur)
+\end{itemize}
+\bigskip
+\`A la fin, le prouveur décide de s'il est convaincu ou non.
+
+\bigskip
+\textit{On trouve le nom $\Sigma$-protocol dans la littérature pour désigner ce type de protocole.}
+\end{frame}
+
+\begin{frame}{L'exemple de la caverne}
+\only<1>{Prouveur = Alice \includegraphics[width=2.5em]{figures/alice.png} \hfill Vérifieur = Bob \includegraphics[width=2.5em]{figures/bob.png}}
+\only<2-4>{Etape 1 : engagement \hfill \includegraphics[width=2.5em]{figures/bob.png}}
+\only<5-7>{Etape 2 : défi}
+\only<8->{Etape 3 : réponse, Alice doit arriver par la porte de droite}
+\bigskip
+\begin{center}
+\begin{tikzpicture}
+\node[inner sep=0pt] (caverne) at (0, 0.25) {\includegraphics[height=.65\textheight]{figures/caverne.png}};
+\only<2-3>{\node[inner sep=0pt] (alice) at (0, 2) {\includegraphics[width=2.5em]{figures/alice.png}};}
+\only<3>{\draw[->] (alice) -- (2, 1);\draw[->] (alice) -- (-2, 1);}
+\only<4-8>{\node[inner sep=0pt] (alice) at (-1, -1.2) {\includegraphics[width=2.5em]{figures/alice.png}};}
+\onslide<5->{\node[inner sep=0pt] (bob) at (0, 2) {\includegraphics[width=2.5em]{figures/bob.png}};}
+\only<6>{\node[overlay,ellipse callout,fill=black!10, callout relative pointer={(-1,0.5)}]  at (2,0.5) {Pile ou face ?};}
+\only<7>{\node[overlay,ellipse callout,fill=black!10, callout relative pointer={(-1,0.5)}]  at (2,0.5) {Porte de droite !};}
+\only<8>{\node[overlay,ellipse callout,fill=black!10, callout relative pointer={(-1,-0.5)}]  at (1,-0.25) {Secret !};}
+\only<9>{\node[inner sep=0pt] (alice) at (2, 1.81) {\includegraphics[width=2.5em]{figures/alice.png}};}
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Analyse de la caverne}
+\begin{itemize}
+\item Si Alice connaît le secret, elle peut toujours apparaître par la bonne porte.
+\medskip
+\item Sinon, elle a une chance sur deux de réussir tout de même.
+\medskip
+\item On répète alors le jeu~$n$ fois pour réduire la probabilité de succès d'un tricheur à~$1/2^n$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Formalisation}
+On parle dans ce cours de \alert{preuve de connaissance interactive à divulgation nulle de connaissance} (ZKPoK)
+\bigskip
+\begin{itemize}
+\item Une preuve de connaissance a les deux propriétés suivantes :
+\begin{itemize}
+\item complet
+\item significatif
+\end{itemize}
+\medskip
+\item Un ZKPoK a aussi la propriété de divulgation nulle de la connaissance
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Propriété 1 : complet}
+Un prouveur honnête doit être correctement authentifié, c'est à dire que le protocole fonctionne : il est complet.
+\bigskip
+\begin{block}{Définition}
+Un protocole est dit \alert{complet} si, étant donné un prouveur honnête et un vérifieur honnête, le protocole conduit à l'acceptation du prouveur par le vérifieur, avec probabilité écrasante.
+\end{block}
+\end{frame}
+
+\begin{frame}{Propriété 2 : significatif}
+Un prouveur authentifié doit être la personne qu'il prétend être. Le protocole a un sens : il est significatif (soundness).
+\bigskip
+\begin{block}{Définition}
+Un protocole est dit significatif s'il existe un algorithme polynomial R tel que, s'il existe un prouveur malhonnête capable de tromper le vérifieur avec probabilité non-négligeable, alors A peut être utilisé pour calculer le secret du prouveur honnête (ou un secret équivalent).
+\end{block}
+\pause
+En d'autres termes, convaincre le vérifieur = connaître le secret.
+\end{frame}
+
+\begin{frame}{Propriété 3 : zero-knowledge}
+La réalisation de plusieurs authentifications ne doit pas aider un attaquant (qui peut aussi être le vérifieur) à se faire passer ensuite pour le prouveur : le secret ne fuit pas.
+
+\begin{block}{Définition}
+Un protocole est dit zero-knowledge s'il est simulable : il existe une algorithme polynomial S qui peut produire \alert{sans interaction avec le prouveur} un échange prouveur-vérifieur statistiquement indistinguable de vrais échanges.
+\end{block}
+\end{frame}
+
+\begin{frame}{Retour sur l'exemple de la caverne}
+Comme montrer que la propriété 3 est garantie ?
+
+Il suffit de simuler le protocole : pour cela, on enregistre un essai d'Alice (sans mot de passe) qui essaie de s'authentifier auprès de Bob.
+Si l'essai est infructueux, on efface la bande et on recommence.
+
+\bigskip
+Au final, $2n$ essais en moyenne sont nécessaires pour produire les $n$ essais concluants.
+\end{frame}
+
+\begin{frame}{Qu'est-ce que ça veut dire ?}
+\begin{itemize}
+\item Alice a fabriqué une simulation vidéo ressemblant en tout point à une vraie authentification d'une personne connaissant le secret
+\medskip
+\item Une personne tierce visionnant la bande ne sait pas si cette bande est réelle ou simulée, même en ayant confiance en Bob.
+\medskip
+\item Conclusion : il n'y a pas d'information à extraire d'une interaction entre Bob et la vraie Alice ! On a atteint la propriété ZK.
+\end{itemize}
+\end{frame}
+
+\section{Que peut-on prouver en Zero-knowledge ?}
+
+\begin{frame}{Outil : mise en gage}
+La mise en gage est un outil cryptographique, équivalent numérique d'une enveloppe scellée.
+\bigskip
+\begin{itemize}
+\item Il est facile de mettre en gage une donnée (créer l'enveloppe),
+\medskip
+\item Aucune information sur le contenu de l'enveloppe ne fuit tant qu'elle est fermée,
+\medskip
+\item On ne peut ouvrir la mise en gage que d'une manière : une fois la mise en gage donnée, on ne peut plus changer les données qu'elle contient.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Construction d'une mise en gage}
+\`A l'aide d'une fonction de hachage $H$.
+\bigskip
+
+\begin{center}
+\begin{minipage}[t]{0.4\textwidth}
+\begin{itemize}
+\item\alert{Mise en gage de $x$ :}
+\begin{itemize}
+\item tirer un sel~$r$
+\item calculer $y=H(x||r)$
+\item révéler $y$
+\end{itemize}
+\end{itemize}
+\end{minipage}
+\begin{minipage}[t]{0.4\textwidth}
+\begin{itemize}
+\item \alert{Ouverture de $y$ :}
+\begin{itemize}
+\item révéler $x$ et~$r$
+\end{itemize}
+\end{itemize}
+\end{minipage}
+\end{center}
+
+\bigskip
+\alert{Sécurité} : L'expéditeur ne peut pas frauder, sauf en trouvant une seconde préimage. Le destinataire ne peut pas prendre connaissance de $x$, sauf en trouvant une préimage.
+\end{frame}
+
+
+\begin{frame}{Coloriabilité}
+\begin{block}{Théorème}
+Tout graphe planaire peut être colorié à l'aide de 4 couleurs.
+\end{block}
+
+\bigskip
+\alert{Problème} : étant donné un graphe planaire, peut-on le colorier à l'aide de 3 couleurs seulement ?
+\bigskip
+
+C'est un problème \textbf{NP-complet}. Fournir un procotole ZK pour ce problème permet alors de faire des preuves ZK pour tout problème de la classe NP.
+\end{frame}
+
+\begin{frame}{Preuve de 3-coloriabilité}
+Donnée : un graphe dont on connaît un 3-coloriage.
+\bigskip
+
+\begin{itemize}
+\item[1.]\flushleft Le prouveur choisit une permutation des 3 couleurs et met en gage la couleur de chaque sommet.
+\medskip
+\item[2.]\flushright Le vérifieur choisit 2 sommets adjacents.
+\medskip
+\item[3.]\flushleft Le prouveur ouvre les 2 mises en gages correspondantes.
+\end{itemize}
+
+\bigskip
+Si les deux couleurs révélées sont différentes, le vérifieur accepte, sinon il rejette le vérifieur.
+\end{frame}
+
+\begin{frame}{Un exemple}
+\only<1>{Voici un graphe 3-coloriable.}
+\only<2>{Une solution possible.}
+\only<3>{On permute les couleurs.}
+\only<4-6>{On met en gage ce nouveau coloriage.}
+\only<7>{On révèle les deux enveloppes choisies par le vérifieur.}
+\begin{center}
+\begin{tikzpicture}
+\only<1>{ \node[fill=blue,circle] (a) at (-2,2) {};
+ \node[fill=blue,circle] (b) at (-1,1) {};
+ \node[fill=blue,circle] (c) at (0,2) {};
+ \node[fill=blue,circle] (d) at (1,1) {};
+ \node[fill=blue,circle] (e) at (-2,0) {};
+ \node[fill=blue,circle] (f) at (-1,0) {};
+ \node[fill=blue,circle] (g) at (0,0) {};
+ \node[fill=blue,circle] (h) at (-2,-1) {};
+ \node[fill=blue,circle] (i) at (0,-1) {};
+ \node[fill=blue,circle] (j) at (1,-1) {};
+ \node[fill=blue,circle] (k) at (0.5,-2) {};}
+\only<2>{ \node[fill=red,circle] (a) at (-2,2) {};
+ \node[fill=pink,circle] (b) at (-1,1) {};
+ \node[fill=red,circle] (c) at (0,2) {};
+ \node[fill=green,circle] (d) at (1,1) {};
+ \node[fill=pink,circle] (e) at (-2,0) {};
+ \node[fill=green,circle] (f) at (-1,0) {};
+ \node[fill=green,circle] (g) at (0,0) {};
+ \node[fill=red,circle] (h) at (-2,-1) {};
+ \node[fill=pink,circle] (i) at (0,-1) {};
+ \node[fill=pink,circle] (j) at (1,-1) {};
+ \node[fill=green,circle] (k) at (0.5,-2) {};}
+\only<3>{ \node[fill=green,circle] (a) at (-2,2) {};
+ \node[fill=red,circle] (b) at (-1,1) {};
+ \node[fill=green,circle] (c) at (0,2) {};
+ \node[fill=pink,circle] (d) at (1,1) {};
+ \node[fill=red,circle] (e) at (-2,0) {};
+ \node[fill=pink,circle] (f) at (-1,0) {};
+ \node[fill=green,circle] (h) at (-2,-1) {};
+ \node[fill=red,circle] (j) at (1,-1) {};
+ \node[fill=pink,circle] (k) at (0.5,-2) {};}
+\only<4->{ \node[fill=black!50,circle] (a) at (-2,2) {};
+ \node[fill=black!50,circle] (b) at (-1,1) {};
+ \node[fill=black!50,circle] (c) at (0,2) {};
+ \node[fill=black!50,circle] (d) at (1,1) {};
+ \node[fill=black!50,circle] (e) at (-2,0) {};
+ \node[fill=black!50,circle] (f) at (-1,0) {};
+ \node[fill=black!50,circle] (h) at (-2,-1) {};
+ \node[fill=black!50,circle] (j) at (1,-1) {};
+ \node[fill=black!50,circle] (k) at (0.5,-2) {};}
+\only<4-6>{
+ \node[fill=black!50,circle] (g) at (0,0) {};
+ \node[fill=black!50,circle] (i) at (0,-1) {};}
+\only<3,7>{
+ \node[fill=pink,circle] (g) at (0,0) {};
+ \node[fill=red,circle] (i) at (0,-1) {};
+}
+\draw (a) -- (b);
+\draw (b) -- (c);
+\draw (c) -- (d);
+\draw (a) -- (e);
+\draw (b) -- (f);
+\draw (b) -- (g);
+\draw (d) -- (j);
+\draw (e) -- (f);
+\draw (e) -- (h);
+\draw (f) -- (h);
+\draw (f) -- (i);
+\draw (g) -- (i);
+\draw (g) -- (j);
+\draw (i) -- (k);
+\draw (j) -- (k);
+
+\only<5-6>{\draw[->] (-1,-2) -- (i);}
+\only<6>{\draw[->] (1.5,-0.2) -- (g);}
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Propriété du protocole}
+\begin{itemize}
+\item \alert{Complet} : si le graphe est 3-coloriable, les couleurs révélées seront toujours différentes.
+\medskip
+\item \alert{Significatif} : si le graphe n'est pas 3-coloriable, a $n$ sommets et $k\le n(n-1)/2$ arêtes, avec probabilité~$1/k$ les arêtes révélées sont de même couleur.
+\medskip
+\item \alert{Zero-knowledge} : permutation fraîche des couleurs à chaque fois, ne permettant pas d'apprendre le coloriage en entier.
+\end{itemize}
+
+\bigskip
+Pour tester soi-même : \url{https://web.mit.edu/~ezyang/Public/graph/svg.html}
+\end{frame}
+
+\section{Application cryptographique}
+\begin{frame}{Protocole d'identification de Schnorr}
+Paramètres : un groupe cyclique G d'ordre q et de générateur g
+
+\bigskip
+Donnée secrète : $s< q$
+
+\bigskip
+Donnée publique : $I = g^s$
+
+\bigskip
+\'Etant donné~$I$, comment prouver que l'on connait $s$ ?
+\end{frame}
+
+\begin{frame}{Protocole d'identification de Schnorr}
+\begin{center}
+\begin{minipage}[t]{0.35\textwidth}
+$\underline{\text{Prouveur}}$
+\bigskip
+
+\onslide<2->{Tirer~$0\le r< q$\\
+Calculer~$x=g^r$}\bigskip\bigskip\bigskip
+
+\onslide<4->{Calculer $y=r+cs\bmod q$}
+\end{minipage}
+\begin{minipage}[t]{0.2\textwidth}
+~\\\bigskip
+~\\
+\onslide<2->{$\xrightarrow{\quad x\quad}$}
+\bigskip
+
+\onslide<3->{$\xleftarrow{\quad c\quad}$}
+\bigskip
+
+\onslide<4->{$\xrightarrow{\quad y\quad}$}
+\end{minipage}
+\begin{minipage}[t]{0.3\textwidth}
+$\underline{\text{Vérifieur}}$
+\bigskip\bigskip\bigskip\bigskip
+
+\onslide<3->{Tirer~$0\le c<B$}
+\bigskip\bigskip
+
+$g^y = x I^c$ ?
+\end{minipage}
+\end{center}
+\end{frame}
+
+\begin{frame}{Complétude de Schnorr}
+Si tout le monde est honnête, on a :
+\[g^y = g^{r+cs} = g^r\cdot (g^{s})^c = xI^c.\]
+\bigskip
+Un prouveur honnête est correctement authentifié !
+\end{frame}
+
+\begin{frame}{Significativité de Schnorr}
+On doit concevoir un extracteur, qui récupère~$s$ à partir de $I$ et d'un prouveur malhonnête.
+\end{frame}
+
+\begin{frame}{Extracteur}
+Idée : pour un même engagement, le prouveur malhonnête peut répondre aux différents défis.
+\bigskip
+
+\pause
+\begin{center}
+\begin{tikzpicture}
+\draw[->] (0, 0) edge["$c$"] (1, 1);
+\draw[->] (0, 0) edge["$c'$"] (1, -1);
+\node at (1.2,1) {$y$};
+\node at (1.2,-1) {$y'$};
+\pause
+\draw[->] (1.5, 1) -- (3, 1);
+\draw[->] (1.5, -1) -- (3, -1);
+\node at (4,1) {$g^y = xI^c$};
+\node at (4,-1) {$g^{y'} = xI^{c'}$};
+\pause
+\draw[->] (5, 1) -- (6, 0);
+\draw[->] (5, -1) -- (6, 0);
+\node at (7,0) {$g^{y-y'} = I^{c-c'}$};
+\end{tikzpicture}
+\end{center}
+\pause
+$I = g^{(y-y')\cdot (c-c')^{-1}}$\pause, d'où $s=(y-y')\cdot(c-c')^{-1}\bmod q$ !
+\end{frame}
+
+\begin{frame}{Significativité de Schnorr}
+En résumé :
+\bigskip
+\begin{itemize}
+\item Si un prouveur est accepté avec probabilité supérieure à~$1/B$, il connait~$s$ \textit{(même s'il n'en est pas conscient)}.
+\medskip
+\item Si le protocole est répété $k$ fois, la probabilité de succès d'un tricheur est inférieure à~$1/B^k$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{ZK de Schnorr}
+On peut parfaitement simuler un triplet $(x,c,y)$.\pause L'idée est de simuler ``par le bas''
+\begin{enumerate}
+\item Choisir $0\le y<q$
+\item Choisir $0\le c<B$
+\item Calculer~$x=g^yI^{-c}$
+\end{enumerate}
+\pause
+L'observation de ce triplet n'apprend rien de plus sur~$s$ que~$I$.
+\pause
+\alert{Remarque :} ce simulateur fonctionne-t-il pour un vérifieur malhonnête ?
+\end{frame}
+
+\begin{frame}{Conclusion}
+Le protocole de Schnorr est une preuve de connaissance de logarithme discret. Le choix de $B$ est crucial :
+
+\bigskip
+\begin{itemize}
+\item C'est lui qui décide du nombre de fois qu'il faudra rejouer le protocole,
+\medskip
+\item mais pas de ZK contre un vérifieur malhonnête s'il est trop grand. On garde cependant le ZK contre un adversaire passif, i.e., le vérifieur est honnête.
+\end{itemize}
+\end{frame}
+
+\section{Ouverture}
+
+\begin{frame}{Lien Signature-Authentification}
+On a vu qu'on pouvait s'authentifier à l'aide d'une signature. Et réciproquement ?
+\pause
+\begin{block}{Théorème (Fiat-Shamir)}
+On peut transformer une preuve de connaissance en schéma de signature s'il est zero-knowledge contre des attaquants passifs et s'il y a une procédure d'extraction, même restreinte à des adversaires répondants correctement à deux défis différents pour le même engagement.
+\end{block}
+\end{frame}
+
+\begin{frame}{Transformation de Fiat-Shamir}
+\begin{itemize}
+\item La signature consiste en un transcript de l'interaction Prouveur-Vérifieur. N'est-ce pas contradictoire avec tout ce qu'on vient de dire ?
+\pause
+\medskip
+\item En réalité, le défi est calculé en \alert{hachant le message et l'engagement}, ce qui garantit que le pseudo-vérifieur est honnête, et que la preuve n'a pas été simulée.
+\end{itemize}
+\bigskip
+\alert{Applications} : signature de Schnorr, ML-DSA, et 9 des 14 candidats post-quantiques en cours de sélection par le NIST...
+\end{frame}
+
+\begin{frame}{Que prouver d'autre ?}
+La réglementation eIDAS2.0 prévoit que les citoyens européens puissent posséder des documents d'identité numérique et qu'ils puissent les présenter en sélectionnant un sous-ensemble d'attributs (âge, majorité, nationalité, etc.) tout en garantissant que ces présentations ne permettent pas de tracer un citoyen.
+
+\bigskip
+\begin{itemize}
+\item Une manière de réaliser cet ambition passe par l'utilisation de preuves ZK de Schnorr, rendues non-interactives, et garantissant que les attributs non révélés restent secrets, même en cas de casse du logarithme discret (e.g. par un ordinateur quantique).
+\end{itemize}
+\vfill
+\begin{center}
+\Huge Merci pour votre attention !
+\end{center}
+\end{frame}
+\end{document}

@@ -1,0 +1,284 @@
+%--------------------- En tNjte du fichier TD_Tris ---------------------------
+%------------------------------------------------------------------------------
+
+\documentclass[french,11pt,oneside,a4paper]{article} 
+\usepackage{amsfonts}
+\usepackage{amssymb,amsmath}
+\usepackage{amsthm,enumerate}
+\usepackage{latexsym}
+\usepackage{babel} 
+\usepackage{graphicx}
+
+%\usepackage{fancyhdr}
+%\usepackage{fancybox}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage[vmargin=2.5cm,hmargin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{stmaryrd} %square brackets
+
+%---------- Taille des espacements entre les diffNirents paragraphes -----------
+%------------------------------------------------------------------------------
+
+%\parskip 12pt plus 3pt minus 3pt    
+
+\usepackage{tikz}
+\usetikzlibrary{mindmap}
+\usetikzlibrary{shapes}
+\usetikzlibrary{snakes}
+\usetikzlibrary{shadows}
+\usetikzlibrary{patterns}
+\usepackage{pgfplots}
+\usepackage{pgflibraryarrows}
+\pgfplotsset{compat=1.18}
+\newcommand{\auth}{\textsc}
+%Rajouter ou enlever #1 ci-dessous pour compiler avec ou sans le corrigé
+\newcommand{\corrige}[1]{\color{blue}\color{black}}
+
+%------------------------------- Mise en page ---------------------------------
+%------------------------------------------------------------------------------
+
+%\hoffset -1in
+%\voffset -0.4in
+%\oddsidemargin 1.5cm
+%\textwidth 18cm
+%\textheight 24cm
+%
+%\parindent 0pt % Indentation à chaque nouveau paragraphe
+
+        
+        \theoremstyle{definition}
+        \newtheorem{exo}{Exercice}
+
+                          \def\preuve{{\bf Preuve : }}
+        \def\rem{{\bf Remarque : }}
+        \def\rems{{\bf Remarques : }}
+        \newcommand{\ex}[1][ ]{{\bf Exemple #1 : }}
+        \newcommand{\exs}{{\bf Exemples : }}
+        \newcommand{\exf}{{\bf Exemple fondamental : }}
+        \newcommand{\cex}[1][ ]{{\bf Contre-exemple #1 : }}
+
+        \def\qed{\hfill $\Box$}
+
+\newcommand\G{\mathbb{G}}
+\newcommand\Z{\mathbb{Z}}
+\newcommand\bool{\{0,1\}}
+
+\pagestyle{plain}
+
+% Profondeur de la table des matiNhres
+
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+
+\parindent 0pt
+
+\begin{document}
+{
+
+\begin{center}\large
+\textbf{Introduction à la cryptographie post-quantique fondée sur les réseaux Euclidiens}
+\end{center}
+}
+
+
+\begin{enumerate}
+  \item[]
+Dans ce TD comme dans le cours, les vecteurs sont écrits en colonnes.
+On utilisera ici uniquement la représentation \textit{centrée} des éléments modulo $q$, c'est à dire, pour $x\in\mathbb{Z}$, l'unique entier~$x'\in]-q/2,q/2]$ tel que~$x=x'\bmod q$.
+%Quand on prend la valeur absolue d'un élément~$x$ modulo~$q$, on parle de la valeur absolue de l'élément~$x'$ tel que~$x=x'\bmod q$ et~$x'\in]-q/2,q/2]$. On parle de représentation \textit{centrée}.
+On notera $\lfloor \cdot \rfloor$ et $\lfloor \cdot \rceil$ l'arrondi à l'entier inférieur et l'arrondi à l'entier le plus proche respectivement.
+
+\section{Le problème LWE}
+
+
+Une version simplifiée du problème "Learning with error" (LWE) peut s'écrire comme suit:
+soit $\beta\in \mathbb{N}$. On donne à un attaquant $\mathcal{A}$ un couple $(A, As + e \bmod q)$ où 
+\begin{itemize}
+  \item $A$ est une matrice $m\times n$ d'éléments modulo $q$. On note $\Z_q^{m\times n}$ (raccourci de $(\Z/q\Z)^{m\times n}$)
+  \item $s \in \Z_q^{n}$ est un vecteur d'éléments modulo $q$ (écrit en colonnes),
+  \item et $e\in \Z_q^m$ est un vecteur \textbf{dont les éléments sont choisis entre $-\beta$ et $\beta$}.%|e||_2 \le \beta$ où $\beta$ est un paramètre.% et $||e||_2 \le \beta$.
+\end{itemize}
+On dit que $\mathcal{A}$ arrive à "apprendre avec des erreurs" s'il peut retrouver efficacement $s \in \Z_q^{n}$. Il s'agit d'un système d'équations bruité.
+
+\item Donner une méthode que peut appliquer $\mathcal{A}$ pour retrouver $s$ à partir de $As+e \bmod q$ \textbf{avec $\mathbf{\beta = 0}$}. Quelle est sa complexité asymptotique?~\\
+
+On suppose maintenant $\beta\ne0$.
+%\item Pour se familiariser avec ce problème, nous allons créer une fonction qui génère des instances LWE. Cette fonction servira pour les questions suivantes.
+
+\corrige{Ici $e=0$. Il s'agit alors de résoudre l'équation~$Ax = As\bmod q$, ce qui peut se faire à l'aide d'une élimination/pivot de Gauss/méthode de Gauss-Jordan.
+La complexité asymptotique de cette opération est~$O(n^\omega)$, où~$\omega$ est la meilleure constante connue pour la multiplication de matrices (aujourd'hui, c'est environ~$2,3$).}
+
+
+\section{Un échange de clés bruité}
+
+On cherche maintenant à définir un schéma d'échange de clés fondé sur LWE.
+On définit une matrice publique $A \gets \Z_q^{m\times n}$ uniformément aléatoirement.
+
+\begin{itemize}
+  \item Alice tire deux vecteurs $s_A \in \Z_q^{n}$ et $e_A\in \Z_q^m$ secrets (écrits en vecteurs colonnes). 
+  \item Bob tire deux vecteurs $s_B^T \in \Z_q^{m}$ et $e_B^T\in \Z_q^n$ secrets (écrits en vecteurs lignes).
+\end{itemize}
+
+On définit la clé publique d'Alice telle que $pk_A = As_A + e_A\bmod q$ et sa clé privée est $sk_A = (s_A, e_A)$. De même, on définit la clé publique de Bob telle que $pk_B = s_B^T A + e_B^T\bmod q$ et sa clé privée est $sk_B= (s_B, e_B)$.
+\item Ajouter une condition dans le tirage de $e_A$ et $e_B$ pour se ramener au problème LWE vu au dessus.
+
+\corrige{Il faut que $\lVert e_A\rVert_\infty$ et~$\lVert e_B\rVert_\infty$ soient plus petits qu'une borne $\beta$ (qui sera un paramètre du schéma).
+Dans ce cas, les clés publiques~$pk_A$ et~$pk_B$ sont des instances de LWE.
+Par~$\lVert e_A\rVert_\infty$, on entend $\max_{i\in[0,m-1]}\lvert (e_A)_i\rvert$.}
+
+\item Quelles sont les valeurs connues par Alice? Donner une méthode que peut appliquer Alice pour obtenir $s_B^T A s_A +$ un terme de "bruit" dépendant de $e_B$ et $s_A$. De même pour Bob, quelles valeurs connait-il? Donner une méthode que peut appliquer Bob pour obtenir $s_B^T A s_A +$ un terme de "bruit" dépendant de $e_A$ et $s_B^T$.\\
+
+
+\corrige{Alice calcule $pk_B s_A = s_B^T A s_A + s_B^T e_A $ et Bob $s_B^T pk_A = s_B^T A s_A + e_B^T s_A$. Les termes de bruits respectifs sont~$s_B^Te_A$ et~$e_B^Ts_A$.}
+
+\item Démontrer la propriété suivante. Pour $k\in \mathbb{N}$, soient deux vecteurs $x = \begin{pmatrix}  
+    x_0\\
+\vdots\\
+x_{k-1}
+\end{pmatrix}$, $y = \begin{pmatrix}  
+    y_0\\
+\vdots\\
+y_{k-1}
+\end{pmatrix}$ alors on a : \[|x^T \cdot y| \le k \cdot \left(\text{max}_{i\in[0, k-1]}\ |x_i|\right) \cdot  \left(\text{max}_{i\in[0, k-1]}\ |y_i|\right).\]
+Cette borne est-elle fine ? (C'est-à-dire, peut-on trouver~$x$ et~$y$ où cette borne est un cas d'égalité ?)
+
+\corrige{On calcule le produit scalaire : $x^T\cdot y = \sum_{i=0}^{k-1} x_iy_i$.
+En utilisant l'inégalité triangulaire, cela donne~$\lvert x^Ty\rvert\le \sum_{i=0}^{k-1}\lvert x_iy_i \rvert$.
+La valeur absolue a pour propriété~$\forall a,b\in\mathbb{R},\lvert ab\rvert = \lvert a\rvert\cdot\lvert b\rvert$.
+On note enfin que pour tout~$i$ on a~$\lvert x_i\rvert\le\max_{j\in[0,k-1]}(|x_j|)$ ainsi que~$\lvert y_i\rvert\le\max_{j\in[0,k-1]}(|y_j|)$.
+On a alors
+\[\lvert x^Ty\rvert \le \sum_{i=0}^{k-1}\max_j(\lvert x_i\rvert)\max_j(\lvert y_j\rvert) = k\max_j(\lvert x_i\rvert)\max_j(\lvert y_j\rvert).\]
+
+La borne est fine car si on prend~$x=y=(1...1)^T$, on a $x^Ty=k$.}
+
+\item Quelles valeurs peuvent prendre les termes de bruit calculés dans la question précédente? Ajouter une condition dans le tirage de $s_A$ et $s_B$ pour que les deux erreurs calculées plus haut soient majorés en valeur absolue par $n\beta^2$ (pour le bruit d'Alice) et $m\beta^2$ (pour le bruit de Bob).\\
+
+
+%Comment définir un cas particulier de LWE qui permettrait d'avoir des bruits dont la norme euclidienne est majorée par un multiple de $\beta^2$?
+
+\corrige{Malheureusement, les secrets~$s_A$ et~$s_B$ sont uniformes modulo $q$.
+Les termes de bruits qu'on a trouvé précédemment peuvent donc prendre n'importe quelle valeur entre~$-q/2$ et~$q/2$.
+Le terme de bruit est donc uniforme et il est impossible d'en faire quoi que ce soit.
+Il faut définir un "short secret LWE" où les coefficients des secrets~$s_A$ et~$s_B$ sont aussi bornés par $\beta$.
+Note : en pratique, c'est cette hypothèse qui est le plus couramment utilisée. Des réductions permettent de prouver qu'elle est aussi difficile à résoudre que LWE.}
+
+Nous avons réussi à faire en sorte qu'Alice et Bob partagent une clé commune $s_B^T A s_A$ avec un bruit borné. Il existe des algorithmes, dits de 'réconciliation', qui permettent de s'accorder exactement sur la même valeur (non abordés ici).
+
+\section{Dual-Regev : un algorithme de chiffrement à clé publique}
+On cherche maintenant à faire un algorithme de chiffrement à clé publique, autrement dit, un PKE.  Bob veut envoyer un bit $m\in\{0,1\}$ à Alice. Les clés privées et publiques restent les mêmes. On rappelle que la clé publique d'Alice $pk_A$ (comme définie plus haut) est nécessaire pour le chiffrement et que la clé privée d'Alice $sk_A$ (comme définie plus haut) sert pour le déchiffrement.
+\textbf{Le chiffrement s'inspire de l'échange de clé précédent et Bob génèrera pendant le chiffrement une ``clé éphémère''.}\\
+
+Voici comment se déroule l'algorithme de chiffrement:
+\begin{itemize}
+ \item Bob génére une clé éphémère $pk_B = s_B^T A + e_B^T\bmod q$ avec $s_B$ et $e_B$ définis dans la partie précédente.
+ \item Bob génère un second bruit, scalaire cette fois, $e_B'\in \Z_q$ tel que $|e_B'|\le \beta$.
+  \item Bob calcule un chiffré $c = s_B ^T \cdot pk_A + m\cdot \left\lfloor\frac{q}{2}\right\rfloor+ e_B' $.
+  \item Bob envoie $c$ ainsi que sa clé éphémère $pk_B$ à Alice.
+\end{itemize}
+~\\
+%On admet qu'il est difficile de retrouver $m$ à partir de $c$ sans connaître la clé privée d'Alice.
+Nous allons étudier le caractère correct de ce chiffrement.
+
+\item Quel calcul peut faire Alice pour éliminer (en partie) le terme~$s_B^T\cdot pk_A$ de $c$ ? Développer le calcul pour faire apparaitre $s_A$, $s_B$, $e_A$, $e_B$ et $e_B'$.
+
+\corrige{
+Alice va calculer~$c-pk_B\cdot s_A\bmod q$.
+Elle obtient alors~$m\cdot \left\lfloor\frac{q}{2}\right\rfloor + s_B^T e_A - e_B^T s_A + e_B'$.}
+
+
+\item Pour l'étape suivante du déchiffrement, on rappelle que toutes les valeurs modulo $q$ sont remplacées par leurs représentants centrés en $0$ (entre $-q/2$ et $q/2$). Le modulo $q$ n'est plus pris en compte et les calculs suivants sont faits dans $\mathbb{R}$. 
+On définit donc \[m' = \left\lceil \left\lfloor\frac{q}{2}\right\rfloor^{-1} \underbrace{\times}_{\text{ dans }\mathbb{R}} \overbrace{(c-pk_B \cdot s_A )}^{\in[-q/2, q/2[}\right\rfloor .\] Calculer $m' - m$ et donner une condition nécessaire et suffisante sur $q$, $s_A$, $s_B$, $e_A$, $e_B$ et $e_B'$ pour que le déchiffrement soit correct, c'est à dire $m' = m$. On attend la réponse sous la forme d'une inégalité. 
+Attention, avec $\lfloor \cdot \rceil$, on rappelle que toute valeur strictement inférieure à $1/2$ en valeur absolue est arrondie à $0$.
+
+\corrige{On note $e=s_b^Te_A - e_B^Ts_A - e_B'$. On alors
+\[m' = \left\lfloor \left\lfloor\frac{q}{2}\right\rfloor^{-1}\left(e+m\left\lfloor\frac{q}{2}\right\rfloor\right) \right\rfloor = \left\lfloor \left\lfloor\frac{q}{2}\right\rfloor^{-1}e+m \right\rfloor = m+\left\lfloor \left\lfloor\frac{q}{2}\right\rfloor^{-1}e\right\rfloor ,\]
+étant donné que $m$ est un entier.
+On voit que $m'=m$ si et seulement si $\left\lvert\left\lfloor\frac{q}{2}\right\rfloor^{-1}(s_B^T e_A -  e_B^T s_A - e_B')\right\rvert < 1/2$, ce qui fait que l'arrondi à l'entier le plus proche donne correctement~$m$.}
+
+\item En utilisant les majorants trouvés en question 4, définir une condition sur les paramètres $n,m,\beta$ et $q$ qui assure le caractère correct de ce schéma de chiffrement. On souhaite une inégalité de la forme $q > ...$.
+
+\corrige{On sait que $\lvert s_B^Te_A\rvert \le m\beta^2$ et~$\lvert e_B^Ts_A\rvert\le n\beta^2$ et enfin que~$e_B'\le \beta$.
+On sait alors que si~$(m+n)\beta^2+\beta \le \lfloor\frac{q}{2}\rceil\cdot 1/2$, alors le déchiffrement est correct.
+Comme~$(q-1)/2\le \lfloor q/2\rceil$ (on le voit par disjonction de cas suivant la parité de $q$), la condition à satisfaire se réécrit :
+\[q > 4((m+n)\beta^2+\beta)+1.\]}
+
+\item On souhaite que $q$ soit un nombre premier et on choisit $m = 45$, $n = 15$ et $\beta = 2$. Donner le plus petit module $q$ qui permet un schéma correct. Si la contrainte donnée à la question d'avant n'est pas respectée, que peut-il se passer?
+
+\corrige{On reprend notre condition~$q>4((60)\cdot2^2+2)+1=969$, or~$971$ est un nombre premier qui convient.
+Si cette contrainte n'est pas respectée, il y a un risque que le déchiffrement échoue.
+De plus, Alice n'a pas de moyen de se rendre compte que le déchiffrement a échoué.}
+
+\item Que se passe-t-il intuitivement si on prend $\beta$ trop petit?
+
+\corrige{Il n' a pas que la correction du schéma qui dépend des paramètres.
+Le problème LWE devient plus facile.
+On se rapproche d'un système d'équations linéaires avec peu (ou pas) de bruit.
+Or on a vu en question 1 que si $\beta=0$ on peut casser LWE. }
+
+Le schéma est sûr : pour casser la clé secrète, il faut casser LWE, tandis que pour casser un chiffré, il faut aussi résoudre LWE. On peut en faire la preuve, mais c'est hors-sujet pour ce TD.
+
+%\item (Bonus) L'hypothèse d'indistinguabilité de LWE dit qu'étant donné~$A$, un adversaire ne peut pas distinguer~$b=As+e\bmod q$ d'un vecteur~$u$ dont les éléments sont tirés uniformément~$\bmod q$.
+%Utiliser cette hypothèse pour démontrer la sécurité IND-CPA du schéma.
+
+%\corrige{Pour la culture :
+%
+%Dans le jeu IND-CPA, un adversaire $\mathcal A$ reçoit une matrice~$A$ et une clé publique~$pk_A$ ainsi qu'un chiffré $c^*, pk_B^*$ d'une valeur~$b\in\{0,1\}$. Il doit renvoyer~$b'$ et on vérifie si~$b'=b$.
+%L'avantage de~$\mathcal A$ est défini comme étant $|\Pr(b'=1|b=1) - \Pr(b'=1|b=0)|$.
+%
+%On va modifier le jeu deux fois. La première fois, on remplace~$pk_A$ par un élément~$u$ échantillonné uniformément~$\bmod q$.
+%Si cela augmente de manière non négligeable l'avantage de $\mathcal A$, on peut casser l'hypothèse d'indistinguabilité de LWE.
+%
+%Formellement, la réduction $\mathcal B_1$ prend en entrée une matrice $A$ et un vecteur $t$ et doit déterminer si $t$ est uniforme ou de ``type LWE''.
+%Le challenger~$\mathcal C$ a tiré un bit~$\beta \in\{0,1\}$ et a choisi $t$ uniforme modulo $q$ si~$\beta=0$, sinon de type LWE.
+%A son tour, la réduction~$\mathcal B_1$ va tirer un bit $b$ et utilise $A$ et $t$ pour chiffrer $b$.
+%Elle appelle $\mathcal A$ sur $A,t$ et le chiffré $c^*,pk_B^*)$.
+%Quand $\mathcal A$ répond $b'$, $\mathcal B_1$ répond $\beta'=0$ si $b=b'$ et $\beta'1$ sinon.
+%L'avantage de $\mathcal A$ quand~$t$ est uniforme est alors
+%\begin{align*}
+%|\Pr(b'=1|b=1\wedge\beta=0) -\Pr(b'=1|b=0\wedge\beta=0)| = |\Pr(b'=1|b=1\wedge\beta=1) + \Pr(
+%\end{align*}
+%
+%Le même genre d'argument est ensuite utilisé pour changer la manière de chiffrer : la clé éphémère $pk_B$ et le chiffré $c$ sont maintenant composés d'éléments tirés uniformément modulo $q$.
+%On utilise ici  de nouveau l'hypothèse d'indistinguabilité de LWE, cette fois avec les paramètres $(n+1, m)$ et $\beta$.
+%
+%Le chiffré $c$ étant tiré uniformément modulo $q$, il ne dépend plus du bit chiffré, et l'adversaire a, dans cette situation, un avantage nul.
+%L'avantage d'un adversaire dans le jeu IND-CPA est finalement borné par l'avantage d'un distingueur pour LWE avec paramètres $(m,n, \beta)$ et celui pour LWE avec paramètres $(n+A, m, \beta)$.}
+
+\section{Vers ML-KEM, le standard post-quantique fondé sur LWE structuré}
+
+Dans cette partie, les variables intermédiaires ne sont plus des matrices mais des polynômes.
+L'idée sous-jacente de cette partie est similaire à ML-KEM, le standard NIST pour l'échange de clés post-quantique.
+Notons néanmoins que ML-KEM utilise des matrices de polynômes et non des polynômes mais par simplicité nous resterons avec des polynômes.
+ML-KEM contient aussi de nombreuses optimisations qui lui permet d'être quasiment aussi efficace que RSA.
+
+\begin{itemize}
+\item Clé secrète: ~$\mathbf s_A \in \Z_q[X] / (X^n +1)$, un polynôme dont les coefficients sont petits
+\item Clé publique: $\mathbf a \gets \Z_q[X] / (X^n +1)$, $\mathbf {pk_A} = \mathbf s_A \mathbf a + \mathbf e_A$ où $\mathbf e_A$~ est un polynôme dont les coefficients sont petits.
+\item Chiffrement de~$\mathbf{\mu} \in \Z_q[X] / (X^n+1)$ à coefficients dans $\{0,1\}$:
+générer $\mathbf s_B, \mathbf e_B, \mathbf e'_B \in \Z_q[X] / (X^n +1)$ polynômes dont les coefficients sont petits et calculer
+$$(\mathbf {pk_B}, \mathbf c) = (\mathbf a \mathbf s_B + \mathbf e_B,  \mathbf {pk_A} \cdot \mathbf s_B + \mathbf e'_B+ \mathbf\mu  \lfloor \frac{q}{2} \rfloor).$$
+ \item Déchiffrement de~$(\mathbf {pk_B}, \mathbf c)$: $ \mathbf c - \mathbf {pk_{B}} \mathbf s_A   \approx \mathbf\mu \lfloor \frac{q}{2} \rfloor$.
+\end{itemize}
+\item Vérifier que ce schéma est correct si les paramètres sont choisis de manière à vérifier une condition sur $\mathbf s_B, \mathbf e_B, \mathbf e'_B, \mathbf s_A, \mathbf e_A$. Donner cette condition.
+
+\corrige{Comme tout à l'heure, on calcule $\mathbf c-\mathbf{pk}_B\mathbf s_A = \mu\left\lfloor\frac{q}{2}\right\rfloor-\mathbf s_A\mathbf e_B-\mathbf s_B\mathbf e_A-\mathbf e_B'$.
+On a, comme tout à l'heure, besoin que
+\[\lVert\mathbf s_A\mathbf e_B+\mathbf s_B\mathbf e_A+\mathbf e_B'\rVert_\infty \le \frac{q-1}{4},\]
+pour que le déchiffrement soit correct.
+Quand on multiplie deux polynômes~$xy\bmod X^n+1$, le $k$ème coefficient du résultat est de la forme~$\sum_{i+j=k}x_iy_j - \sum_{i+j=n+k}x_iy_i$, et on peut démontrer le même type de bornes que dans la question 4.
+Le schéma est donc correct en supposant que
+\[ q>4(2n\beta^2+\beta)+1.\]
+}
+
+\item Donner la taille (en nombre d'entiers dans $\Z_q$) du paramètre public $\mathbf a$, des clés publiques et privées, et du chiffré en fonction de $n$. Ramener ces quantités pour $1$ bit de clair et comparer avec les précédents schémas.
+
+\corrige{$\mathbf a$,~$\mathbf{pk}_A$~$\mathbf s_A$,~$\mathbf c$ ainsi que~$\mathbf{pk}_B$ sont tous de taille $n$.
+Le clair~$\mu$ fait lui~$n$ bits (un bit par coefficient du polynôme), donc chacun des éléments précédents compte pour un entier modulo $q$ par bit de chiffré.
+
+Quand on compare au schéma précédent, on voit déjà qu'on ne chiffre qu'un bit à la fois, que~$A$ fait $mn$ éléments,~$pk_A$ fait $m$ éléments, $s_A$ en fait $n$, $c$ en fait 1 et $pk_B$ en fait $n$.}
+
+\end{enumerate}
+Pour la culture : sous cette forme, l'hypothèse utilisée n'est plus LWE mais RLWE (pour Ring-LWE, comme on travaille sur l'anneau (ring) des polynômes). Quand on considère des vecteurs de polynômes, on parle de MLWE (pour Module-LWE, comme on travaille sur un module $\approx$ espace vectoriel avec un anneau pour scalaires au lieu d'un corps).
+\end{document} 
+

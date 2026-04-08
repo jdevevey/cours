@@ -1,0 +1,10 @@
+\beamer@sectionintoc {1}{Motivation}{3}{0}{1}
+\beamer@sectionintoc {2}{Opérations matricielles}{10}{0}{2}
+\beamer@sectionintoc {3}{L'algorithme de Gauss-Jordan}{26}{0}{3}
+\beamer@sectionintoc {4}{Complexité de la multiplication et de l'inversion de matrice}{42}{0}{4}
+\beamer@sectionintoc {5}{Quelques applications}{66}{0}{5}
+\beamer@sectionintoc {6}{Approfondissement de la complexité de résolution des suites récurrentes}{83}{0}{6}
+\beamer@subsectionintoc {6}{1}{Préliminaire 1: Euclide étendu pour les récurrences linéaires}{84}{0}{6}
+\beamer@subsectionintoc {6}{2}{Préliminaire 2: Polynôme minimal}{89}{0}{6}
+\beamer@subsectionintoc {6}{3}{Algorithme efficace pour les récurrences linéaires}{93}{0}{6}
+\beamer@sectionintoc {7}{Le cas des systèmes creux : l'algorithme de Wiedemann}{97}{0}{7}

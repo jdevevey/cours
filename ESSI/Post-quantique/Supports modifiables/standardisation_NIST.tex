@@ -1,0 +1,178 @@
+%!TEX root = main.tex
+
+\begin{frame}{Standardisation Post-Quantique}
+Nous avons vu que la cryptographie post-quantique concerne les chiffrements et signatures asymétriques qui ne sont \emph{a priori} pas attaquables par l'algorithme de Shor.
+Il y a plusieurs familles 
+\begin{itemize}
+    \item Les réseaux Euclidiens (Chiffrement et Signatures)
+    \item Les Codes Correcteurs d'erreurs (Chiffrement)
+    \item Les polynômes multivariés (Signatures)
+    \item Les graphes d'isogénies (Echange de clés)
+    \item Signatures fondées sur les fonctions de hachage
+\end{itemize}
+
+\begin{exemple}
+    Beaucoup de choix et de structures différentes.
+\end{exemple}
+
+\begin{block}{}
+    Depuis 2017, le NIST a lancé une campagne de standardisation pour s'accorder sur des candidats dans le but de transitionner vers une cryptographie post-quantique.
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Premier tour (2018)}
+Répartition des candidats acceptés
+\begin{center}\begin{tableau}{lccc}
+\entete Primitive & Signatures & Chiffrement & Total \\
+Réseaux Euclidiens  & 5 & 21 &26 \\
+Codes & 2 & 17 & 19 \\
+Multivarié & 7 & 2 & 9 \\
+Isogénies & 0 & 1 & 1 \\ 
+Autres & 5 & 5 & 10\\
+Total & 19 & 45 &64\\
+\end{tableau}\end{center}
+
+\strong{3 semaines} après la publication des candidats, $12$ ont été totallement ou partiellement cassés, et 5 ont été retirés par les auteurs.
+
+\end{frame}
+
+
+\begin{frame}{Deuxième tour (2019)}
+Répartition des candidats
+\begin{center}\begin{tableau}{lccc}
+\entete Primitive & Signatures & Chiffrement & Total \\
+Réseaux Euclidiens  & 3 & 9 & 12\\
+Codes & 0 & 7 & 7 \\
+Multivarié & 4 & 0 & 4 \\
+Isogénies & 0 & 1 & 1 \\ 
+Basées sur les hash  & 2  & 0 & 2\\
+Total & 9 & 17  & 26\\
+\end{tableau}\end{center}
+
+
+\end{frame}
+
+\begin{frame}{Troisième tour (2020)}
+Répartition des candidats
+\begin{center}\begin{tableau}{lccc}
+\entete Primitive & Signatures & Chiffrement & Total \\
+Réseaux Euclidiens  & 2 & 3 & 5\\
+Codes & 0 & 1 & 1 \\
+Multivarié & 1 & 0 & 1 \\
+Total & 3 & 4  & 7\\
+\end{tableau}\end{center}
+
+
+\end{frame}
+
+
+
+\begin{frame}\frametitle{Coût et dimensionnement pour le chiffrement}
+\begin{center}
+	\includegraphics[width=\hsize]{images/KEMsizes.png}
+\end{center}
+\end{frame}
+
+
+\begin{frame}\frametitle{Coût et dimensionnement pour le chiffrement}
+\begin{center}
+	\includegraphics[width=\hsize]{images/KEMperf.png}
+\end{center}
+\end{frame}
+
+
+\begin{frame}\frametitle{Coût et dimensionnement pour les signatures}
+\begin{center}
+	\includegraphics[width=\hsize]{images/signsize.png}
+\end{center}
+	
+\end{frame}
+
+
+
+
+\begin{frame}\frametitle{Coût et dimensionnement pour les signatures}
+\begin{center}
+	\includegraphics[width=\hsize]{images/signperf.png}
+\end{center}
+	
+\end{frame}
+
+% \begin{frame}\frametitle{Coût et dimensionnement pour le chiffrement}%<<<
+% Pour une sécurité de 128 bits :
+
+% \begin{center}\begin{tableau}{llrr}
+% \entete Primitive & & Clé publique (bits) & Temps (ms) \\
+% \textsc{Frodo}   & (LWE) & $78\,000$ & 3.6 \\ % $3.6$\\
+% \textsc{NewHope} & (Ring-LWE) & $9\,000$ & 3.5 \\ % $0.2$ \\
+% \textsc{SIKE} & (Isogénies) & $200$ & beaucoup \\ % $0.2$ \\
+% \textsc{MEliece} & (Codes) & beaucoup & pas beaucoup \\ % $0.2$ \\
+% NIST P-256 & Courbe elliptique & $256$ & 2.2 \\ % $0.4$ \\
+% RSA 2048& Factorisation & $2\,048$ & 8.9 \\ % $2.5$ \\
+% \end{tableau}\end{center}
+
+% \begin{itemize}
+% \item Taille maximale d'un \emph{record} TLS: $16KB$.
+% \item Taille maximale d'un paquet IPv4 : $1500$ octets.
+% \end{itemize}
+% \end{frame}%>>>
+
+% \begin{frame}\frametitle{Coût et dimensionnement pour les signatures}%<<<
+% Pour une sécurité de 128 bits :
+
+% \begin{center}\begin{tableau}{llrr}
+% \entete Primitive & & Clé publique (bits) & Temps (ms) \\
+% \textsc{Falcon}   & (NTRU) \\ % $3.6$\\
+% \textsc{Dilithium} & (Ring-LWE et SIS) \\ % $0.2$ \\
+% \textsc{GeMSS} & (Multivarié) \\ % $0.2$ \\
+% \textsc{Picnic} & (hash)  \\ % $0.2$ \\
+% ECDSA-256 & Courbe elliptique  \\ % $0.4$ \\
+% RSA 4096& Factorisation  \\ % $2.5$ \\
+% \end{tableau}\end{center}
+
+% \end{frame}%>>>
+
+
+% \begin{frame}{Troisième tour}
+%     Le troisième tour est en cours et l'accent est mis sur la performance et la résistance aux attaques par canaux auxiliaires.
+%     \liencours{Cours ``Canaux auxiliaires''}
+% \end{frame}
+\begin{frame}{Standardiation : quatrième tour et suite}
+	4 schémas ont été finalement choisis par le NIST suite à un fort investissement de la communauté de recherche.
+	\begin{itemize}
+		\item Un schéma de chiffrement fondé sur les réseaux euclidiens stucturés (Kyber)
+		\item Deux schémas de signatures fondées sur les réseaux euclidiens structurés (Dilithium et Falcon) 
+		\item Un schéma fondé sur les fonctions de Hachage (SPHINCS+)
+	\end{itemize}
+	Un nouvel appel à soumission a été lancé pour des signatures alternatives (juin 2023).
+
+\pause
+L'ANSSI va bientôt mettre à jour ses recommandations publiques sur \\
+\url{https://www.ssi.gouv.fr/en/publication/anssi-views-on-the-post-quantum-cryptography-transition/}
+\end{frame}
+
+\begin{frame}{Nécessité d'hybridation}
+	\begin{block}{Nos recommandations}
+	\begin{itemize}
+		\item Il est important de tenir compte de la menace quantique potentielle sans attendre pour les systèmes à longue durée de vie.
+		%\item L’ANSSI concorde avec la communauté scientifique sur le fait que les schémas fondés sur les réseaux Euclidiens semblent être une solution post-quantique pertinente.
+		\item Mais : la sécurité pré-quantique et post-quantique de tous les futurs standards \textbf{mérite d'être encore évaluée au cours des prochaines années}. Le remplacement immédiat d'un algorithme classique par un futur standard post-quantique n'est pas recommandé vu le manque de recul cryptanalytique. 
+		\item Nous recommandons d'appliquer une \textbf{hybridation} entre un algorithme asymétrique classique éprouvé et un algorithme additionnel conjecturé post-quantique. Cette hybridation doit permettre à la fois une résistance contre les attaquants classiques ainsi qu’une une résistance conjecturée aux attaquants quantiques.
+	\end{itemize}
+	\end{block}
+\end{frame}
+
+\begin{frame}{Actualités}
+\begin{itemize}
+	\item Plusieurs entreprises reportent avoir terminé le prototypage et se lancent dans l'inclusion de cryptographie post-quantique dans leurs produits.
+	\pause
+	\item La certification de produits incluant de la cryptographie post-quantique sera déshormais progressivement possible (premiers certificats en 2024-2025)
+	\pause
+	\item Novembre 2022: Premier télégramme diplomatique entre FR et USA utilisant de la cryptographie post-quantique
+	\begin{center}
+	\includegraphics[scale=0.4]{images/macron.png}
+\end{center}
+	
+\end{itemize}
+\end{frame}

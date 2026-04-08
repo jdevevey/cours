@@ -1,0 +1,34 @@
+# Couleurs ANSSI
+bleu3 = "#01426a"
+bleu4 = "#002b49"
+rouge4= "#da291c"
+gris2 = "#9ea2a2"
+bleu2 = "#a2b2c8"
+bleu1 = "#b9d9eb"
+gris1 = "#d9e1e2"
+mauve3= "#72246c"
+rouge3= "#e03e52"
+vert2 = "#00b2a9"
+mauve2= "#a73a64"
+rouge2= "#dc8699"
+vert3 = "#007681"
+mauve1= "#d5c2d8"
+rouge1= "#f5dadf"
+vert1 = "#b9dcd2"
+
+set style line 1 lc rgb rouge4
+set style line 7 lc rgb vert2
+set style line 3 lc rgb bleu3
+set style line 4 lc rgb mauve2
+set style line 5 lc rgb bleu2
+set style line 6 lc rgb rouge2
+set style line 2 lc rgb vert3
+set style line 8 lc rgb gris2
+set style line 9 lc rgb rouge3
+set style line 10 lc rgb bleu4
+set style line 11 lc rgb mauve3
+set style line 12 lc rgb gris1
+
+
+set fontpath "/usr/share/texmf-texlive/fonts/type1/public/amsfonts/cm:/home/user/.fonts"
+

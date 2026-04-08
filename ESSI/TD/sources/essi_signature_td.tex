@@ -1,0 +1,517 @@
+\documentclass{article}
+\usepackage{babel}
+\usepackage{math}
+\usepackage{unicode}
+\usepackage{color}
+\usepackage[margin=20mm]{geometry}
+\let\ro\mathcal
+
+\newcommand{\bool}{
+\{0,1\}
+}
+\newcommand{\Gen}{
+\mathsf{Gen}
+}
+\newcommand{\Sign}{
+\mathsf{Sign}
+}
+\newcommand{\Verif}{
+\mathsf{Verif}
+}
+\newcommand{\Enc}{
+\mathsf{Enc}
+}
+\newcommand{\AID}{
+\mathsf{AID}
+}
+\newcommand{\Salt}{
+\mathsf{Salt}
+}
+\newcommand{\gr}[1]{
+\mathbb{Z}/#1\mathbb{Z}
+}
+\newcommand{\gmult}[1]{
+(\mathbb{Z}/#1\mathbb{Z})^{\times}
+}
+
+\newtheorem{defn}{Définition}
+
+\sloppy
+
+\newcounter{exercice}
+\long\def\exercice#1{\stepcounter{exercice}
+{\bigbreak\large\bfseries \arabic{exercice}. #1}}
+\def\labelenumi{\arabic{enumi}.}
+
+\begin{document}
+\title{TD signatures et cryptanalyse} \date{17 février 2026}
+\author{Formation ESSI 2025--2026}
+\maketitle
+
+\hrule
+\begin{center}
+{\large Signatures} 
+\end{center}
+\hrule
+\section{Rappels du cours de signatures}
+\begin{enumerate}
+    \item Rappeler comment fonctionne un schéma de signature~? Quelle est la différence avec une MAC~?
+    \item Comment prouve-t-on la sécurité d'un schéma de signature~? Quels sont les différents modèles~?
+    \item Pouvez-vous décrire le modèle EF-CMA~?
+    \item Quels sont les schémas de signature que nous avons vus dans le cours~? Sur quels problèmes sont-elles fondées~?
+    \item Les signatures suivantes ont été obtenues en appliquant l'algorithme de signature RSA naïf. La clé publique est $(n, e) = (77, 7)$. Lesquelles parmi ces signatures sont valides ?
+    \begin{enumerate}
+        \item $(m, s) = (31, 3)$
+        \item $(m, s) = (25, 9)$
+        \item $(m, s) = (37, 9)$
+    \end{enumerate}
+\end{enumerate}
+
+\section{Schéma de signature d'ElGamal}\label{ex.ElGamal}
+
+Le schéma de signature d'ElGamal est l'ancêtre du schéma de signature DSA. Il utilise le groupe $\gmult{p}$ au lieu de travailler dans un de ses sous-groupes. Les algorithmes de génération de clé et de calcul de signature fonctionnent comme suit:
+\begin{itemize}
+ \item génération de clé: on choisit un nombre premier $p$, un générateur $g$ de $\gmult{p}$, et une fonction de hachage $H:\bool^*\to \bool^n$ dont les sorties sont vues comme des entiers dans $\{0,\ldots,p-1\}$. La clé privée d'un utilisateur est un entier $a\in\{0,\ldots,p-1\}$ tiré aléatoirement; sa clé publique est $A=g^a\bmod (p)$;
+ \item calcul de la signature: étant donnés une clé privée $a$ et un message $m\in\bool^*$, on effectue les opérations suivantes:
+ \begin{itemize}
+  \item tirer aléatoirement $r\in\{0,\ldots,p-1\}$ et calculer $R=g^r\bmod p$;
+  \item calculer $s=r^{-1}(H(m)-aR)\bmod (p-1)$;
+  \item la signature est la paire $\sigma=(R,s)$.
+ \end{itemize}
+\end{itemize}
+
+\begin{enumerate}
+ \item Décrire l'algorithme de vérification d'une signature.
+
+  \item  Considérons le modèle de sécurité KR-NMA, en quoi consiste-t-il? Exhiber une réduction entre la sécurité KR-NMA de ce schéma et le problème du logarithme discret.
+
+ \item Quelle est la taille typique d'une signature d'ElGamal pour 128 bits de sécurité? Pourquoi ce schéma n'est-il pas utilisé en pratique?
+ \item Que se passe-t-il si l'aléa $r$ tiré par l'algorithme de signature n'est pas premier avec $p-1$?
+ \item Montrer que si le même aléa $r$ est utilisé pour signer deux messages différents, un attaquant peut retrouver la clé privée $a$.
+ \item Montrer que si on omet la fonction de hachage, on peut attaquer le schéma dans le modèle EF-NMA (forge existentielle par attaque sans message).
+\end{enumerate}
+
+
+\section{Attaque de Bleichenbacher} \label{ex.Bleichenbacher}
+
+Rappelons que dans le schéma de signature PKCS\#1 v1.5, l'encapsulation d'un message $m$ avant l'exponentiation modulaire est définie par
+\[
+ \Enc(m)=00 || 01 || \underbrace{\text{FF} || \text{FF} || \dots  || \text{FF}}_{\text{au moins 8 octets}} || 00 || \AID || H(m),
+\]
+où $\AID$ est un champ de 15 octets qui détermine la fonction de hachage utilisée, et le nombre d'octets FF est ajusté en fonction de la taille des sorties de $H$ afin que $\Enc(m)$ soit de la même taille que $N$. 
+
+On s'intéresse ici au cas où la vérification est implémentée de façon incorrecte et ne vérifie pas que $00 || 01 || \underbrace{\text{FF} || \text{FF} || \dots  || \text{FF}}_{\text{au moins 8 octets}} || 00 || \AID || H(m)$ est de la bonne longueur. On suppose que l'exposant public utilisé est $e=3$.
+
+\begin{enumerate}
+ \item Expliquer pourquoi une signature $\sigma$ telle que
+ \[
+ \sigma^3\bmod N =00 || 01 || \underbrace{\text{FF} || \text{FF} || \dots  || \text{FF}}_{\text{au moins 8 octets}} || 00 || \AID || H(m) \Vert X,
+ \]
+ où $X$ est une chaine d'octets quelconque, est acceptée comme valide par une telle implémentation. Décrire précisément comment procède l'algorithme de vérification et expliquer où se trouve l'erreur.
+ \item Supposons qu'on parvienne à construire un entier de la forme ci-dessus qui soit un cube dans $\mathbb{N}$. Comment en déduire une signature acceptée comme valide? Peut-on espérer trouver un tel entier par recherche exhaustive?
+ \item Pour fixer les idées, on suppose que $N$ fait 3\,072 bits et que la fonction de hachage utilisée est SHA-1. On note $Y$ la valeur numérique correspondant à $00 \Vert \AID \Vert H(m)$. On cherche un entier de la forme ci-dessus où $X$ fait 2\,072 bits. \'Ecrire l'entier
+ \[
+  Z=00 || 01 || \underbrace{\text{FF} || \text{FF} || \dots  || \text{FF}}_{\text{au moins 8 octets}} || \underbrace{00 || \AID || H(m)}_{Y} \Vert X
+ \]
+ en fonction de $X$ et $Y$, puis en fonction de $X$ et $Y'=2^{288}-Y$.
+ \item On suppose que $Y'$ est multiple de 3 (ceci arrive pour un message $m$ sur 3 environ). En déduire que
+ \[
+  \sigma= 2^{1\,019}-\frac{Y'\cdot 2^{34}}{3}
+ \]
+ est une signature acceptée comme valide pour le message $m$.
+\end{enumerate}
+
+
+
+
+
+
+\section{Schéma de signature DSA}\label{ex.DSA}
+
+On rappelle le fonctionnement du schéma de signature DSA (la fonction de conversion $f:G\to \gr{q}$, où $G$ est le sous-groupe d'ordre $q$ de $\gmult{p}$, est définie par $f(X)=X\bmod q$):
+\begin{itemize}
+ \item génération de clé: on choisit un nombre premier $p$ et un élément $g$ d'ordre premier $q$ dans $\gmult{p}$; on spécifie également une fonction de hachage $H:\bool^*\to \bool^n$, dont les sorties sont interprétées comme des entiers dans $\gr{q}$; les paramètres $(p,q,g)$ et la fonction de hachage $H$ sont en général communs à tous les utilisateurs; la clé privée d'un utilisateur est un entier $a\in\{0,\ldots,q-1\}$ tiré aléatoirement; sa clé publique est $A=g^a\bmod p$;
+ \item calcul de la signature: étant donnés une clé privée $a$ et un message $m\in\bool^*$, on effectue les opérations suivantes:
+ \begin{itemize}
+  \item tirer aléatoirement $r\in\{0,\ldots,q-1\}$ et calculer $R=g^r\bmod p$;
+  \item calculer $c=f(R)=R\bmod q$; si $c=0$ recommencer;
+  \item calculer $s=r^{-1}(H(m)+ac)\bmod q$; si $s=0$ recommencer;
+  \item la signature est la paire $\sigma=(c,s)$.
+ \end{itemize}
+ \item vérification d'une signature: étant donnés une clé publique $A$, un message $m$ et une signature $\sigma=(c,s)$, on effectue les opérations suivantes:
+ \begin{itemize}
+  \item vérifier que $1\leq c\leq q-1$ et $1\leq s\leq q-1$;
+  \item calculer $u=H(m)s^{-1} \bmod q$, $v=cs^{-1}\bmod q$ et $R'=g^uA^v \bmod p$;
+  \item si $f(R')=c$, renvoyer 1, sinon renvoyer 0.
+ \end{itemize}
+\end{itemize}
+
+\begin{enumerate}
+ \item Montrer que le schéma est cohérent (i.e., une signature générée correctement est acceptée comme valide).
+ \item L'algorithme de calcul de la signature retire un aléa $r$ si $c=0$ ou si $s=0$. Si l'aléa $r$ est bien généré de façon uniformément aléatoire, quelle est la probabilité de ces deux événements? (On supposera la distribution de $c$ et $s$ uniforme.) Cette vérification vous parait-elle utile?
+ \item Supposons que l'on omette le test $s=0$ dans l'algorithme de signature et que l'on génère une signature $(c,s)$ avec $s=0$ et $c\neq 0$ pour un certain message $m$. Montrer qu'un attaquant peut alors retrouver la clé privée $a$. (On supposera que $r\neq 0 \bmod q$.)
+ \item Supposons que l'algorithme de vérification ne vérifie pas que $c\neq 0$. Montrer qu'un attaquant qui parvient à trouver un entier $r^*$ tel que \[f(g^{r^*} \bmod p)=0\] peut ensuite forger une signature pour n'importe quel message. Est-il facile de trouver un tel $r^*$?
+ \item (Attaque de Vaudenay.) On suppose que les paramètres $(p,q,g)$ sont générés \emph{par l'attaquant}. Donner une méthode pour trouver une paire de messages $(m_1,m_2)$ et un nombre premier $q$ de grande taille tels que
+ \[
+  H(m_1)\equiv H(m_2) \bmod q.
+ \]
+ Quelle est la complexité de cette attaque lorsque la taille de $q$ est 256 bits et $H$ est SHA-256?
+ Montrer qu'un attaquant qui parvient à imposer des paramètres $(p,q,g)$ pour l'entier $q$ trouvé ci-dessus peut ensuite faire une attaque EF-CMA pour n'importe quelle clé publique.
+\end{enumerate}
+
+
+
+
+\section{Signature Post-Quantique 1: Schéma de signature de Lamport}\label{ex.Lamport}
+
+Le schéma de signature de Lamport a été proposé en 1979. Il utilise une fonction de hachage $H:\bool^* \to \bool^n$ supposée résistante à la pré-image. C'est un schéma de signature \emph{à usage unique}, c'est-à-dire qu'on ne peut signer qu'un seul message avec le même bi-clé. Il fonctionne de la façon suivante ($\ell$ est la longueur du message que l'on veut signer):
+\begin{itemize}
+\item génération de clé : choisir aléatoirement $2\ell$ valeurs \[s_{1,0},s_{1,1},s_{2,0},s_{2,1},\ldots,s_{\ell,0},s_{\ell,1}\] dans $\{0,1\}^m$, qui constituent la clé privée
+\[
+ sk=\left(
+  \begin{array}{cccc}
+   s_{1,0} & s_{2,0} & \cdots & s_{\ell,0} \\
+   s_{1,1} & s_{2,1} & \cdots & s_{\ell,1}
+  \end{array}
+ \right).
+\]
+Pour $i=1,\ldots,\ell$, calculer $v_{i,0}=H(s_{i,0})$ et $v_{i,1}=H(s_{i,1})$. La clé publique est alors
+\[
+ pk=\left(
+  \begin{array}{cccc}
+   v_{1,0} & v_{2,0} & \cdots & v_{\ell,0} \\
+   v_{1,1} & v_{2,1} & \cdots & v_{\ell,1}
+  \end{array}
+ \right).
+\]
+\item signature d'un message $\mu\in\bool^{\ell}$: soit $\mu_i$ le $i$-ème bit du message. La signature est alors 
+\[
+ \sigma=(s_{1,\mu_1},\ldots,s_{\ell,\mu_{\ell}}).
+\]
+\item vérification: étant donnée une clé publique, une signature $\sigma=(\sigma_1,\ldots,\sigma_{\ell})$ et un message $\mu=(\mu_1,\ldots,\mu_{\ell})$, accepter la signature si pour tout $i\in\{1,\ldots,\ell\}$, $H(\sigma_i)=v_{i,\mu_i}$.
+\end{itemize}
+
+\begin{enumerate}
+\item Quelle est la taille des clés utilisées dans ce schéma et la taille d'une signature? Quelles valeurs recommanderiez-vous pour $m$ et $n$ pour 128 bits de sécurité?
+\item Vérifier que ce schéma possède bien la propriété de cohérence.
+\item Montrer que si une même clé privée est utilisée deux fois pour signer deux messages qui différent au moins sur deux bits, alors un attaquant peut produire une forge existentielle. Quel est le modèle de sécurité correspondant à cette attaque?
+\item Montrer que si l'attaquant peut obtenir la signature de deux messages judicieusement choisis, alors il peut forger une signature pour n'importe quel message. Quel est le modèle de sécurité correspondant à cette attaque?
+\item Montrer que, sous l'hypothèse que $H$ est résistante à la pré-image, ce schéma est sûr dans le modèle EF-1CMA (forge existentielle par attaque à message choisi unique), qui est similaire au modèle EF-CMA mais où l'attaquant ne peut faire qu'une seule requête à l'oracle de signature. %On pourra raisonner par l'absurde en supposant qu'il existe un attaquant et utiliser cet attaquant pour inverser $H$.
+\end{enumerate}
+
+
+\section{Signature post-quantique 2 : Schéma de signature de Winternitz}\label{ex.Winternitz}
+On généralise le schéma de Lamport comme suit. $H: \{0,1\}^\lambda \to \{0,1\}^\lambda$ est toujours une fonction à sens unique. Pour simplifier l'analyse, supposons de plus que $H$ est une permutation. Cette fois, nous allons signer un "message" $v \in \{0,\dots,a-1\}$ pour un certain $a \geq 2$, et non plus un seul bit. Protocole : Alice tire $x_0$, $x_1$ uniformément. Sa clé secrète est $x_0$, $x_1$, et sa clé publique est $pk_0 = H^{a-1}(x_0)$, $pk_1 = H^{a-1}(x_1)$. Pour signer un message $v \in \{0,\dots,a-1\}$, Alice publie $H^v(x_0)$ et $H^{a-1-v}(x_1)$.
+\begin{enumerate}
+\item Comment peut-on vérifier une signature ?
+\item Supposons qu'on modifie le schéma : au lieu de signer en publiant $H^v(x_0)$ et $H^{a-1-v}(x_1)$, Alice signe en publiant $H^v(x_0)$ et $H^{v}(x_1)$. Donner une attaque sur cette variante. Ici, une attaque signifie qu'étant donné la signature d'un message quelconque $v < a-1$, l'attaquant parvient à créer la signature d'un autre message.
+\item (Réduction) Montrer que si le schéma de l'énoncé peut être attaqué étant donné la signature d'un message arbitraire, alors $H$ n'est pas à sens unique.
+\item Donner une idée pour réduire la taille de la clé privée à $\lambda$ bits.
+\item Supposons que l'on veuille signer un message $v \in \{0,a-1\}^k$ pour $k > 1$. Donner une solution avec : clé privée de $\lambda$ bits, clé publique et signature de $2k\lambda$ bits. (Au maximum, si vous trouvez plus petit c'est encore mieux.)
+\item Même question, avec clé publique et signature de $(k+1)\lambda$ bits.\\{\bf Indication:} clé privée $x_1, \dots, x_k, x'$ uniformes, clé publique $H^{a-1}(x_0), \dots, H^{a-1}(x_k), H^{ka-1}(x')$.
+\end{enumerate}
+
+% \section{Schéma de signature DSA}\label{ex.DSA}
+
+% On rappelle le fonctionnement du schéma de signature DSA (la fonction de conversion $f:G\to \gr{q}$, où $G$ est le sous-groupe d'ordre $q$ de $\gmult{p}$, est définie par $f(X)=X\bmod q$):
+% \begin{itemize}
+%  \item génération de clé: on choisit un nombre premier $p$ et un élément $g$ d'ordre premier $q$ dans $\gmult{p}$; on spécifie également une fonction de hachage $H:\bool^*\to \bool^n$, dont les sorties sont interprétées comme des entiers dans $\gr{q}$; les paramètres $(p,q,g)$ et la fonction de hachage $H$ sont en général communs à tous les utilisateurs; la clé privée d'un utilisateur est un entier $a\in\{0,\ldots,q-1\}$ tiré aléatoirement; sa clé publique est $A=g^a\bmod p$;
+%  \item calcul de la signature: étant donnés une clé privée $a$ et un message $m\in\bool^*$, on effectue les opérations suivantes:
+%  \begin{itemize}
+%   \item tirer aléatoirement $r\in\{0,\ldots,q-1\}$ et calculer $R=g^r\bmod p$;
+%   \item calculer $c=f(R)=R\bmod q$; si $c=0$ recommencer;
+%   \item calculer $s=r^{-1}(H(m)+ac)\bmod q$; si $s=0$ recommencer;
+%   \item la signature est la paire $\sigma=(c,s)$.
+%  \end{itemize}
+%  \item vérification d'une signature: étant donnés une clé publique $A$, un message $m$ et une signature $\sigma=(c,s)$, on effectue les opérations suivantes:
+%  \begin{itemize}
+%   \item vérifier que $1\leq c\leq q-1$ et $1\leq s\leq q-1$;
+%   \item calculer $u=H(m)s^{-1} \bmod q$, $v=cs^{-1}\bmod q$ et $R'=g^uA^v \bmod p$;
+%   \item si $f(R')=c$, renvoyer 1, sinon renvoyer 0.
+%  \end{itemize}
+% \end{itemize}
+
+% \begin{enumerate}
+%  \item Montrer que le schéma est cohérent (i.e., une signature générée correctement est acceptée comme valide).
+%  \item L'algorithme de calcul de la signature retire un aléa $r$ si $c=0$ ou si $s=0$. Si l'aléa $r$ est bien généré de façon uniformément aléatoire, quelle est la probabilité de ces deux événements? (On supposera la distribution de $c$ et $s$ uniforme.) Cette vérification vous parait-elle utile?
+%  \item Supposons que l'on omette le test $s=0$ dans l'algorithme de signature et que l'on génère une signature $(c,s)$ avec $s=0$ et $c\neq 0$ pour un certain message $m$. Montrer qu'un attaquant peut alors retrouver la clé privée $a$. (On supposera que $r\neq 0 \bmod q$.)
+%  \item Supposons que l'algorithme de vérification ne vérifie pas que $c\neq 0$. Montrer qu'un attaquant qui parvient à trouver un entier $r^*$ tel que \[f(g^{r^*} \bmod p)=0\] peut ensuite forger une signature pour n'importe quel message. Est-il facile de trouver un tel $r^*$?
+%  \item (Attaque de Vaudenay.) On suppose que les paramètres $(p,q,g)$ sont générés \emph{par l'attaquant}. Donner une méthode pour trouver une paire de messages $(m_1,m_2)$ et un nombre premier $q$ de grande taille tels que
+%  \[
+%   H(m_1)\equiv H(m_2) \bmod q.
+%  \]
+%  Quelle est la complexité de cette attaque lorsque la taille de $q$ est 256 bits et $H$ est SHA-256?
+%  Montrer qu'un attaquant qui parvient à imposer des paramètres $(p,q,g)$ pour l'entier $q$ trouvé ci-dessus peut ensuite faire une attaque EUF-CMA pour n'importe quelle clé publique.
+% \end{enumerate}
+\clearpage
+\hrule
+\begin{center}
+{\large Solutions Signatures} 
+\end{center}
+\hrule
+
+\section*{Exercice~\ref{ex.ElGamal}: Schéma d'ElGamal}
+
+\begin{enumerate}
+ \item Remarquons que pour une signature $(c,s)$ générée correctement, on a 
+ \[
+  sr+aR = H(m) \bmod (p-1),
+ \]
+ et par conséquent, en passant cette égalité dans l'exposant,
+ \begin{align*}
+  g^{sr+aR}= g^{H(m)} \bmod p \Leftrightarrow R^s A^R=g^{H(m)} \bmod p.
+ \end{align*}
+ L'algorithme de vérification s'en déduit:
+ \begin{itemize}
+  \item vérifier que $1\leq R\leq p-1$ et $1\leq s\leq p-1$;
+  \item calculer $U=R^s A^R \bmod p$ et $v=g^{H(m)}\bmod p$;
+  \item renvoyer 1 si $u=v$ et 0 sinon.
+ \end{itemize}
+ \item Pour les signatures, un modèle AB-XYZ signifie que l'attaquant a pour objectif AB avec les moyens XYZ. Ici, KR signifie Key Recovery, tandis que NMA signifie No-Message Attack : étant donné une clé publique, l'adversaire doit retourver la clé secrète, sans avoir accès à aucune signature.
+La réduction est la suivante : étant donné un adversaire~$\mathcal A$ contre la signature d'ElGamal dans le modèle KR-NMA, on en déduit l'adversaire $\mathcal B$ contre le problème de logarithme discret :
+\begin{center}
+\begin{tabular}{ccccc}
+$\mathcal C$ && $\mathcal B$ && $\mathcal A$\\
+\hline
+Tirer $x$ &&&&\\
+$y=g^x$ & $\xrightarrow{y}$ & $vk = y$ & $\xrightarrow{vk}$ &\\
+&&&& Calculs en boite noire...\\
+& $\xleftarrow{x^*}$ & $x^*=sk^*$ & $\xleftarrow{sk^*}$ &\\
+$\mathcal A$ gagne si~$x=x^*$ &&&&\\
+\end{tabular}
+\end{center}
+
+On note que~$\mathcal A$ gagne si et seulement si~$sk^*$ est tel que~$vk^*=g^{sk^*}$, c'est à dire~$g^{x^*}=g^x$, d'où $\mathcal A$ gagne si et seulement si~$\mathcal B$ gagne, ce qui conclut la réduction : résoudre le jeu KR-NMA d'ElGamal implique la résolution du problème du log discret.
+
+ \item Pour 128 bits de sécurité, il faut que $p$ fasse au moins 3\,072 bits. Une signature est constituée d'un entier modulo $p$ et d'un entier modulo $p-1$, elle fait donc environ 6\,144 bits. C'est beaucoup plus long qu'une signature de Schnorr ou une signature DSA, si bien que ce schéma n'est pas pratique. (Remarquons également que le calcul des exponentiations est beaucoup plus complexe.)
+En particulier, on comprend mieux l'optimisation de DSA : elle consiste à travailler dans un sous-groupe de~$(\mathbb{Z}/p\mathbb{Z})^*$, ce qui permet de représenter ses éléments bien plus efficacement.
+
+ \item Si l'aléa $r$ n'est pas premier avec $p-1$, on ne peut pas calculer son inverse modulo $p-1$ lors de la génération de la signature. Il faut donc recommencer avec un nouvel aléa (notons que $p-1$ est pair, donc si $r$ est généré de façon uniformément aléatoire ça arrive au moins une fois sur deux !)
+ \item
+ Supposons que le même aléa $r$ est utilisé pour signer deux messages $m_1$ et $m_2$, générant deux signatures respectives $(R,s_1)$ et $(R,s_2)$.
+Pour résoudre cette question, il faut de plus supposer que $(s_1-s_2)$ et~$R$ sont premiers avec $p-1$.
+On a alors
+ \[
+  \left\{
+  \begin{array}{l}
+   s_1=r^{-1} (H(m_1)-aR) \bmod (p-1)\\
+   s_2=r^{-1} (H(m_2)-aR) \bmod (p-1).
+  \end{array}
+  \right.
+ \]
+ On en déduit que
+ \[
+  r=(H(m_1)-H(m_2))(s_1-s_2)^{-1} \bmod (p-1).
+ \]
+  ce qui permet de calculer $r$ . On en déduit ensuite $a$ à l'aide d'une des deux équations, par exemple
+  \[
+   a=R^{-1} (H(m_1)-rs_1) \bmod (p-1).
+  \]
+ \item Supposons que $s$ soit calculé selon
+ \[
+  s=r^{-1} (m-aR) \bmod (p-1).
+ \]
+ L'équation de vérification devient donc 
+ \[
+  R^s A^R=g^m \bmod p.
+ \]
+ L'attaquant doit trouver un message $m$ et une paire $(R,s)$ qui vérifie cette équation. Une idée naturelle est de choisir $R$ comme une fonction de $A$ afin d'éliminer $A$ dans l'équation de vérification. Par exemple, on peut choisir $R=g^uA\bmod p$, pour un $u$ dans $\{0,\ldots,p-1\}$. L'équation de vérification devient alors
+ \[
+  g^{us} A^{s+R}=g^m \bmod p.
+ \]
+ En choisissant $s=-R\bmod (p-1)$, l'équation de vérification se simplifie en
+ \[
+  g^{us}=g^m \bmod p.
+ \]
+ On voit donc que $(R,s)$ est une signature valide du message
+ \[
+  m=us=-uR \bmod (p-1).
+ \]
+Note : ici, c'est l'adversaire qui choisit~$u$, donc même si c'est une attaque en forge existentielle, il a la possibilité de créer des forges pour de nombreux messages !
+\end{enumerate}
+\section*{Exercice~\ref{ex.Bleichenbacher}: Attaque de Bleinchenbacher}
+
+\begin{enumerate}
+ 
+ \item L'algorithme de vérification commence par parser le padding
+ \[
+ 00 \Vert 01 \Vert \text{FF} \Vert \cdots \Vert \text{FF} \Vert 00
+ \]
+ afin de retrouver le champ $\AID$. (Remarquons qu'à ce moment là, la taille de la sortie de la fonction de hachage n'est pas encore connue et on ne peut donc pas vérifier qu'il y a assez d'octets FF). Une fois la fonction de hachage et sa taille de sortie $n$ (en octets) identifiées, il prend les $n$ octets qui suivent le champ $\AID$ et les compare à $H(m)$. L'erreur est que puisqu'on ne vérifie pas la taille du padding FF, on n'est pas sûr que les $n$ octets qui suivent le champ $\AID$ sont bien les $n$ octets de poids faible de $\sigma^3\bmod N$.
+ 
+ \item Il suffit de calculer une racine cubique classique (non modulaire), ce qui est faisable efficacement. Le nombre de cubes dans $\{0,\ldots,N-1\}$ est environ $N^{1/3}$, donc la probabilité de trouver un cube parfait en testant un $X$ au hasard est environ
+ \[
+  \frac{N^{1/3}}{N}=N^{-2/3}
+ \]
+ ce qui est trop faible pour espérer trouver un $X$ adéquat par recherche exhaustive.
+ 
+ \item La sortie de SHA-1 faisant 20 octets, l'entier $Y$ fait 36 octets, soit 288 bits. La valeur numérique du padding $00\Vert 01 \Vert \text{FF} \Vert \cdots \Vert \text{FF}$ est donc
+ \[
+  \sum_{i=2\,360}^{3\,056}2^i=2^{3\,057}-2^{2\,360}.
+ \]
+ Par conséquent, on a
+ \begin{align*}
+  Z&=2^{3\,057}-2^{2\,360} +Y\cdot 2^{2\,072}+X\\
+  &= 2^{3\,057} -Y'\cdot 2^{2\,072}+X.
+ \end{align*}
+ 
+ \item On peut utiliser Sage pour developper. (Version en ligne {http://aleph.sagemath.org/})
+\begin{verbatim}
+var('deux Y')
+sigma = deux**1019 + Y*deux**34/3
+expand(sigma**3)
+\end{verbatim}
+ %Rappelons que 
+ % \[
+ %  (a-b)^3=a^3 -3a^2b+3ab^2-b^3.
+ % \]
+ Par conséquent,
+ \begin{align*}
+  \sigma^3%=2^{3\times 1\,019}-3\times 2^{2\times 1\,019}\frac{Y'\cdot 2^{34}}{3}+3\times 2^{1\,019}\left(\frac{Y'\cdot 2^{34}}{3}\right)^2 -\left(\frac{Y'\cdot 2^{34}}{3}\right)^3\\
+  &= 2^{3\,057}-Y'\cdot 2^{2\,072} +\underbrace{\frac{Y'^2\cdot 2^{1\,087}}{3}-\frac{Y'^3\cdot 2^{102}}{27}}_{X}.
+ \end{align*}
+ Comme $X<2^{2\,072}$, ceci est bien de la forme voulue.
+\end{enumerate}
+
+
+\section*{Exercice~\ref{ex.DSA}: DSA}
+
+\begin{enumerate}
+ \item Remarquons qu'une signature générée correctement vérifie
+ \[
+  r=H(m)s^{-1}+acs^{-1} \bmod q= u+av \bmod q.
+ \]
+ En passant à l'exposant, on obtient
+ \[
+  R=g^r=g^{u+av}\bmod p = g^uA^v \bmod p =R',
+ \]
+ et par conséquent $f(R')=f(R)=c$, donc la signature est acceptée comme valide.
+ 
+ \item Si on suppose que $c=f(R)$ est uniforme dans $\{0,\ldots,q-1\}$, alors $c=0$ avec probabilité $1/q\simeq 2^{-256}$. De même, $s$ est uniforme dans $\{0,\ldots,q-1\}$ et $s=0$ avec probabilité $1/q\simeq 2^{-256}$. Ces deux événements arrivent avec une probabilité extrêmement faible, donc ces tests ne sont pas absolument nécessaires au moment de la génération de signature.
+ \item Par définition de l'algorithme de signature, on sait que
+ \[
+ r^{-1}(H(m)+ac)\bmod q=0.
+ \]
+ Comme $r^{-1}\neq 0 \bmod q$, on a $H(m)+ac\bmod q=0$ et donc
+ \[
+  a= -c^{-1} H(m) \bmod q.
+ \]
+ \item Soit $m$ le message pour lequel l'attaquant veut produire une forge. Il lui suffit de calculer $s=(r^*)^{-1} H(m) \bmod q$. Le couple $(0,s)$ est alors une signature valide pour $m$. En effet, l'algorithme de vérification (où le test $c\neq 0$ est omis) calcule $u=H(m)s^{-1} \bmod q= r^*$, $v=0$, et $R'=g^{r^*} \bmod p$. Par définition de $r^*$, on a bien $f(R')=0=c$ et la vérification réussit.
+ 
+ Remarquons que $f(g^{r^*}\bmod p)=0$ est équivalent à $g^{r^*}\bmod p = kq$ pour un certain entier $k$. Trouver $r^*$ revient donc à résoudre le problème du logarithme discret pour un entier de la forme $kq$ laissé au choix de l'attaquant. En d'autres termes, cela revient à résoudre au moins un problème du logarithme discret parmi plusieurs; en l'occurrence, on doit avoir $kq\in\{0,\ldots,p-1\}$, il y a donc environ $p/q$ entiers de la forme $kq$ qui conviennent. On ne connait pas de méthode pour tirer parti de ce degré de liberté supplémentaire. 
+ \item Il suffit de choisir des paires de messages $(m_1,m_2)$ aléatoires et de tester si $|H(m_1)-H(m_2)|$ possède un facteur premier suffisamment grand. Lorsque $H$ est SHA-256 et la taille visée pour $q$ est 256 bits, il suffit de tester si $|H(m_1)-H(m_2)|$ est premier. En supposant que $|H(m_1)-H(m_2)|$ se comporte comme un nombre aléatoire de 256 bits, il faudra environ
+ \[
+  \ln 2^{256} \simeq 177
+ \]
+ essais pour trouver $(m_1,m_2)$ et $q$.
+ 
+ Une fois que l'attaquant a trouvé $(m_1,m_2)$ et $q$, il peut facilement trouver un $p$ premier tel que $q$ divise $p-1$ (par exemple en testant des entiers de la forme $aq+1$ jusqu'à en trouver un premier) et un générateur $g$ du sous-groupe d'ordre $q$ dans $\gmult{p}$. S'il parvient à faire accepter les paramètres $(p,q,g)$, il peut ensuite effectuer l'attaque EF-CMA suivante: il demande la signature $\sigma_1$ de $m_1$ à l'oracle de signature; cette signature est alors valide pour le message $m_2$ (c'est facile à vérifier: $H(m)$ n'intervient que modulo $q$ dans le calcul de la signature!)   
+\end{enumerate}
+
+
+
+\section*{Exercice~\ref{ex.Lamport}: Schéma de Lamport}
+
+\begin{enumerate}
+ \item La clé secrète fait $2\ell m$ bits, la clé publique fait $2\ell n$ bits. Une signature fait également $2\ell m$ bits. Les valeurs $s_{i,j}$ doivent être impossibles à retrouver par recherche exhaustive, il faut donc au moins $m\geq 128$. La fonction $H$ doit être à sens unique (afin d'éviter que l'on puisse trouver une clé secrète "équivalente " à la vraie clé secrète), il faut donc aussi $n\geq 128$. 
+ 
+ \item Pour une signature $\sigma$ correctement générée par l'algorithme de signature, on a, pour tout $i\in\{1,\ldots,\ell\}$,
+ \[
+  H(\sigma_i)=H(s_{i,\mu_i})=v_{i,\mu_i}.
+ \]
+ Elle est donc acceptée par l'algorithme de vérification.
+ 
+ \item Supposons que le signataire signe deux messages $\mu=(\mu_1,\ldots,\mu_{\ell})$ et $\mu'=(\mu'_1,\ldots,\mu'_{\ell})$ avec la même clé privée, et supposons pour simplifier les notations que ces deux messages diffèrent dans leurs deux premiers bits, par exemple que $\mu_1=\mu_2=0$ et $\mu'_1=\mu'_2=1$ (Exercice : est-ce qu'il est bien légitime de faire cette simplification ?). Soient $\sigma=(\sigma_1,\ldots,\sigma_{\ell})$ et $\sigma'=(\sigma'_1,\ldots,\sigma'_{\ell})$ les signatures respectives de $\mu$ et $\mu'$. Considérons le message
+ \[
+  \mu^*=(\mu_1,\mu'_2,\mu_3,\ldots,\mu_{\ell}).
+ \]
+ Remarquons que ce message est forcément différent de $\mu_1$ et $\mu_2$. Il est facile de vérifier que 
+ \[
+  \sigma^*=(\sigma_1,\sigma'_2,\sigma_3,\ldots,\sigma_{\ell})
+ \]
+ est une signature valide pour $m^*$. Cela constitue une attaque dans le modèle EF-KMA (forge existentielle par attaque à messages connus).
+ 
+ \item L'attaque consiste à demander la signature $\sigma_0$ du message $(0,0,\ldots,0)$ et la signature $\sigma_1$ du message $(1,1,\ldots,1)$. Ces deux signatures permettent de retrouver complètement la clé privée car
+ \begin{align*}
+  \sigma_0&=(s_{1,0},s_{2,0},\ldots,s_{\ell,0})\\
+  \sigma_1&=(s_{1,1},s_{2,1},\ldots,s_{\ell,1}).  
+ \end{align*}
+ L'attaquant peut ensuite forger la signature de n'importe quel message. Il s'agit donc d'une attaque UF-CMA (forge universelle par attaque à messages choisis).
+
+ \item Considérons un attaquant qui peut faire une seule requête à l'oracle de signature. Soit $\mu=(\mu_1,\ldots,\mu_{\ell})$ le message dont il demande la signature $\sigma=(\sigma_1,\ldots,\sigma_{\ell})$.
+Quel que soit le message $\mu'=(\mu'_1,\ldots,\mu'_{\ell})$  dont il veut forger la signature, on doit avoir $\mu'\neq \mu$ et par conséquent $\mu'$ doit différer de $\mu$ par au moins un bit.
+Supposons pour simplifier les notations que $\mu_1=0$ et $\mu'_1=1$. L'attaquant connait donc  $\sigma_1=s_{1,\mu_1}=s_{1,0}$, mais pour forger la signature de $\mu'$ il lui faut trouver $s_{1,\mu'_1}=s_{1,1}$.
+Pour cela, il doit trouver une pré-image de $v_{1,1}$ par $H$, ce qui est impossible si $H$ est résistante à la pré-image. Le schéma est donc sûr dans le modèle EF-1CMA.
+ 
+ On peut formaliser ce raisonnement par une "réduction", i.e., on peut construire à partir d'un attaquant un algorithme qui inverse $H$ avec une bonne probabilité. Voici la réduction.
+Soit~$\mathcal A$ un attaquant contre la sécurité EF-1CMA du schéma. On construit l'adversaire~$\mathcal B$ contre la préimage de $H$ de la manière suivante.
+\begin{center}
+\begin{tabular}{lclcr}
+$\mathcal C$ && $\mathcal B$ && $\mathcal A$\\
+\hline
+Tirer $x$ &&&& \\
+$y=H(x)$ & $\xrightarrow{y}$ & choisir~$b\in\{0,1\}$ et~$i\in[1,\ell]$ &&\\
+&& $v_{i,b} = y$ & $\xrightarrow{pk = (v_{j,k})_{j\in[1,\ell],k\in\{0,1\}}}$ &\\
+&& Pour~$(\beta,j)\neq (b,i)$,&&\\
+&& \quad tirer $s_{j,\beta}\in\{0,1\}^m$ && \\
+&& \quad calculer $v_{j,\beta} = H(s_{j,\beta})$ && \\
+&&& $\xleftarrow{\mu}$ &(Demande de signature)\\
+&&Aborter si~$\mu_j=b$,&&\\&& sinon continuer& $\xrightarrow{(s_{i, \mu_i})_{i\in[1,\ell]}}$ &\\
+&&& $\xleftarrow{\mu^*,(s_{i,\mu_i^*})_{i\in[1,\ell]}}$ & (Forge)\\
+&&Aborter si~$\mu_j^*\neq b$,&&\\&& sinon continuer&&\\
+& $\xleftarrow{s_{j,\mu_j^*}}$ &&&\\
+$\mathcal B$ gagne si~$H(s_{j,\mu_j^*})=y$ &&&&\\
+\end{tabular}
+\end{center}
+On note que si~$\mathcal B$ n'aborte pas pendant le processus et que~$\mathcal A$ gagne, alors~$\mathcal B$ gagne, par définition de~$\mathcal B$.
+Il reste à estimer la probabilité que~$\mathcal B$ aborte : comme $b$ et $i$ sont choisis aléatoirement et uniformément, la probabilité d'aborter à la première étape est de $1/2$, tandis que la probabilité de ne pas aborter à la deuxième est d'au moins~$1/\ell$, en supposant que~$\mathcal A$ gagne, comme son message forgé diffère d'au moins un bit du message pour lequel il a requis une signature.
+
+Au final, la réduction divise la probabilité de gagner par~$2\ell$, qui est un facteur polynomial : si la probabilité de gagner de~$\mathcal A$ est non-négligeable, celle de~$\mathcal B$ l'est aussi.
+\end{enumerate}
+
+
+\section*{Exercice~\ref{ex.Winternitz}: Winternitz}
+\begin{enumerate}
+\item Il suffit de vérifier $H^{a-1-v}(H^v(x_0)) = pk_0$ et $H^v(H^{a-1-v}(x_1)) = pk_1$.
+\item Étant donné une signature modifée $(H^v(x_0), H^v(x_1))$ pour un message $v < a-1$, un attaquant peut signer le message $v+1$ en donnant $(H(H^v(x_0)), H(H^v(x_1)))$.
+\item Supposons qu'on sait attaquer le schéma de l'énoncé. Alors étant donné $y = H(x)$ pour $x \in \{0,1\}^\lambda$ uniforme, montrons qu'on sait retrouver $x$ efficacement. Soit $x'\in \{0,1\}^\lambda$ uniforme. Donnons à l'attaquant la paire de clés publiques $pk_0 = y$, $pk_1= H^{a-1}(x')$, et la signature du message $v = a-1$ : $(y,x')$. Du fait que $H$ est une permutation, on observe que $pk_0, pk_1$ est une paire de valeurs uniformes indépendantes, qui est identique à la distribution d'une vraie paire de clés publiques, et la signature est également distribuée identiquement à une signature réelle. Il s'ensuit que comme l'attaquant fonctionne pour n'importe quel message, il doit pouvoir trouver efficacement et avec probabilité non-négligeable une signature valide d'un message $w < a-1$ : soit $(s,s')$ la signature. Alors $H^{a-2-w}(s) = x$ est la préimage de $y$, ce qui a contredit l'assertion que $H$ est à sens unique. (On peut adapter le raisonnement pour le cas où l'attaquant choisit le message qu'il signe, ce qui donne un résultat plus fort.)
+\item Il suffit d'utiliser une graine aléatoire de $\lambda$ bits, et de générer toutes les valeurs de la clé privée $x_0$, $x_1$ en utilisant un générateur pseudo-aléatoire. Par exemple, si $H'$ est une fonction de hachage avec des entrées de taille quelconque, si $s$ est la graine aléatoire, on peut définir $x_0 = H'(s || 0)$, $x_1 = H'(s || 1)$, où $||$ dénote la concaténation. Le point crucial pour ce type de compaction est que les éléments de la clé privée sont tous uniformes et indépendants, donc la clé privée dans son ensemble peut être vue comme une chaîne de bits uniformes indépendants.
+\item Il suffit d'utiliser $k$ instances du schéma de signature, et de compacter les clés privées comme dans la question précédente. Mais on fait mieux à la question suivante.
+\item Suivant l'indication, soit $x_1, \dots, x_k, x'$ un ensemble de valeurs uniformes indépendantes constituant la clé privée (qu'on peut compacter en $\lambda$ bits comme précédemment). La clé publique est $H^{a-1}(x_0), \dots, H^{a-1}(x_k), H^{ka-1}(x')$. Pour signer un message $v = (v_1, \dots, v_k) \in \{0,a-1\}^k$, on publie la signature $(H^{v_1}(x_1), \dots, H^{v_k}(x_k), H^{ka-1-\sum{v_i}}(x'))$.
+\end{enumerate}
+
+% \section*{Exercice~\ref{ex.DSA}: DSA}
+
+% \begin{enumerate}
+%  \item Remarquons qu'une signature générée correctement vérifie
+%  \[
+%   r=H(m)s^{-1}+acs^{-1} \bmod q= u+av \bmod q.
+%  \]
+%  En passant à l'exposant, on obtient
+%  \[
+%   R=g^r=g^{u+av}\bmod p = g^uA^v \bmod p =R',
+%  \]
+%  et par conséquent $f(R')=f(R)=c$, donc la signature est acceptée comme valide.
+ 
+%  \item Si on suppose que $c=f(R)$ est uniforme dans $\{0,\ldots,q-1\}$, alors $c=0$ avec probabilité $1/q\simeq 2^{-256}$. De même, $s$ est uniforme dans $\{0,\ldots,q-1\}$ et $s=0$ avec probabilité $1/q\simeq 2^{-256}$. Ces deux événements arrivent avec une probabilité extrêmement faible, donc ces tests ne sont pas absolument nécessaires au moment de la génération de signature.
+%  \item Par définition de l'algorithme de signature, on sait que
+%  \[
+%  r^{-1}(H(m)+ac)\bmod q=0.
+%  \]
+%  Comme $r^{-1}\neq 0 \bmod q$, on a $H(m)+ac\bmod q=0$ et donc
+%  \[
+%   a= -c^{-1} H(m) \bmod q.
+%  \]
+%  \item Soit $m$ le message pour lequel l'attaquant veut produire une forge. Il lui suffit de calculer $s=(r^*)^{-1} H(m) \bmod q$. Le couple $(0,s)$ est alors une signature valide pour $m$. En effet, l'algorithme de vérification (où le test $c\neq 0$ est omis) calcule $u=H(m)s^{-1} \bmod q= r^*$, $v=0$, et $R'=g^{r^*} \bmod p$. Par définition de $r^*$, on a bien $f(R')=0=c$ et la vérification réussit.
+ 
+%  Remarquons que $f(g^{r^*}\bmod p)=0$ est équivalent à $g^{r^*}\bmod p = kq$ pour un certain entier $k$. Trouver $r^*$ revient donc à résoudre le problème du logarithme discret pour un entier de la forme $kq$ laissé au choix de l'attaquant. En d'autres termes, cela revient à résoudre au moins un problème du logarithme discret parmi plusieurs; en l'occurrence, on doit avoir $kq\in\{0,\ldots,p-1\}$, il y a donc environ $p/q$ entiers de la forme $kq$ qui conviennent. On ne connait pas de méthode pour tirer parti de ce degré de liberté supplémentaire. 
+%  \item Il suffit de choisir des paires de messages $(m_1,m_2)$ aléatoires et de tester si $|H(m_1)-H(m_2)|$ possède un facteur premier suffisamment grand. Lorsque $H$ est SHA-256 et la taille visée pour $q$ est 256 bits, il suffit de tester si $|H(m_1)-H(m_2)|$ est premier. En supposant que $|H(m_1)-H(m_2)|$ se comporte comme un nombre aléatoire de 256 bits, il faudra environ
+%  \[
+%   \ln 2^{256} \simeq 177
+%  \]
+%  essais pour trouver $(m_1,m_2)$ et $q$.
+ 
+%  Une fois que l'attaquant a trouvé $(m_1,m_2)$ et $q$, il peut facilement trouver un $p$ premier tel que $q$ divise $p-1$ (par exemple en testant des entiers de la forme $aq+1$ jusqu'à en trouver un premier) et un générateur $g$ du sous-groupe d'ordre $q$ dans $\gmult{p}$. S'il parvient à faire accepter les paramètres $(p,q,g)$, il peut ensuite effectuer l'attaque EUF-CMA suivante: il demande la signature $\sigma_1$ de $m_1$ à l'oracle de signature; cette signature est alors valide pour le message $m_2$ (c'est facile à vérifier: $H(m)$ n'intervient que modulo $q$ dans le calcul de la signature!)   
+% \end{enumerate}
+
+\end{document}

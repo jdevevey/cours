@@ -1,0 +1,541 @@
+\documentclass{article}
+
+
+%----PACKAGES-------------------
+
+\usepackage{ifpdf}
+
+\usepackage[ansinew]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+
+\frenchbsetup{
+SuppressWarning=true
+}
+
+\usepackage{mathdots}
+\usepackage{array}
+\usepackage{subeqnarray}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm} % à rétablir si on n'utilise pas llncs
+\usepackage{bm}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{mathtools}
+%\usepackage[top = 3 cm , bottom = 3 cm , left = 3 cm , right = 3 cm]{geometry}
+
+\ifpdf
+  \usepackage[pdftex]{color,graphicx,rotating}
+  \graphicspath{{images/}}
+  \DeclareGraphicsExtensions{.jpg,.png,.pdf}
+  \pdfcompresslevel=9
+%  \usepackage[pdftex,pagebackref]{hyperref}
+
+\else
+  \usepackage{graphicx,rotating}
+  \graphicspath{{eps/}}
+%  \usepackage[pagebackref]{hyperref}  
+\fi
+
+\newcommand{\enc}{\mathcal{E}}
+\newcommand{\random}{\leftarrow_{\$}}
+\newcommand{\pw}{\mathsf{pw}}
+\newcommand{\Id}{\mathsf{Id}}
+\newcommand{\Sign}{\mathsf{Sign}}
+\newcommand{\gr}[1]{\mathbb{Z}/#1\mathbb{Z}}
+\newcommand{\gmult}[1]{(\mathbb{Z}/#1\mathbb{Z})^{\times}}
+\newcommand{\cK}{\mathcal{K}}
+
+
+\newcommand\cleartooddpage{\clearpage
+  \ifodd\value{page}\else\null\clearpage\fi}
+
+
+\begin{document}
+
+\title{Authentification et établissement de clé : TD}
+
+%\author{
+%\texttt{yannick.seurin@ssi.gouv.fr}
+%} 
+\date{}
+
+\maketitle
+
+\section{Protocole de Woo-Lam}
+\label{ex.woolam}
+
+Le protocole de Woo-Lam permet à une entité $A$ de s'authentifier auprès d'une entité $B$ avec l'aide d'un serveur $S$. Dans ce qui suit, nous noterons $\Id_X$ l'identifiant de l'entité $X$, $K_{XY}$ une clé symétrique partagée entre les entités $X$ et $Y$, $\enc_K(M)$ le chiffré du message $M$ par un chiffrement symétrique $\enc$ avec la clé $K$, et $R_{XY}$ un nombre généré aléatoirement par $X$ à destination de $Y$ à chaque exécution du protocole. On suppose que chaque client possède une clé symétrique partagée avec le serveur (mais que les clients ne partagent pas de clés entre eux). Le protocole permettant à $A$ de s'authentifier auprès de $B$ se déroule comme suit.
+
+\begin{equation*}
+  \begin{array}{ccccc}
+\scalebox{1.5}{$A$} & & \scalebox{1.5}{$B$} & & \scalebox{1.5}{$S$}  \\
+ & \xrightarrow{\mathmakebox[2cm]{\displaystyle \Id_A}} & & & \\
+ & \xleftarrow{\mathmakebox[2cm]{\displaystyle R_{BA}}} & & & \\
+ & \xrightarrow{\mathmakebox[2cm]{\displaystyle \enc_{K_{AS}}(R_{BA})}} & & &\\
+ & & &\xrightarrow{\mathmakebox[4.5cm]{\displaystyle \Id_B,\enc_{K_{BS}}(\Id_A,\enc_{K_{AS}}(R_{BA}))}} & \\
+ & & & \xleftarrow{\mathmakebox[4.5cm]{\displaystyle \enc_{K_{BS}}(R_{BA})}} & \\
+ & & \text{vérifie } R_{BA} & &  
+  \end{array}
+\end{equation*}
+
+\begin{enumerate}
+%\item Expliquer en détail le déroulement du protocole (actions effectuées par les différentes entités avant chaque message).
+\item Quel est l'intérêt de ce protocole en terme de gestion de clés (examiner le cas où il y a un grand nombre d'utilisateurs potentiels) ?
+\item Montrer qu'un attaquant $C$ (lui-même utilisateur du système et possédant une clé $K_{CS}$) peut se faire passer pour $A$ auprès de $B$ sans aucune action de $A$. (Indice: $C$ peut lancer plusieurs sessions du protocole avec $B$ en parallèle).
+\item Essayer de corriger le protocole en modifiant le dernier message de $S$ vers $B$ et la vérification faite par $B$.
+\end{enumerate}
+
+
+\section{Diffie-Hellman authentifié}
+\label{ex.uks}
+
+On considère le protocole Diffie-Hellman authentifié décrit ci-dessous. Alice et Bob possèdent chacun une paire clé privée/clé publique leur permettant de signer des messages.
+
+\begin{equation*}
+{
+\renewcommand{\arraystretch}{1.4} 
+  \begin{array}{rcl}
+\text{\Large Alice} &  & \text{\Large Bob}  \\
+ & \xrightarrow{\mathmakebox[5cm]{\displaystyle \Id_A,g^x}} & \\
+ & \xleftarrow{\mathmakebox[5cm]{\displaystyle \Id_B,g^y,\Sign_B(g^y,g^x,g^{xy})}} & \\
+ & \xrightarrow{\mathmakebox[5cm]{\displaystyle \Sign_A(g^x,g^y,g^{xy})}} &
+  \end{array}
+}
+\end{equation*}
+
+\begin{enumerate}
+\item Montrer qu'une attaque UKS (Unkown Key Share) est possible si l'on n'inclut pas l'élément $g^{xy}$ dans les signatures.
+\item Le fait d'inclure $g^{xy}$ dans la signature semble contrecarrer l'attaque précédente. Pourtant, supposons que le schéma de signature utilisé est RSA-FDH:
+\[
+\Sign_X(M)=\bigl(H(M)\bigr)^{d_X} \mod N_X
+\]
+où $H$ est une fonction de hachage, et $N_X$ et $d_X$ sont respectivement le module et l'exposant privé du participant $X$ (on notera $e_X$ l'exposant public de $X$). Montrer que dans ce cas Eve peut de nouveau effectuer une attaque UKS.  
+\end{enumerate}
+
+
+\section{Diffie-Hellman authentifié par mot de passe}
+\label{ex.pake}
+
+Alice et Bob souhaitent utiliser la version authentifiée de
+Diffie-Hellman mais n'ont pas de clés publiques. Ils disposent seulement
+d'un mot de passe commun.  Soit $\enc$ un algorithme de chiffrement symétrique d'espace de clés $\cK$ et $f$ une fonction (publique) permettant de transformer le mot de passe en une clé $k \in \cK$.
+
+\begin{enumerate}
+\item Évaluer l'entropie (nombre de bits) d'un mot de passe de 6
+  caractères choisis parmi $[0,9]\cup[a,z]\cup[A,Z]$.
+\item Même question pour un mot de passe choisi dans un dictionnaire de
+  800\,000 mots, avec 1\,000 variantes par mot.
+\end{enumerate}
+
+Alice et Bob utilisent le protocole suivant, dérivé de Diffie-Hellman
+($g$ est un générateur d'un groupe $G$ d'ordre $q$, $\pw$ désigne le mot de passe, et $\enc_k(M)$ désigne le chiffré du message $M$
+avec la clé $k$) :
+\begin{equation*}
+\begin{array}{ccc}
+\text{{\Large Alice}} & & \text{{\Large Bob}}\\
+x\random \gr{q}, X\leftarrow g^x & \xrightarrow{\mathmakebox[3cm]{\displaystyle \enc_{f(\pw)}(X\Vert \text{Alice})}} &  \\
+& \xleftarrow{\mathmakebox[3cm]{\displaystyle \enc_{f(\pw)}(Y\|\text{Bob})}} & y\random \gr{q},Y\leftarrow g^y \\
+&&\\
+\text{Déchiffrer} & & \text{Déchiffrer} \\
+\text{Vérifier le format} & & \text{Vérifier le format} \\
+K=Y^x & & K=X^y \\
+& \xrightarrow{\mathmakebox[3cm]{\displaystyle H(K \Vert \text{Alice})}} &  \\
+& \xleftarrow{\mathmakebox[3cm]{\displaystyle H(K \Vert \text{Bob})}} &
+\end{array}
+\end{equation*}
+
+On prend comme principe de base qu'un mot de passe est une donnée de
+petite taille, et que le dictionnaire des mots de passe est
+\emph{énumérable} par l'attaquant (contrairement à un espace de clés de 128 bits).
+
+\begin{enumerate}[resume]
+  \item Décrire une attaque contre le protocole ci-dessus, dans laquelle
+    l'adversaire retrouve le mot de passe sans avoir besoin de savoir
+    résoudre le problème Diffie-Hellman calculatoire.
+  \item Alice et Bob peuvent-ils détecter cette attaque de l'adversaire ?
+  \item Comment modifier le protocole pour éviter cette attaque ?
+  Montrer comment un attaquant peut tester un mot de passe par une attaque active sur une session du protocole modifié entre Alice et Bob.
+  \item On suppose maintenant que $G$ est un sous-groupe d'ordre $q$ de $\gmult{p}$, où $q$ est très petit devant $p$ (typiquement $p$ est de taille $3\,072$ bits et $q$ de taille 256 bits).
+  On suppose également que $\enc$ est défini, pour un message $M \in G$ et une clé $k \in \gr{q}$, par $\enc_k(M) = M \cdot h^k$, où $h$ est un générateur de $\gmult{p}$. Montrer qu'une attaque passive est à nouveau possible. Quelle modification faut-il faire pour corriger ce problème?
+  \item On suppose maintenant que $h$ est un générateur de $G$. Montrer que si l'attaquant connait le logarithme discret de $h$ en base $g$, alors une attaque active sur une unique session du protocole permet de retrouver le mot de passe.
+\end{enumerate}
+
+\section{Protocole SRP (Secure Remote Protocol)}
+\label{ex.SRP}
+
+Soit $p$ un grand nombre premier (dans ce qui suit, tous les calculs sont effectués mod $p$), $g$ un générateur de $\gmult{p}$, et $H$ une fonction de hachage. Le protocole SRP décrit ci-dessous permet à un client $C$ de s'authentifier auprès d'un serveur $S$ et d'établir une clé partagée à partir d'un mot de passe $\pw$. Au préalable, le client $C$ dérive un couple clé publique/clé privée à partir de son mot de passe de la façon suivante: il choisit un sel $s$ (\emph{e.g.} une chaîne de 128 bits) et calcule $a=H(s,\pw)$ et $A=g^a$. Il transmet le couple $(s,A)$ au serveur qui le stocke (associé à l'identité $\Id_C$ de $C$). Le client peut alors ``oublier'' $s$ et $a$ et ne retenir que $\pw$. Une session se déroule ensuite comme suit.
+
+\begin{equation*}
+{
+\renewcommand{\arraystretch}{1.2}
+  \begin{array}{ccc}
+\scalebox{1.5}{$C$} & & \scalebox{1.5}{$S$}  \\
+ & \xrightarrow{\mathmakebox[2cm]{\displaystyle \Id_C}} & \\
+ & & \text{Retrouve } (s,A)\\
+ & \xleftarrow{\mathmakebox[2cm]{\displaystyle s}} & \\
+ \begin{array}{l}  a=H(s,\pw) \\ x\random \gr{(p-1)} \\ X=g^x \end{array} & & \\
+ & \xrightarrow{\mathmakebox[2cm]{\displaystyle X}} & \\
+ & & \begin{array}{l} y, u\random \gr{(p-1)} \\ Y=g^y+A \\ K=(XA^u)^y \end{array} \\
+ & \xleftarrow{\mathmakebox[2cm]{\displaystyle Y,u}} & \\
+ \begin{array}{l} K=(Y-g^a)^{x+ua} \\ R=H(X,Y,K) \end{array} & & \\
+ & \xrightarrow{\mathmakebox[2cm]{\displaystyle R}} & \text{Vérifie } R
+  \end{array}
+}
+\end{equation*}
+La clé partagée par le client et le serveur est $K$, et $R$ sert au serveur à authentifier le client. Le serveur peut éventuellement envoyer $R'=H(X,R,K)$ au client pour confirmer à celui-ci qu'ils ont bien dérivé la même clé.
+
+
+\begin{enumerate}
+\item Vérifier que le client et le serveur obtiennent bien la même clé~$K$.
+\item Le terme ``clé publique/clé privée'' pour le couple $(A,a)$ est-il pertinent? Que se passe-t-il si un attaquant récupère $A$?
+\item Considérons la simplification suivante du protocole: le serveur calcule $Y=g^y$, et le client dérive la clé $K=Y^{x+ua}$. Montrer que dans ce cas un attaquant peut faire une attaque par recherche exhaustive du mot de passe en se faisant passer une seule fois pour le serveur auprès du client, même sans connaître $A$.
+\item Que se passe-t-il si $u=0$ ? Plus généralement, montrer que si on utilise une valeur $u$ prédictible (par exemple constante), un attaquant qui a réussi à obtenir $A$ n'a pas besoin de retrouver $\pw$ pour se faire passer pour le client $C$.
+\end{enumerate}
+
+
+\section{Protocole Diffie-Hellman généralisé}
+\label{ex.genDH}
+
+Soit $G$ un groupe cyclique d'ordre premier $q$ et $g$ un générateur de $G$ (par
+exemple $g$ est un élément d'ordre $q$ premier dans $\gmult{p}$). 
+\begin{enumerate}
+\item Que vaut $q$ si $p=71$ et $g=30$ ?
+\end{enumerate}
+
+On considère le protocole suivant, qui permet de
+généraliser le protocole Diffie-Hellman à $n$ utilisateurs :
+\begin{itemize}
+\item Chaque participant $U_i$ choisit un exposant secret $x_i$ ;
+\item Le premier envoie $(Y_1,Z_1)$ où $Y_1=\{g\}$ et $Z_1=\{g^{x_1}\}$;
+\item À la réception de données $(Y_{i-1},Z_{i-1})$, le participant $U_i$
+  définit $Y_i$ en élevant chaque élément de $Y_{i-1}$ à la puissance
+  $x_i$ et en ajoutant à l'ensemble résultant l'élément de $Z_{i-1}$:
+  \begin{equation*}
+    Y_i=\left\{y_j^{x_i}\right\}_{y_j\in Y_{i-1}}\cup Z_{i-1}
+  \end{equation*}
+  Il définit aussi $Z_i$ en élevant l'élément de $Z_{i-1}$ à la
+  puissance $x_i$;
+\item Si $i<n$, l'utilisateur $U_i$ envoie $Y_i$ et $Z_i$ à $U_{i+1}$.
+  Si $i=n$, l'utilisateur $U_i$ diffuse (\textit{broadcast}) $Y_i$ à tous
+  les autres et les communications entre les participants sont terminées.
+\end{itemize}
+
+\begin{enumerate}[resume]
+\item Expliciter toutes les communications dans le cas $n=4$.
+\item Montrer comment chaque participant peut s'y prendre pour calculer
+  finalement une clé secrète commune à tous les participants.
+\item Calculer la clé si $x_1=4$, $x_2=6$, $x_3=11$, $x_4=5$ (avec
+  $p=71$ et $g=30$).
+\item Décrire le cas $n=2$ : que constate-t-on ?
+\end{enumerate}
+
+Pour s'authentifier mutuellement, les participants décident d'utiliser un mot
+de passe secret $\pw$ connu d'eux seuls. Ils décident que chacun devra
+chiffrer les données qu'il envoie avec un chiffrement symétrique $\enc$
+utilisant $\pw$ comme clé.
+\begin{enumerate}[resume]
+\item Quel est le chiffré envoyé par le premier participant ? par le second
+  (dans le cas $n>2$) ?
+\item Montrer comment un adversaire peut, après avoir écouté une
+  exécution du protocole, effectuer une attaque par dictionnaire pour
+  retrouver le mot de passe.
+\item Proposer une randomisation du protocole pour le sécuriser
+  (indice : chaque participant choisira un deuxième aléa afin d'introduire de
+  l'entropie supplémentaire dans les messages).
+\end{enumerate}
+
+
+\section{Protocole de Burmester-Desmedt}
+\label{ex.BD}
+
+Le protocole de Burmester-Desmedt est un protocole d'échange de clé pour un groupe : 
+on considère $n$ participants qui souhaitent négocier un secret commun.
+
+Dans un premier temps, on ne s'intéresse pas à l'authentification. Les
+participants $U_1$, $U_2$, $\dots$, $U_n$ sont répartis en cercle
+(c'est-à-dire que l'on pose $U_0=U_n$). Le protocole fonctionne ainsi:
+\begin{itemize}
+\item chaque participant $U_i$ choisit un exposant secret $x_i$ et envoie
+  $X_i=g^{x_i}$ à ses voisins ;
+\item chaque participant $U_i$ calcule et diffuse à tout le groupe la valeur
+\[
+Z_i=(X_{i+1}/X_{i-1})^{x_i}\enspace.
+\]
+\end{itemize}
+
+\begin{enumerate}
+\item Exprimer $Z_i$ comme une puissance de $g$. Calculer le produit :
+\[
+Z_{i-1}(Z_{i-2})^2(Z_{i-3})^3\cdots(Z_{i+2})^{n-2} (Z_{i+1})^{n-1} \enspace.
+\]
+      En déduire comment chaque participant peut calculer la clé commune
+  \[K=g^{x_1x_2+x_2x_3+\cdots+x_nx_1}\enspace.\]
+\item Quel est l'intérêt de ce protocole en termes de performances ?
+\end{enumerate}
+
+Pour assurer l'authentification, les participants utilisent un mot de passe $\pw$ de
+faible entropie. Toutes les communications sont protégées par un chiffrement
+(symétrique) utilisant une clé dérivée du mot de passe.
+
+\begin{enumerate}[resume]
+\item Que vaut $\prod_{i=1}^n Z_i$ ? Montrer comment un adversaire passif peut récupérer le mot de
+  passe. L'attaque est-elle hors-ligne ou en ligne ?
+\end{enumerate}
+
+\cleartooddpage
+
+\hrule
+\begin{center}
+{\large Authentification et établissement de clé : Corrigé} 
+\end{center}
+\hrule
+
+
+\section*{Exercice~\ref{ex.woolam}}
+
+\begin{enumerate}
+\item S'il y a $N$ utilisateurs potentiels et 1 serveur, alors il suffit de $N$ clés (une clé $K_{U_i S}$ partagée entre chaque utilisateur $U_i$ et le serveur) au lieu d'une clé pour chaque couple d'utilisateurs $(U_i,U_j)$ si on utilisait un protocole de type ISO 9798-2, ce qui ferait $N(N-1)/2$ clés.
+\item On peut remarquer que le dernier message envoyé par $S$ à $B$ n'est pas lié à une session ou à une identité particulière. L'attaquant peut donc lancer deux sessions en parallèle, l'une où il envoie sa véritable identité, et une autre où il envoie l'identité de $A$, et utiliser l'aléa $R_{BA}$ renvoyé par $B$ \emph{dans les deux sessions}. L'attaque est décrite ci-dessous. Le déchiffrement de $\enc_{K_{CS}}(R_{BA})$ avec la clé $K_{AS}$ donne une valeur sans signification (différente en tous cas avec une très forte probabilité de $R_{BC}$), par contre dans la deuxième session le déchiffrement donne bien $R_{BA}$. $B$, recevant les deux déchiffrements de la part de $S$ simultanément, peut donc croire avoir bien authentifié $A$, et que la session avec $C$ a échoué, étant donné qu'il n'a pour le moment aucun moyen de savoir à quel session correspond quel message de $S$.  
+\end{enumerate}
+
+\begin{equation*}
+  \begin{array}{ccccc}
+\scalebox{1.5}{$C$} & & \mathmakebox[1cm]{\scalebox{1.5}{$B$}} & & \scalebox{1.5}{$S$}  \\
+ & \xrightarrow{\mathmakebox[2cm]{\displaystyle \Id_A}} & & & \\
+ & \xrightarrow{\mathmakebox[2cm]{\displaystyle \Id_C}} & & & \\
+\\
+ & \xleftarrow{\mathmakebox[2cm]{\displaystyle R_{BA}}} & & & \\
+ & \xleftarrow{\mathmakebox[2cm]{\displaystyle R_{BC}}} & & & \\
+\\
+ & \xrightarrow{\mathmakebox[2cm]{\displaystyle \enc_{K_{CS}}(R_{BA})}} & & &\\
+ & \xrightarrow{\mathmakebox[2cm]{\displaystyle \enc_{K_{CS}}(R_{BA})}} & & &\\
+\\
+ & & &\xrightarrow{\mathmakebox[5cm]{\displaystyle \Id_B,\enc_{K_{BS}}(\Id_A,\enc_{K_{CS}}(R_{BA}))}} & \\
+ & & &\xrightarrow{\mathmakebox[5cm]{\displaystyle \Id_B,\enc_{K_{BS}}(\Id_C,\enc_{K_{CS}}(R_{BA}))}} & \\
+\\
+ & & & \xleftarrow{\mathmakebox[5cm]{\displaystyle \enc_{K_{BS}}\bigl(\mathcal{D}_{K_{AS}}(\enc_{K_{CS}}(R_{BA}))\bigr)}} & \\
+ & & & \xleftarrow{\mathmakebox[5cm]{\displaystyle \enc_{K_{BS}}(R_{BA})}} & \\
+  \end{array}
+\end{equation*}
+
+\begin{enumerate}[resume]
+\item Pour corriger cette faille, il suffit d'inclure l'identité de celui qui s'authentifie dans le dernier message renvoyé par $S$ comme décrit ci-dessous.
+\end{enumerate}
+
+\begin{equation*}
+  \begin{array}{ccccc}
+\scalebox{1.5}{$A$} & & \scalebox{1.5}{$B$} & & \scalebox{1.5}{$S$}  \\
+ & \xrightarrow{\mathmakebox[2cm]{\displaystyle \Id_A}} & & & \\
+ & \xleftarrow{\mathmakebox[2cm]{\displaystyle R_{BA}}} & & & \\
+ & \xrightarrow{\mathmakebox[2cm]{\displaystyle \enc_{K_{AS}}(R_{BA})}} & & &\\
+ & & &\xrightarrow{\mathmakebox[5cm]{\displaystyle \Id_B,\enc_{K_{BS}}(\Id_A,\enc_{K_{AS}}(R_{BA}))}} & \\
+ & & & \xleftarrow{\mathmakebox[5cm]{\displaystyle \enc_{K_{BS}}(\Id_A,R_{BA})}} & \\
+ & & \text{vérifie } \Id_A & &  \\
+ & & \text{et }R_{BA} & &
+  \end{array}
+\end{equation*}
+
+\section*{Exercice~\ref{ex.uks}}
+
+\begin{enumerate}
+\item L'attaque UKS est la suivante (Eve possède une paire clé privée/clé publique valide):
+\begin{equation*}
+{
+\renewcommand{\arraystretch}{1.4} 
+  \begin{array}{rcccl}
+\text{\Large Alice} & & \text{\Large Eve} & & \text{\Large Bob}  \\
+ & \xrightarrow{\mathmakebox[3.1cm]{\displaystyle \Id_A,g^x}} & & \xrightarrow{\mathmakebox[3.1cm]{\displaystyle \Id_E,g^x}} & \\
+ & \xleftarrow{\mathmakebox[3.1cm]{\displaystyle \Id_B,g^y,\Sign_B(g^y,g^x)}} & 
+    & \xleftarrow{\mathmakebox[3.1cm]{\displaystyle \Id_B,g^y,\Sign_B(g^y,g^x)}} & \\
+ & \xrightarrow{\mathmakebox[3.1cm]{\displaystyle \Sign_A(g^x,g^y)}} &
+    & \xrightarrow{\mathmakebox[3.1cm]{\displaystyle \Sign_E(g^x,g^y)}} &
+  \end{array}
+}
+\end{equation*}
+Bob pense bien avoir établit une session avec Eve, même si Eve n'est pas capable de calculer $g^{xy}$.
+\item Pour réaliser l'attaque UKS, Eve doit maintenant être capable de calculer $\Sign_E(g^x,g^y,g^{xy})$ sans connaitre $g^{xy}$, ce qui semble impossible. Pourtant, grâce à la signature d'Alice et à sa clé publique, Eve peut calculer:
+\begin{align*}
+\bigl(\Sign_A(g^x,g^y,g^{xy})\bigr)^{e_A} \mod N_A & = \left(\bigl(H(g^x,g^y,g^{xy})\bigr)^{d_A}\right)^{e_A} \mod N_A\\
+& = H(g^x,g^y,g^{xy}).
+\end{align*}
+Eve n'a plus qu'à élever le résultat à la puissance $d_E$ (son propre exposant privé) mod $N_E$ pour obtenir
+\[
+\Sign_E(g^x,g^y,g^{xy})=\bigl(H(g^x,g^y,g^{xy})\bigr)^{d_E} \mod N_E\enspace.
+\]
+Moralité: il est parfois possible de calculer la signature d'un message sans connaitre ce message.
+\end{enumerate}
+
+\section*{Exercice~\ref{ex.pake}}
+
+\begin{enumerate}
+    \item L'entropie d'un ensemble est le nombre de bits nécessaires pour représenter cet ensemble en machine. Dans le cas présent par exemple,
+      62 caractères fournissent une entropie d'à peine 6 bits par
+      caractères (car $2^6=64$ : au lieu de faire de l'unicode/ASCII/etc., on pourrait encoder ces 62 caractères sur 6 bits uniquement). Avec 6 caractères, et en supposant qu'ils
+      soient vraiment aléatoires, on a donc 36 bits d'entropie.
+    \item 800\,000 mots avec 1\,000 variantes par mot représentent environ
+      \[\log_2 800\,000\,000\simeq 29,5\] bits d'entropie.
+    \item Dans le protocole proposé, l'adversaire peut énumérer tous les
+      mots de passe et effectuer les déchiffrements du message envoyé par 
+      Alice : le texte clair se terminera par 'Alice' lorsque le mot de 
+      passe essayé est correct.
+    \item Alice et Bob ne peuvent détecter l'attaque dans la mesure où
+      l'adversaire ne modifie pas les messages: il se contente de les
+      écouter. C'est une attaque passive, les calculs sont effectués hors-ligne.
+    \item Pour éviter cette attaque, il ne faut chiffrer que des données
+      aléatoires afin que l'adversaire ne dispose pas d'un \emph{test
+        d'arrêt}: l'adversaire ne pourra pas faire la différence entre
+      un texte mal déchiffré (mauvais mot de passe) et un texte bien
+      déchiffré si ce dernier est aléatoire. Une solution est donc de ne
+      chiffrer que $X$ ou $Y$, mais pas les identifiants.\\
+      Dans ce cas, l'attaquant peut toujours tester un mot de passe $\pw_i$ en effectuant une session avec Bob pour ce mot de passe et en observant si la session termine correctement; si ce n'est pas le cas, le mot de passe testé n'est pas le bon. 
+%       Mais même avec cette solution, des problèmes peuvent subsister
+%       car on chiffre des éléments du groupe $G$ qui ne sont pas exactement des chaînes de bit aléatoires,
+%       si bien que des tests d'arrêt peuvent encore exister.
+    \item L'attaquant, ayant intercepté le message $X' = X \cdot h^{f(\pw)}$ envoyé par Alice, peut calculer $X' \cdot h^{-f(\pw_i)}$ pour tous les mots de passe $\pw_i$ possibles. Si $\pw_i=\pw$ alors $X' \cdot h^{-f(\pw_i)} = X$ est un élément de $G$, alors que si $\pw_i \neq \pw$ alors  $X' \cdot h^{-f(\pw_i)} = X \cdot h^{f(\pw) - f(\pw_i)}$ qui n'est dans $G$ qu'avec une très faible probabilité. On retrouve donc un test d'arrêt. Pour empêcher cette attaque, il suffit de définir $h$ comme un générateur de $G$ et non de $\gmult{p}$ tout entier.
+    \item Supposons que $h=g^{\alpha}$ pour $\alpha$ connu de l'attaquant. Alors l'attaquant peut établir une session avec Alice où il envoie $Y'= g^{y'}$ pour un $y'$ aléatoire. Soit $X' = X \cdot h^{f(\pw)} = g^x \cdot h^{f(\pw)}$ le premier message envoyé par Alice dans la session et $R$ le second message envoyé par Alice. Pour chaque mot de passe $\pw_i$ possible, l'attaquant calcule
+    \[
+     K_i = \left(X'\cdot h^{-f(\pw_i)}\right)^{y'-\alpha f(\pw_i)}
+    \]
+    et vérifie si $H(K_i \Vert \text{Alice}) = R$.
+    Si $\pw_i = \pw$ alors 
+    \[
+     K_i = X^{y'-\alpha f(\pw)} = \left(Y'\cdot h^{-f(\pw)}\right)^x = K
+    \]
+    où $K$ est la clé calculée par Alice et donc on a bien $H(K_i \Vert \text{Alice})=R$.
+    Si $\pw_i \neq \pw$, cela n'arrive qu'avec une probabilité négligeable.
+\end{enumerate}
+
+\section*{Exercice~\ref{ex.SRP}}
+
+\begin{enumerate}
+\item Le client calcule
+\[K=(Y-g^a)^{x+ua}=(g^y)^{x+ua}=g^{xy+yua}\enspace.
+\]
+Le serveur calcule
+\[
+K=(XA^u)^y=(g^x(g^a)^u)^y=g^{xy+yua}\enspace.
+\]
+\item On peut remarquer que si un attaquant récupère $A$, il lui suffit d'intercepter un échange entre le client et le serveur pour récupérer $s$. \`A partir de $s$ et $A$ il peut effectuer une recherche exhaustive du mot de passe: il teste chaque mot de passe $\pw'$ en calculant $H(s,\pw')$ jusqu'à ce que le résultat soit $A$. Ainsi, $A$ ne peut pas vraiment être considérée comme une clé publique. Remarquons que le serveur est en mesure d'effectuer cette recherche exhaustive.
+\item %L'attaquant commence par récupérer $s$ en interceptant un échange entre le client et le serveur. Ensuite, 
+L'attaquant se fait passer pour le serveur auprès du client. Il choisit un $s'$ quelconque, qui n'est pas nécessairement le bon $s$ : le client ne peut pas le détecter. En particulier, il choisit lui-même $y$ et calcule $Y=g^y$ (il n'a pas besoin de $A$ pour calculer $Y$). Lorsque le client lui envoie la réponse $R=H(X,Y,K)$, il peut vérifier si un mot de passe $\pw'$ est le bon en calculant $a'=H(s',\pw')$, $A'=g^{a'}$, $K'=(XA'^u)^y$, $R'=H(X,Y,K')$, et en vérifiant si $R'=R$. Cette attaque n'est pas possible dans le cas du protocole réel car si l'attaquant ne connaît pas $A$, il ne sait pas quelle valeur $Y$ envoyer au client car $Y=g^y+A$.
+\item Si $u=0$, alors la clé dérivée est $g^{xy}$ et ne dépend pas de $a$. Si $u$ est prédictible et si un attaquant a récupéré $A$, alors il peut se faire passer pour le client de la façon suivante: il envoie $X=g^xA^{-u}$ à la place de $X=g^x$. Lorsque le serveur lui renvoie $Y=g^y+A$, il peut calculer la clé dérivée par le serveur par $K=(Y-A)^x=g^{xy}$. En effet, la clé dérivée par le serveur est:
+\[
+K=(XA^u)^y=(g^xA^{-u}A^u)^y=g^{xy}\enspace,
+\]
+qui est bien la même que celle dérivée par l'attaquant. L'attaquant est donc authentifié sans avoir eu à utiliser le mot de passe $\pw$.         
+\end{enumerate}
+
+
+\section*{Exercice~\ref{ex.genDH}}
+
+\begin{enumerate}
+  \item $g^2=48$, $g^3=20$, $g^4=32$, $g^5=37$, $g^6=45$ et $g^7=1$.
+    Donc l'ordre de $g$ est $q=7$.
+  \item Pour $n=4$, on a :
+    \[
+      \begin{array}{l}
+      (Y_1,Z_1)=(\{g\},\{g^{x_1}\})\\
+      (Y_2,Z_2)=(\{g^{x_2},g^{x_1}\},\{g^{x_1x_2}\})\\
+      (Y_3,Z_3)=(\{g^{x_2x_3},g^{x_1x_3},g^{x_1x_2}\},\{g^{x_1x_2x_3}\})\\    
+      Y_4=\{g^{x_2x_3x_4},g^{x_1x_3x_4},g^{x_1x_2x_4},g^{x_1x_2x_3}\}
+      \end{array}
+    \]
+    De plus $Z_4=g^{x_1x_2x_3x_4}$.
+  \item La clé commune est égale à $Z_n$. En effet, on démontre par
+    récurrence que l'ensemble de valeurs $Y_i$ contient tous les
+    termes $y_j=g^{\prod_{k\leq i,k\neq j}x_k}$ pour les valeurs de
+    $j$ entre 1 et $i$, et que $Z_i$ vaut $g^{x_1\cdots x_i}$.
+    C'est vrai pour $i=1$: $Y_1$ n'a qu'un seul
+    élément qui est $g$ à la puissance un produit vide, soit $g$, et
+    $Z_1$ vaut $g^{x_1}$.
+    
+    Pour $1\leq j<i+1$, le participant $U_{i+1}$ calculera l'ensemble des:
+    \[
+    y_j^{x_{i+1}}=g^{x_{i+1}\prod_{k\leq i,k\neq
+        j}x_k}=g^{\prod_{k\leq i+1,k\neq j}x_k}
+    \]
+    Pour le terme correspondant à $j=i+1$, on constate qu'il est égal
+    à $Z_i=g^{x_1\cdots x_i}=g^{\prod_{k\leq i+1,k\neq i+1}x_k}$.
+    
+    En recevant le broadcast $Y_n$ à la fin du protocole, chaque
+    participant peut calculer la clé commune $Z_n=g^{x_1\cdots
+      x_n}=y_j^{x_j}$.
+  \item La clé secrète commune à tous les participants est
+    $Z_4=g^{x_1x_2x_3x_4}$.
+    On a $x_1x_2x_3x_4=4\cdot 6\cdot 11\cdot 5=4\cdot(-1)\cdot
+    4\cdot(-2)=16\cdot 2=2\cdot 2=4\mod 7$. Donc $K=Z_4=g^4=32$.
+  \item Pour $n=2$, le premier échange est $(g,g^{x_1})$ et le
+    deuxième est le message broadcasté $g^{x_2}$; la clé établie est
+    $g^{x_1x_2}$: c'est le protocole de Diffie-Hellman.
+  \item Le premier participant envoie $\enc_{\pw}(g,g^{x_1})$ ou
+    $\enc_{\pw}(g^{x_1})$ car $g$ étant une constante publique n'a pas
+    vraiment besoin d'être chiffrée. Le deuxième participant envoie
+    $\enc_{\pw}(g^{x_2},g^{x_1},g^{x_1x_2})$.
+  \item En interceptant de tels messages, un attaquant peut faire une attaque
+    par dictionnaire, du fait de la redondance qui existe entre les
+    deux chiffrés (ils contiennent tous les deux $g^{x_1}$). De même,
+    si $\enc_{\pw}(g)$ était envoyé, on retrouve aussi le mot de passe,
+    $g$ étant connu par l'attaquant.
+  \item L'astuce est de changer de base à chaque fois: le premier
+    participant fait ses exponentiations en base $g_1=g^{r_1}$, où $r_1$
+    est un aléa, le deuxième participant met toutes ses données à une
+    puissance aléatoire $r_2$, etc. Plus précisément, le premier participant
+    envoie $Y_1=\{g_1\}$ et $Z_1=\{g_1^{x_1}\}$, avec $g_1=g^{r_1}$.
+    À la réception de données $(Y_{i-1},Z_{i-1})$, le participant $U_i$
+    définit $Y_i$ en élevant chaque élément de $Y_{i-1}$ à la puissance
+    $r_i x_i$ et en ajoutant à l'ensemble résultant l'élément $z_{i-1}$ de $Z_{i-1}$
+    élevé à la puissance $r_i$ :
+    \begin{equation*}
+      Y_i=\left\{y_j^{r_i x_i}\right\}_{y_j\in Y_{i-1}}\cup \{z_{i-1}^{r_i}\}
+    \end{equation*}
+    Il définit aussi $Z_i$ en élevant l'élément de $Z_{i-1}$ à la
+    puissance $r _i x_i$. Par exemple, $Y_2$ contient $g_1^{r_2 x_2}=g_2^{x_2}$ et
+    $\left(g_1^{x_1}\right)^{r_2}=g_2^{x_1}$, avec $g_2=g^{r_1 r_2}$, et $Z_2$ contient
+    $\left(g_1^{x_1}\right)^{r_2 x_2}=g_2^{x_1 x_2}$.
+    Le calcul de la clé s'effectue toujours de la même manière.\\
+    De cette façon, les données envoyées par les participants ne
+    contiennent aucun élément commun (par exemple le premier chiffré
+    contient $g_1^{x_1}$ et le deuxième $g_2^{x_1}$), donc l'attaquant
+    n'a pas de test possible : toutes les données sont désormais
+    décorrélées.
+\end{enumerate}
+
+
+\section*{Exercice~\ref{ex.BD}}
+
+\begin{enumerate}
+    \item On a \[Z_i=\frac{g^{x_{i+1}x_i}}{g^{x_i x_{i-1}}}\enspace.\]  
+      On en déduit le produit :
+      \begin{align*}
+      \Pi & =Z_{i-1}(Z_{i-2})^2(Z_{i-3})^3\cdots(Z_{i+2})^{n-2} (Z_{i+1})^{n-1}\\
+	  & = \frac{g^{x_{i}x_{i-1}}}{g^{x_{i-1}x_{i-2}}}
+        \frac{g^{2x_{i-1}x_{i-2}}}{g^{2x_{i-2}x_{i-3}}}\ldots
+        \frac{g^{(n-2)x_{i+3}x_{i+2}}}{g^{(n-2)x_{i+2}x_{i+1}}}
+	\frac{g^{(n-1)x_{i+2}x_{i+1}}}{g^{(n-1)x_{i+1}x_{i}}}\\
+	  & = \frac{g^{x_i x_{i-1}+x_{i-1}x_{i-2}+\ldots+x_{i+2}x_{i+1}}}{g^{(n-1)x_{i+1}x_i}}
+      \end{align*}
+
+      Pour obtenir la clé, le participant $i$ calcule :
+      \begin{align*}
+        K_i & = Z_{i-1}(Z_{i-2})^2(Z_{i-3})^3\cdots(Z_{i+2})^{n-2} (Z_{i+1})^{n-1}\times
+        X_{i+1}^{nx_i}
+        \\
+        & = \Pi \times g^{nx_{i+1}x_i}
+        \\
+        & = g^{x_{i}x_{i-1}+x_{i-1}x_{i-2}+\cdots+x_{i+1}x_{i}}\\
+	& = g^{x_1x_2+x_2x_3+\cdots+x_nx_1}
+      \end{align*}
+      qui est bien une donnée indépendante de l'indice $i$ du participant.
+    \item Le nombre de tours de communication est indépendant du nombre de
+      participants.
+    \item Le produit des clairs dans le deuxième envoi est égal à $\prod
+      Z_i=1$. Cette équation fournit donc un test d'arrêt dans la recherche du
+      mot de passe: l'attaquant passif fait une attaque par dictionnaire
+      (hors-ligne), en interceptant une seule exécution du protocole.
+\end{enumerate}
+
+
+\end{document}
